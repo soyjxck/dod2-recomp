@@ -117,6 +117,10 @@ is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
 there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
+The four commits made for this game (see the status log) are on the fork's
+`dod2` branch until Drakengard has been run against them; `main` takes them
+after that, and the submodule goes back to following it.
+
 ```sh
 cd PS2Recomp
 git remote add upstream https://github.com/ran-j/PS2Recomp.git   # once per clone
