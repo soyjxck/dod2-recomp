@@ -17,7 +17,8 @@ rm -rf work/recompiled.new
 grep -E "synthesized|Warnings:|completed" recomp.log | tail -4
 mkdir -p recompiled
 if command -v rsync >/dev/null; then
-    rsync -a --checksum --delete --out-format='%n' work/recompiled.new/ recompiled/ | wc -l | xargs echo "files changed:"
+    # Not -a: its -t gives every file the new run's time, changed or not.
+    rsync -rlpD --checksum --delete --out-format='%n' work/recompiled.new/ recompiled/ | wc -l | xargs echo "files changed:"
 else
     python3 tools/sync_tree.py work/recompiled.new recompiled   # Windows (Git Bash has no rsync)
 fi
