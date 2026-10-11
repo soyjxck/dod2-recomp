@@ -1,0 +1,95 @@
+// Drakengard 2 (SLUS-21373): the game's own lines in the settings menu
+// (runtime/ps2_settings_menu.h; F2, or L3 and R3 together). The other lines
+// for the picture, the sound and the mouse are the runtime's.
+//
+// What these change while the game runs goes through src/game_settings.h
+// (the wider view, the HUD) and the runtime's ps2x::setPresentationAspect.
+
+#include "ps2_runtime.h"
+#include "game_overrides.h"
+#include "game_settings.h"
+#include "runtime/ps2_settings.h"
+#include "runtime/ps2_settings_menu.h"
+
+#include <string>
+
+namespace
+{
+    constexpr uint32_t kEntryPoint = 0x00100008u;
+
+    // The picture's shape after the aspect or the wider view has changed.
+    // By now ps2x::setting() gives what the menu has just set. With the
+    // wider view on the shape is the game's: scenes in the aspect, the
+    // rest 4:3. With it off (or an aspect no wider than 4:3) the game leaves
+    // the shape to the runtime, which is told here.
+    void shapeChanged(const std::string &)
+    {
+        float across = 0.0f, up = 0.0f;
+        if (!ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up))
+            return; // "native": the window's own shape, from the next start
+        const float aspect = across / up;
+        if (ps2x::settingOn("DRAKENGARD2_WIDESCREEN", "display.widescreen", true) && aspect > 4.0f / 3.0f + 0.01f)
+            drakengard2::setWideAspect(aspect);
+        else
+        {
+            drakengard2::setWideAspect(0.0f);
+            ps2x::setPresentationAspect(aspect);
+        }
+    }
+
+    void apply(PS2Runtime &)
+    {
+        {
+            // In the place of the runtime's line, which knows nothing of the wider view.
+            ps2x::SettingRow row;
+            row.page = "Graphics";
+            row.key = "display.aspect";
+            row.environment = "PS2X_ASPECT";
+            row.label = "Aspect Ratio";
+            row.description = "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies "
+                              "stay 4:3.";
+            row.choices = {{"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"}, {"21:9", "21:9"}};
+            row.apply = &shapeChanged;
+            ps2x::addSettingRow(std::move(row));
+        }
+        {
+            ps2x::SettingRow row;
+            row.page = "Graphics";
+            row.key = "display.widescreen";
+            row.environment = "DRAKENGARD2_WIDESCREEN";
+            row.after = "display.aspect";
+            row.label = "Widescreen";
+            row.description = "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched.";
+            row.choices = {{"on", "More of the Scene"}, {"off", "Stretched"}};
+            row.apply = &shapeChanged;
+            ps2x::addSettingRow(std::move(row));
+        }
+        {
+            ps2x::SettingRow row;
+            row.page = "Graphics";
+            row.key = "display.hud";
+            row.environment = "DRAKENGARD2_HUD";
+            row.after = "display.widescreen";
+            row.label = "HUD";
+            row.description = "With the wider scene, the gauges, the map and the text over it: in the shape they were "
+                              "made, or as wide as the picture.";
+            row.choices = {{"fit", "Original Shape"}, {"stretch", "Stretched"}};
+            row.apply = [](const std::string &value) { drakengard2::setHudFit(value != "stretch"); };
+            ps2x::addSettingRow(std::move(row));
+        }
+        {
+            ps2x::SettingRow row;
+            row.page = "Graphics";
+            row.key = "display.renderer";
+            row.environment = "PS2X_GS_RENDERER";
+            row.after = "display.hud";
+            row.label = "Renderer";
+            row.description = "What draws the picture: the graphics card, or the processor alone.";
+            row.choices = {{"gpu", "Graphics Card"}, {"software", "Software"}};
+            row.otherwise = 1; // the runtime's own choice when nothing says
+            ps2x::addSettingRow(std::move(row));
+        }
+    }
+}
+
+PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA): settings menu", "SLUS_213.73", kEntryPoint, 0u, apply)

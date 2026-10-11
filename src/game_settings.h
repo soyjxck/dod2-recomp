@@ -1,0 +1,22 @@
+#pragma once
+
+// Drakengard 2's own settings that can change while the game runs, for a
+// settings menu. Any thread may call these; what they set is read by the
+// game's thread within a frame. Nothing here reads or writes the settings
+// file: src/overrides.cpp gives them their values from it at start.
+namespace drakengard2
+{
+    // [display] widescreen with aspect: the shape the scenes are made for,
+    // width over height; 0 for the game's own 4:3. While it is set, the
+    // picture's shape in the window is the game's to say (this shape in
+    // scenes, 4:3 elsewhere). At 0 the game leaves that to the runtime:
+    // [display] aspect, or what ps2x::setPresentationAspect was last given
+    // (so a menu changing the aspect with the wider view off calls that).
+    float wideAspect();
+    void setWideAspect(float widthOverHeight);
+
+    // [display] hud: fit (true: the gauges, map and text keep their shape
+    // with a wider view) or stretch.
+    bool hudFit();
+    void setHudFit(bool fit);
+}

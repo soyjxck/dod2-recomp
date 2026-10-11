@@ -10,12 +10,17 @@
 
 #include "ps2_runtime.h"
 #include "game_overrides.h"
+#include "game_settings.h"
 #include "runtime/ps2_memory.h"
 #include "runtime/ee_scheduler.h"
 #include "runtime/gs/gs_frontend.h"
+#include "runtime/ps2_settings.h"
 #include "ps2x/iop/iop_types.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
+#include <cmath>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -708,8 +713,291 @@ namespace
         runtime.registerFunction(kJobLoop, &jobLoop);
     }
 
+    // ---- The view ---------------------------------------------------------
+    // The game builds every projection with libvu0's sceVu0ViewScreenMatrix
+    // (0x382BE8 here): matrix in a0, then in the float registers the
+    // distance to the screen (f12), the aspect in x and y (f13, f14), the
+    // screen's centre (f15, f16), the depth range (f17, f18) and the near
+    // plane (f19); the far plane is on the stack.
+    //
+    // DRAKENGARD2_VIEW_LOG=1: print each different set of them, with who
+    // asked, and each change of the picture's shape.
+    //
+    // A scene's camera is a block of numbers (0x4CF400 in play) that
+    // FUN_002a10a4 turns into what the scene is drawn and culled by:
+    //   +0x40, +0x44  the picture's size in pixels (integers)
+    //   +0x48         a scale
+    //   +0x54         the distance to the screen, 1
+    //   +0x58, +0x5C  the size of the screen at that distance
+    //   +0x78, +0x7C  the angles of view up and across, made here: twice
+    //                 the arc tangent of half the screen's size (over the
+    //                 scale) over the distance
+    //   +0x80..+0xC0  the planes that bound the view, made from the angles
+    //                 by FUN_002a0e54, the last thing FUN_002a10a4 calls
+    // and the matrix at +0x00 is sceVu0ViewScreenMatrix's, with the aspect
+    // in x the picture's width over the screen's (times the scale), 710.4
+    // in play, and the same in y.
+    //
+    // A picture wider than 4:3 ("aspect" in the settings file's [display],
+    // unless its "widescreen" is off; or DRAKENGARD2_WIDESCREEN=1 or a
+    // ratio, "16:9", "21:9", and 0 for never): the scene is made for a
+    // picture that wide. The screen's width (+0x58) is made that many times
+    // its height before FUN_002a10a4 reads it. The aspect in x shrinks by as
+    // much, so more is seen to the sides and what is seen comes out squeezed
+    // into the same 640 pixels, to be shown stretched back out (the
+    // runtime's presentation aspect); and the angle across and the planes
+    // are the wider screen's, so that nothing at the sides is left out.
+    //
+    // The number is changed where the game keeps it, and not in what
+    // FUN_002a10a4 builds from it, because others read it as well:
+    // FUN_0028f0e0 copies the camera into the block at gp-0x14B4 with
+    // aspects it works out again (+0x108, +0x10C), and FUN_0028f348 makes a
+    // matrix from one over them.
+    //
+    // The rooms the story's scenes are played in are built for a 4:3
+    // picture and no wider: in some shots a wider one shows where a wall
+    // stops or an opening has nothing behind it.
+    //
+    // What is drawn goes through a second block, the view (0x560E80), which
+    // takes the camera's matrices and keeps angles of its own for cutting
+    // polygons off at the picture's edges: FUN_002d2b3c is given the angle
+    // up (to +0x108) and makes the one across (+0x104) from it and the
+    // picture's width over its height (+0x114 over +0x118, 640 over 480).
+    // That one is made for the wider picture too, or the scenery stops
+    // where a 4:3 picture would have. FUN_002e20d0 calls it for every frame
+    // a scene is drawn in, and nothing calls it for a menu, a movie or a
+    // screen of text.
+    constexpr uint32_t kViewScreenMatrix = 0x00382BE8u;
+    constexpr uint32_t kSceneCamera = 0x002A10A4u;
+    constexpr uint32_t kViewAngles = 0x002D2B3Cu;
+    PS2Runtime::RecompiledFunction g_viewScreenMatrix = nullptr;
+    PS2Runtime::RecompiledFunction g_sceneCamera = nullptr;
+    PS2Runtime::RecompiledFunction g_viewAngles = nullptr;
+    // Width over height, 0 for the game's own: what is asked for, and what
+    // the scene's camera was last built for. (They differ while a prompt
+    // or speech holds a scene still and the setting is changed: the camera
+    // is not built again until the scene moves, and until then the rest
+    // goes by what it was built for.)
+    std::atomic<float> g_wideAspect{0.0f};
+    std::atomic<float> g_sceneAspect{0.0f};
+    // The vertical blank in which a scene was last set up for drawing.
+    std::atomic<int64_t> g_sceneTick{-100000};
+    constexpr int64_t kSceneLingers = 12; // vertical blanks without a scene before the picture is 4:3 again
+
+    void viewScreenMatrix(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kViewScreenMatrix)
+        {
+            static const bool log = std::getenv("DRAKENGARD2_VIEW_LOG") != nullptr;
+            if (log)
+            {
+                static std::map<std::array<uint32_t, 9>, unsigned> seen;
+                std::array<uint32_t, 9> key{};
+                key[0] = GPR_U32(ctx, 31);
+                for (int i = 0; i < 8; ++i)
+                    std::memcpy(&key[1 + i], &ctx->f[12 + i], sizeof(uint32_t));
+                if (seen[key]++ == 0u && seen.size() < 400u)
+                    std::fprintf(stderr,
+                                 "[view] t=%.2fs from %08x into %08x: scrz=%g ax=%g ay=%g centre=(%g, %g) z=%g..%g near=%g\n",
+                                 static_cast<double>(runtime->eeScheduler().currentVSyncTick()) / 59.94, key[0], GPR_U32(ctx, 4),
+                                 ctx->f[12], ctx->f[13], ctx->f[14], ctx->f[15], ctx->f[16], ctx->f[17], ctx->f[18], ctx->f[19]);
+            }
+        }
+        g_viewScreenMatrix(rdram, ctx, runtime);
+    }
+
+    void sceneCamera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kSceneCamera)
+        {
+            const uint32_t camera = GPR_U32(ctx, 4);
+            float width = 0.0f, height = 0.0f;
+            std::memcpy(&width, rdram + ((camera + 0x58u) & PS2_RAM_MASK), sizeof(width));
+            std::memcpy(&height, rdram + ((camera + 0x5Cu) & PS2_RAM_MASK), sizeof(height));
+            // The game's own width (0 for one that is not 4:3, which is left
+            // alone) and the one put in its place (0 while the game's is there).
+            static float own = 0.0f, put = 0.0f;
+            const float wideAspect = g_wideAspect.load(std::memory_order_relaxed);
+            float built = 0.0f;
+            if (height > 0.0f && std::isfinite(width) && std::isfinite(height))
+            {
+                if (!(put > 0.0f && width == put))
+                {
+                    put = 0.0f;
+                    own = std::fabs(width / height - 4.0f / 3.0f) < 0.01f ? width : 0.0f;
+                }
+                if (own > 0.0f)
+                {
+                    // (With the wider view off the game's number is not
+                    // touched, or put back to the bit.)
+                    const float wanted = wideAspect > 0.0f ? own * wideAspect * 0.75f : own;
+                    if (wanted != width)
+                        std::memcpy(rdram + ((camera + 0x58u) & PS2_RAM_MASK), &wanted, sizeof(wanted));
+                    put = wideAspect > 0.0f ? wanted : 0.0f;
+                    built = wideAspect > 0.0f ? wideAspect : 0.0f;
+                }
+            }
+            g_sceneAspect.store(built, std::memory_order_relaxed);
+        }
+        g_sceneCamera(rdram, ctx, runtime);
+    }
+
+    void viewAngles(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const bool entered = ctx->pc == kViewAngles;
+        const uint32_t view = GPR_U32(ctx, 4);
+        const uint32_t back = GPR_U32(ctx, 31);
+        if (entered)
+        {
+            // (One call by itself is no scene: the game makes one as it starts.)
+            static int64_t last = -100000;
+            const int64_t now = static_cast<int64_t>(runtime->eeScheduler().currentVSyncTick());
+            if (now - last <= kSceneLingers)
+                g_sceneTick.store(now, std::memory_order_relaxed);
+            last = now;
+        }
+        g_viewAngles(rdram, ctx, runtime);
+        const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
+        // (Not through yet if something else had to run first: it will
+        // come back by another door, and that once the angle stays 4:3.)
+        if (!entered || wideAspect <= 0.0f || ctx->pc != back)
+            return;
+        float up = 0.0f, width = 0.0f, height = 0.0f;
+        std::memcpy(&up, rdram + ((view + 0x108u) & PS2_RAM_MASK), sizeof(up));
+        std::memcpy(&width, rdram + ((view + 0x114u) & PS2_RAM_MASK), sizeof(width));
+        std::memcpy(&height, rdram + ((view + 0x118u) & PS2_RAM_MASK), sizeof(height));
+        if (!(up > 0.01f && up < 3.0f && width > 0.0f && height > 0.0f))
+            return;
+        const float across = 2.0f * std::atan(width / height * wideAspect / (4.0f / 3.0f) * std::tan(up * 0.5f));
+        std::memcpy(rdram + ((view + 0x104u) & PS2_RAM_MASK), &across, sizeof(across));
+    }
+
+    // With a wider view only the scenes are drawn for the wider picture:
+    // the movies, the menus and the screens of text are still 4:3, and are
+    // shown that way. A scene is on while its view is being set up
+    // (FUN_002d2b3c above), which the game does for every frame it draws one
+    // in: also under speech and the tutorial's prompts, when the camera
+    // rests and FUN_002a10a4 is not called.
+    //
+    // What the game draws flat over a scene (the gauges, the map, text) is
+    // still laid out for 4:3 and would be shown stretched with the scene;
+    // the GS draws it narrower by as much (ps2x::setFlatLayer). "hud =
+    // stretch" in the settings file's [display], or DRAKENGARD2_HUD=stretch,
+    // leaves it as the game sends it.
+    //
+    // The job runs once a vertical blank, from the game's own handler of it
+    // (FUN_001d34b0).
+    constexpr uint32_t kVblankHandler = 0x001D34B0u;
+    PS2Runtime::RecompiledFunction g_vblankHandler = nullptr;
+    std::atomic<bool> g_hudNarrow{true};
+
+    void wideJob(int64_t tick)
+    {
+        const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
+        // 0 the game's own shape (and not ours to set), 1 a scene, 2 the rest.
+        static int shown = 0;
+        static float shownAspect = 0.0f;
+        static bool shownNarrow = false;
+        if (wideAspect <= 0.0f && g_wideAspect.load(std::memory_order_relaxed) <= 0.0f)
+        {
+            if (shown != 0)
+            {
+                // As [display] aspect has it.
+                float across = 0.0f, up = 0.0f;
+                const bool numbered = ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up);
+                ps2x::setPresentationAspect(numbered ? across / up : 0.0f);
+                ps2x::setFlatLayer(ps2x::FlatLayer{});
+                shown = 0;
+            }
+            return;
+        }
+        const bool wide = wideAspect > 0.0f && tick - g_sceneTick.load(std::memory_order_relaxed) <= kSceneLingers;
+        const bool narrow = wide && g_hudNarrow.load(std::memory_order_relaxed);
+        const int now = wide ? 1 : 2;
+        if (now == shown && wideAspect == shownAspect && narrow == shownNarrow)
+            return;
+        shown = now;
+        shownAspect = wideAspect;
+        shownNarrow = narrow;
+        static const bool log = std::getenv("DRAKENGARD2_VIEW_LOG") != nullptr;
+        if (log)
+            std::fprintf(stderr, "[view] t=%.2fs the picture is %s\n", static_cast<double>(tick) / 59.94,
+                         wide ? "the wider one" : "4:3");
+        ps2x::setPresentationAspect(wide ? wideAspect : 4.0f / 3.0f);
+        ps2x::FlatLayer flat;
+        flat.narrow = narrow ? (4.0f / 3.0f) / wideAspect : 1.0f;
+        // Text is drawn from the texture at block 16377, as in Drakengard.
+        flat.text = 16377u;
+        // A button in a line of text is drawn before the text, by itself.
+        flat.pictures = 1u;
+        // The clusters in the corners keep to their sides of the picture:
+        // the gauges and their ornament bottom left, the map top right, the
+        // weapon's emblem (in a scene with speech, the speaker's portrait,
+        // and under a prompt its button) bottom right, the buttons a scene
+        // with speech shows top left.
+        // (The map and the emblem hang a few pixels over the frame, the
+        // map 8 above it and the emblem 2 to its right: the boxes reach
+        // past the edges for them. A portrait starts at 380 across and 224
+        // down.)
+        flat.sides[0] = {-32.0f, 330.0f, 300.0f, 512.0f, -1};
+        flat.sides[1] = {470.0f, -32.0f, 672.0f, 170.0f, 1};
+        flat.sides[2] = {370.0f, 200.0f, 672.0f, 512.0f, 1};
+        flat.sides[3] = {-32.0f, -32.0f, 330.0f, 60.0f, -1};
+        ps2x::setFlatLayer(flat);
+    }
+
+    void vblankHandler(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kVblankHandler)
+        {
+            static int64_t last = -1;
+            const int64_t tick = static_cast<int64_t>(runtime->eeScheduler().currentVSyncTick());
+            if (tick != last)
+            {
+                last = tick;
+                wideJob(tick);
+            }
+        }
+        g_vblankHandler(rdram, ctx, runtime);
+    }
+
+    void installView(PS2Runtime &runtime)
+    {
+        if (const char *wide = std::getenv("DRAKENGARD2_WIDESCREEN"))
+        {
+            float across = 16.0f, up = 9.0f;
+            if (std::sscanf(wide, "%f:%f", &across, &up) < 2)
+                across = 16.0f, up = 9.0f;
+            if (across > 0.0f && up > 0.0f && std::strcmp(wide, "0") != 0)
+                g_wideAspect = across / up;
+        }
+        else if (ps2x::settingOn(nullptr, "display.widescreen", true))
+        {
+            // The settings file: a picture wider than 4:3 shows more,
+            // unless it says to stretch the old one.
+            float across = 0.0f, up = 0.0f;
+            if (ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up) && across / up > 4.0f / 3.0f + 0.01f)
+                g_wideAspect = across / up;
+        }
+        if (const char *hud = ps2x::setting("DRAKENGARD2_HUD", "display.hud"))
+            g_hudNarrow = std::strcmp(hud, "stretch") != 0;
+
+        if (!runtime.hasFunction(kViewScreenMatrix) || !runtime.hasFunction(kSceneCamera) ||
+            !runtime.hasFunction(kViewAngles) || !runtime.hasFunction(kVblankHandler))
+            return;
+        g_viewAngles = runtime.lookupFunction(kViewAngles);
+        runtime.registerFunction(kViewAngles, &viewAngles);
+        g_viewScreenMatrix = runtime.lookupFunction(kViewScreenMatrix);
+        runtime.registerFunction(kViewScreenMatrix, &viewScreenMatrix);
+        g_sceneCamera = runtime.lookupFunction(kSceneCamera);
+        runtime.registerFunction(kSceneCamera, &sceneCamera);
+        g_vblankHandler = runtime.lookupFunction(kVblankHandler);
+        runtime.registerFunction(kVblankHandler, &vblankHandler);
+    }
+
     void apply(PS2Runtime &runtime)
     {
+        installView(runtime);
         if (!std::getenv("DRAKENGARD2_SPIN"))
             installJobWait(runtime);
         if (std::getenv("DRAKENGARD2_STRIPS"))
@@ -730,3 +1018,15 @@ namespace
 }
 
 PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA)", "SLUS_213.73", kEntryPoint, 0u, apply)
+
+// src/game_settings.h
+namespace drakengard2
+{
+    float wideAspect() { return g_wideAspect.load(std::memory_order_relaxed); }
+    void setWideAspect(float widthOverHeight)
+    {
+        g_wideAspect.store(widthOverHeight > 4.0f / 3.0f + 0.01f ? widthOverHeight : 0.0f, std::memory_order_relaxed);
+    }
+    bool hudFit() { return g_hudNarrow.load(std::memory_order_relaxed); }
+    void setHudFit(bool fit) { g_hudNarrow.store(fit, std::memory_order_relaxed); }
+}

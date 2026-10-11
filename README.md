@@ -23,7 +23,7 @@ No game data is included. You need your own copy of the disc.
 | `config/functions.csv` | Function boundaries exported from Ghidra (raw) |
 | `config/entry_points.toml` | *(generated)* Extra entry points Ghidra missed |
 | `config/sdk_stubs.toml` | *(generated)* SDK functions found by ps2_analyzer's SCE signature DB, bound to runtime HLE |
-| `src/` | Game-specific runtime code (overrides, HLE) - linked into `drakengard2` |
+| `src/` | Game-specific runtime code - linked into `drakengard2`: `overrides.cpp` (hooks, the wider view, debugging aids), `settings_rows.cpp` (this game's lines in the F2 menu), `game_settings.h` (what those lines change) |
 | `tools/` | Helper scripts |
 | `game/` | *(ignored)* Extracted disc contents; also the runtime's `cdrom0:` root |
 | `recompiled/` | *(ignored)* Generated C++ (~54k files) |
@@ -340,7 +340,51 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     times it; software at the game's own does 0.6-1.2x. On an M1 Pro the
     card does the tutorial at 1.7-2.5x. Its picture differs from
     software's by a few hundred pixels a frame, along edges.
+- **A wider picture.** `aspect = 16:9` (or 16:10, 21:9) with `widescreen
+  = on`, as `settings.ini` comes, shows more of a scene to the sides
+  instead of stretching the 4:3 picture.
+  - *The camera.* A scene's camera is a block of numbers (`0x4CF400`)
+    that `FUN_002a10a4` turns into a projection (through
+    `sceVu0ViewScreenMatrix`, `0x382BE8` here), an angle of view across
+    and the planes the scene is culled by. One of the numbers is the
+    width of the screen, 1.3333 for a height of 1; the override makes it
+    the wider picture's before the game reads it, and everything follows.
+    The number is changed, and not what `FUN_002a10a4` builds from it,
+    because two more routines read it for themselves (`FUN_0028f0e0`,
+    `FUN_0028f348`). The scenery is cut off at the picture's edges by a
+    second block, the view (`0x560E80`), whose angle across
+    `FUN_002d2b3c` works out from 640 over 480: that one is made wider
+    after the routine returns. With `widescreen = off`, or a 4:3 picture,
+    nothing of the game's is touched, and frames are the same to the pixel
+    as before any of this.
+  - *What stays 4:3.* The movies, the menus, the title and the chapter
+    cards are drawn for 4:3 and shown 4:3, with bars at the sides. A
+    scene is on while `FUN_002d2b3c` is being called, which the game does
+    for every frame it draws one in, speech and the tutorial's prompts
+    included (the camera rests then, and going by the camera had the
+    picture drop to 4:3 under every prompt). Twelve vertical blanks
+    without a call and the picture is 4:3 again.
+  - *The HUD.* What is drawn flat over a scene would be stretched with
+    it. `hud = fit` has the runtime draw it narrower by as much
+    (`ps2x::setFlatLayer`): the gauges, the map, the weapon's emblem and
+    a speaker's portrait keep to their corners, and text closes up about
+    the middle. The map and the emblem hang a few pixels over the frame's
+    edge, so the corners' boxes reach past it. The game draws the buttons
+    it sets in its lines of text ("Press L2 to reset the camera") before
+    any of the text, and they were left where they were when the line
+    closed up; the fork's flat layer has a rule for that now
+    (`FlatLayer::pictures`).
+  - *Checked* from the first scene to two minutes into the tutorial, at
+    16:9 and 21:9, on the card and in software, and in the window with
+    `settings.ini` as it comes. Not checked: anything later (other
+    missions, flight, the screens between missions), and changing the
+    lines in the F2 menu while a scene is up.
 - **Known issues.**
+  - With the wider picture, the rooms the story's scenes are played in
+    stop where a 4:3 picture would have: in some shots of the first scene
+    a wall ends or an opening has nothing behind it at the very edge (a
+    sliver at 16:9, plain at 21:9). The rooms are built that way: culling
+    for a picture twice as wide again draws nothing more.
   - With `renderer = software` the 3D scenes run at about real time and
     no faster (see Speed). The card has been checked against software up
     to the tutorial only.
@@ -376,12 +420,14 @@ starts:
 
 ```ini
 [display]
-aspect = 4:3         ; 16:9, 16:10, 21:9... stretch the picture; or native
+aspect = 16:9        ; 4:3, 16:10, 21:9; or native
+widescreen = on      ; wider than 4:3 shows more of the scene; off stretches the 4:3 picture
+hud = fit            ; with the wider scene: gauges and text the shape they were made; or stretch
 fields = whole       ; or double
 renderer = gpu       ; or software
 resolution = 3       ; 1 is the game's own; 2 to 4 that many times as large
-window = 1280x960
-fullscreen = off     ; F11 switches while the game runs
+window = 1280x720
+fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
 filter = linear      ; or nearest
 ```
 
@@ -389,11 +435,12 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
 `PS2X_FILTER`, `PS2X_GS_RENDERER`; `PS2X_SETTINGS` names another file), and
 F2 opens the runtime's settings menu over the picture. These are the runtime's,
-for any game; see dod-recomp's README for what each does. Test runs
-(`tools/run_test.sh`) do not read the file: `SETTINGS=settings.ini` to try
-it in one. Drakengard's wider view (more of the scene to the sides, by the
-aspect handed to `sceVu0ViewScreenMatrix`) has not been made for this game;
-the routine is at `0x382BE8` here.
+for any game; see dod-recomp's README for what each does. `widescreen` and
+`hud` are this game's (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio,
+and `DRAKENGARD2_HUD`; A wider picture in the status log has how they
+work), and the menu has a line for each. Test runs (`tools/run_test.sh`) do
+not read the file, so they are 4:3 unless told: `SETTINGS=settings.ini` to
+try it in one, or `DRAKENGARD2_WIDESCREEN=16:9`.
 
 ## Testing
 
@@ -498,6 +545,9 @@ it.
   - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
     `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
     <dump> <dump>... [--float]` lists the words that differ.
+  - `DRAKENGARD2_VIEW_LOG=1` prints each different set of numbers the
+    game hands to `sceVu0ViewScreenMatrix`, with who asked, and each change
+    of the picture's shape between the wider one and 4:3.
   - `DRAKENGARD2_STRIPS=1` prints each different table of strips the game
     hands to its two strip helpers (`FUN_00101c10`, `FUN_00101ccc`): who
     asked, the texture, the blend, and the corners of the first and last
