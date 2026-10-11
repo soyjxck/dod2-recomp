@@ -257,9 +257,18 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
   - *Without rasterising* (frames drawn only around the ones saved) the
     logos and menus run at 13-19x, the first scene at 1.8x and the
     tutorial at 1.3x. The EE thread is busy all the time there: about a
-    third of it is VU0 (140-170 thousand instruction pairs a frame, most
-    of the time in the pipeline bookkeeping between compiled blocks), the
-    rest the game's own code in a long tail.
+    third of it is VU0 (140-170 thousand instruction pairs a frame), the
+    rest the game's own code in a long tail. Most of that third is one
+    thing on Windows: a compiled block runs each pair through lambdas that
+    clang and GCC are told to inline, which folds the pair's constant
+    instruction words into its own code, and MSVC is told nothing, so
+    every pair of every block calls the same four bodies and they read the
+    words as they run (23% of the EE thread). Telling MSVC as well
+    (`[[msvc::forceinline]]`, which it accepts there) does not build: it
+    inlines the whole executor into each of 2,100 pairs before it folds
+    anything, 9 GB and no end for one generated file, with or without
+    whole-program optimisation. dod-recomp's Windows session is doing it
+    another way, one small function per distinct instruction word.
   - *The job thread.* One of the threads the game starts runs jobs
     posted to it and, with no job, reads its table again and again:
     seven instructions at `0x2D3230`, whenever nothing else has work,
@@ -283,19 +292,28 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
   - *The graphics card* (`renderer = gpu`, the fork's renderer made for
     Drakengard) draws this game's picture right on Windows, logos to
     tutorial, and slowly: 0.1-0.8x in the 3D scenes where the software
-    renderer does 0.6-1.2x. The game draws about 250 small sprites a frame
-    into a 16-bit buffer, which the card leaves to the software path, and
-    each brings what the card drew back to GS memory: 30 read-backs a
-    frame (`PS2X_GS_STATS=1`). Reported to dod-recomp's session, whose
-    renderer it is; `software` stays the one to use here.
+    renderer does 0.6-1.2x. Part of it is a trick this game has and
+    Drakengard has not. While text is up over a dimmed scene (the first
+    scene, its dialogue, a tutorial prompt) the game moves green into
+    alpha: it sets page 0x136 as a 16-bit frame, reads its own 32-bit
+    frame as a 16-bit texture, and copies forty columns 8 wide and 960
+    tall, the low half of every pixel into the high half; then it halves
+    the frame and adds 0x40 times that alpha back. The card left 16-bit
+    frames to the software path, and each column brought what the card
+    had drawn back to GS memory, 30 read-backs a frame
+    (`PS2X_GS_STATS=1`). dod-recomp's session, whose renderer it is, has
+    since written the shuffle for the card; it is not on the fork's `main`
+    yet, and the tutorial without the trick is slow on the card as well,
+    which is not explained. `software` stays the one to use here.
 - **Known issues.**
   - The 3D scenes run at about real time and no faster (see Speed).
   - `tools/kicks_report.py` is still written for Drakengard's packets and
     misreads this game's.
-  - The frame saved at 3.9 s, the loading screen, is now and then the
-    other field of the picture (447 rows for 448). Later frames are the
-    same on every run up to about 100 s; past that, two runs of one build
-    can differ in what the game does.
+  - A frame saved in the first seconds (the loading screen at 3.9 s, a
+    logo at 7.9 s) is now and then the other field of the picture (447
+    rows for 448). Later frames are the same on every run up to about
+    100 s; past that, two runs of one build can differ in what the game
+    does.
   - The opening movie plays below real time (0.6-1.2x unpaced). The game
     reads its stream and demultiplexes as fast as the drive delivers,
     several thousand `sceMpegDemuxPss` calls in the first three seconds:
@@ -305,9 +323,12 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     (`EZSOUND.IRX`, cavia's, with `LIBSD.IRX` and `SDRDRV.IRX`, the same
     three as Drakengard) runs on the emulated IOP and programs the SPU2,
     and the runtime has no SPU2 behind those registers: nothing is
-    synthesised. dod-recomp's session measured the same in Drakengard,
-    where no call ever reaches the audio backend. An SPU2 in the fork is
-    one piece of work for both games; nobody has started it.
+    synthesised. dod-recomp's session has since put one there (Drakengard
+    has sound on its machine), not on the fork's `main` yet. When it is,
+    this game needs `sceSdRemote`, `sceSdRemoteInit` and `sceSdTransToIOP`
+    taken off the runtime's stubs (`sdk_exclude` in
+    `config/drakengard2.toml`, then `tools/recompile.sh`), so that its own
+    libsdr reaches `SDRDRV.IRX`.
   - Saving has not been tried: no test run reaches a point where the
     game saves. LOAD GAME with an empty card reads the card and reports
     that it has no Drakengard 2 data, as it should.
