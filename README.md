@@ -117,14 +117,14 @@ is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
 there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
-The five commits made for this game (see the status log: boot path,
-libpad2, the MPEG callback, VF0 on a thread the game starts, the stream
-type of a movie's ADPCM sound) are on the fork's `dod2` branch, on top of
-`main`, until `main` has them. The first four have been run against
-Drakengard by dod-recomp's own session: its frames, movies and missions
-come out as before. The sprite rule both games draw by is on `main`
-(dod-recomp's, with this game's cases in it); the one made here first is
-gone. The fork's suite passes 509 tests on x64 with them.
+The commits made for this game (see the status log: boot path, libpad2,
+the MPEG callback, VF0 on a thread the game starts) are on the fork's
+`main`, and the submodule follows it. Each was run against Drakengard by
+dod-recomp's own session before it went there. The fix for a movie's
+ADPCM sound reached `main` from the Xenosaga session, which needed the
+same; the test made here went with it. The fork's suite passes 510 tests
+on x64. The fork's `dod2` branch and its `dod2-pin-*` tags only hold the
+commits that earlier states of this repository pin.
 
 ```sh
 cd PS2Recomp
