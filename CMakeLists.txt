@@ -80,7 +80,12 @@ target_precompile_headers(drakengard2 PRIVATE
     "${PS2X_RUNTIME_DIR}/include/ps2_stubs.h")
 
 if(PS2X_ENABLE_DEBUG_UI)
-    target_sources(drakengard2 PRIVATE "${PS2X_RUNTIME_DIR}/src/lib/ps2_debug_panel.cpp")
+    # The debugger panel and the settings menu (F2) are drawn with imgui, which
+    # the runtime library does not link: the game builds both sources.
+    target_sources(drakengard2 PRIVATE "${PS2X_RUNTIME_DIR}/src/lib/ps2_debug_panel.cpp"
+        "${PS2X_RUNTIME_DIR}/src/lib/ps2_settings_menu_ui.cpp")
+    set_source_files_properties("${PS2X_RUNTIME_DIR}/src/lib/ps2_settings_menu_ui.cpp" PROPERTIES
+        SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
     target_link_libraries(drakengard2 PRIVATE rlImGui imgui)
     target_compile_definitions(drakengard2 PRIVATE PS2X_ENABLE_DEBUG_UI=1)
 endif()

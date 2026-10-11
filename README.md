@@ -116,14 +116,13 @@ is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
 there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
-The five commits made for this game (see the status log) are on the fork's
-`dod2` branch, on top of `main`. Four of them (boot path, libpad2, the
-MPEG callback, VF0 on a thread the game starts) have been run against
-Drakengard by dod-recomp's own session: its frames, movies and missions
-come out as before, and `main` takes them as they are. The other, the
-sprite rule, stays on the branch as a stopgap until dod-recomp's fix for
-the same code is on `main`; the submodule goes back to following `main`
-then.
+The four commits made for this game (see the status log: boot path,
+libpad2, the MPEG callback, VF0 on a thread the game starts) are on the
+fork's `dod2` branch, on top of `main`, until `main` has them. All four
+have been run against Drakengard by dod-recomp's own session: its frames,
+movies and missions come out as before. The sprite rule both games draw
+by is on `main` (dod-recomp's, with this game's cases in it); the one made
+here first is gone. The fork's suite passes 502 tests on x64 with them.
 
 ```sh
 cd PS2Recomp
@@ -224,9 +223,10 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     and dod-recomp has since made its own fix to the same code, one that
     also keeps the picture sharp when the two fields are shown as a whole
     frame (the half-line offset of the copy's second pass). Its rule
-    replaces this one; the two sessions are settling the last case, the
-    copy's third pass, which this game has and Drakengard does not: it is
-    sent from row -0.5, which the GS reads as 4095.5, and must draw nothing.
+    replaced this one, on the fork's `main`, once the two sessions had
+    settled the last case, the copy's third pass, which this game has and
+    Drakengard does not: it is sent from row -0.5, which the GS reads as
+    4095.5, and must draw nothing.
   - *The scenery.* Walls and floors were missing from every 3D scene: one
     flat tone, with the characters, doors, torches and effects drawn right
     in front of it. `PS2X_GS_PROBE` on a wall pixel reported no primitive,
@@ -279,8 +279,15 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     textures as 32-bit images (a 256x256 4-bit texture as 128x64 CT32),
     and the rasteriser knows a texture's copy by the format it was
     uploaded in, so these are sampled from VRAM pixel by pixel. That is
-    for the fork, where dod-recomp's session has a GPU renderer waiting
-    that does not have this cost.
+    for the fork.
+  - *The graphics card* (`renderer = gpu`, the fork's renderer made for
+    Drakengard) draws this game's picture right on Windows, logos to
+    tutorial, and slowly: 0.1-0.8x in the 3D scenes where the software
+    renderer does 0.6-1.2x. The game draws about 250 small sprites a frame
+    into a 16-bit buffer, which the card leaves to the software path, and
+    each brings what the card drew back to GS memory: 30 read-backs a
+    frame (`PS2X_GS_STATS=1`). Reported to dod-recomp's session, whose
+    renderer it is; `software` stays the one to use here.
 - **Known issues.**
   - The 3D scenes run at about real time and no faster (see Speed).
   - `tools/kicks_report.py` is still written for Drakengard's packets and
@@ -320,11 +327,13 @@ resolution = 1       ; 2 to 4: slow
 window = 1280x960
 fullscreen = off     ; F11 switches while the game runs
 filter = linear      ; or nearest
+renderer = software  ; or gpu: right but slow in this game (see Speed)
 ```
 
 Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
-`PS2X_FILTER`; `PS2X_SETTINGS` names another file). These are the runtime's,
+`PS2X_FILTER`, `PS2X_GS_RENDERER`; `PS2X_SETTINGS` names another file), and
+F2 opens the runtime's settings menu over the picture. These are the runtime's,
 for any game; see dod-recomp's README for what each does. Test runs
 (`tools/run_test.sh`) do not read the file: `SETTINGS=settings.ini` to try
 it in one. Drakengard's wider view (more of the scene to the sides, by the
