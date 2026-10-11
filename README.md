@@ -1,0 +1,358 @@
+# dod2-recomp
+
+Static recompilation of **Drakengard 2** / Drag-On Dragoon 2 (PS2, USA,
+`SLUS-21373`) to a native macOS/PC executable, built on
+[PS2Recomp](https://github.com/ran-j/PS2Recomp). It is made the same way as
+[dod-recomp](https://github.com/soyjxck/dod-recomp) (the first game) and on
+the same fork, [soyjxck/PS2Recomp](https://github.com/soyjxck/PS2Recomp)
+(upstream + our runtime fixes), included as the `PS2Recomp/` submodule.
+
+Status: **in progress** - boots through the logos, the opening movie, the
+title screen and the menus into a new game; the first scene, its dialogue
+and the tutorial of Chapter 1 play, with the pad. The scenery of the 3D
+scenes is still flat (see the status log).
+
+No game data is included. You need your own copy of the disc.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `PS2Recomp/` | Submodule (our fork): recompiler (`ps2xRecomp`), runtime (`ps2xRuntime`), IOP emulator (`ps2xIOP`) |
+| `config/drakengard2.toml` | Recompiler config (stubs, patches, Ghidra function map) |
+| `config/functions.csv` | Function boundaries exported from Ghidra (raw) |
+| `config/entry_points.toml` | *(generated)* Extra entry points Ghidra missed |
+| `config/sdk_stubs.toml` | *(generated)* SDK functions found by ps2_analyzer's SCE signature DB, bound to runtime HLE |
+| `src/` | Game-specific runtime code (overrides, HLE) - linked into `drakengard2` |
+| `tools/` | Helper scripts |
+| `game/` | *(ignored)* Extracted disc contents; also the runtime's `cdrom0:` root |
+| `recompiled/` | *(ignored)* Generated C++ (~54k files) |
+| `work/` | *(ignored)* Everything else that is made from the disc: merged configs, recordings, frame dumps, the Ghidra project |
+
+## Building (macOS, Apple Silicon)
+
+Requirements: CMake ≥ 3.21, Ninja, Xcode clang. For regenerating the function
+map: Ghidra 11.3 or newer with [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded)
+and `openjdk@21`.
+
+```sh
+git clone --recurse-submodules https://github.com/soyjxck/dod2-recomp.git
+tools/extract_iso.sh "/path/to/Drakengard 2 (USA).iso" # -> game/
+tools/build_tools.sh                                   # ps2_recomp -> build-tools/
+tools/identify_sdk.py                                  # SDK signature scan -> config/sdk_stubs.toml
+tools/recompile.sh                                     # game/SLUS_213.73 -> recompiled/
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target drakengard2
+tools/record_vu_programs.sh                            # record VU1 microcode, rebuild with it compiled in
+tools/record_vu_blocks.sh                              # the same for VU0
+tools/play.sh                                          # or: build/drakengard2 game/SLUS_213.73
+```
+
+The two recording steps are as in dod-recomp. Each runs the game
+unattended into the tutorial of the first mission, records the microcode
+it used (`work/vu_profile` for VU1's programs, `work/vu_blocks.txt` for
+VU0's) and rebuilds the runtime with it compiled. Parts of the game that
+run other microcode fall back to the interpreter until a recording that
+includes them is made: run the scripts again with a longer time or
+another pad script, or play with `PS2_VU_PROGRAM_PROFILE=work/vu_profile`
+and `PS2_VU_AOT_PROFILE=$PWD/work/vu_blocks.new.txt` set and then run
+`tools/record_vu_blocks.sh 0`. Recordings are game code and stay in
+`work/`.
+
+Optional, only when the function map needs refreshing:
+
+```sh
+tools/ghidra_export.sh        # headless Ghidra -> config/ghidra.toml + config/functions.csv
+```
+
+`config/drakengard2.toml` is derived from `config/ghidra.toml` with
+repo-relative paths; edit the former by hand (stubs/patches) and keep it in
+git.
+
+## Building (Windows, x64)
+
+Requirements: Visual Studio 2022 or newer with the C++ workload, CMake ≥ 3.21,
+Ninja, Python ≥ 3.11 and Git for Windows; the scripts run from Git Bash, where
+`python3` must resolve to a real Python (disable the Microsoft Store
+app-execution alias or add a shim). Source `tools/msvc_env.sh` once per shell
+to import the MSVC x64 environment; the steps are then the same as on macOS.
+The runtime is compiled for AVX2 and FMA (any Intel CPU from Haswell, any
+AMD from Zen); on an older processor `drakengard2.exe` says so and exits.
+`-DPS2X_X86_AVX2=OFF` at configure time builds for those, at a large cost
+in speed.
+
+```sh
+source tools/msvc_env.sh
+powershell -File tools/extract_iso.ps1 "X:\path\Drakengard 2 (USA).iso"   # -> game/
+tools/build_tools.sh && tools/identify_sdk.py && tools/recompile.sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target drakengard2 -j 8
+JOBS=8 tools/record_vu_programs.sh && JOBS=8 tools/record_vu_blocks.sh
+build/drakengard2 game/SLUS_213.73
+```
+
+`recompile.sh` syncs the output with `tools/sync_tree.py` where rsync is
+missing. The runtime's FFmpeg DLLs are downloaded at build time and staged
+next to `drakengard2.exe`. Cap the jobs: MSVC already spreads each of the
+~840 batches of generated code over several cores, and a 32-way build
+exhausts 32 GB. `tools/ghidra_export.sh` runs from Git Bash too
+(`GHIDRA_HOME`, or a Ghidra under `C:\ghidra`).
+
+The fork's test suite builds and runs the same way (keep the recompiler on,
+the tests include its headers, and leave `CMAKE_CXX_FLAGS` alone: overriding
+it drops MSVC's `/EHsc`, and the scheduler tests then fail because
+destructors do not run when its transfer exception unwinds):
+
+```sh
+cmake -S PS2Recomp -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_BUILD_TEST=ON -DPS2X_BUILD_STUDIO=OFF
+cmake --build build-tests --target ps2x_tests
+(cd PS2Recomp && ../build-tests/ps2xTest/ps2x_tests.exe)
+```
+
+## Runtime fork
+
+`PS2Recomp/` tracks `main` of our fork, the one dod-recomp uses. Inside the
+submodule, `origin` is the fork and `upstream` is `ran-j/PS2Recomp`; `main`
+is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
+there, never patched around in this repo, and a fix made for one game has to
+leave the other's test runs as they were.
+
+```sh
+cd PS2Recomp
+git remote add upstream https://github.com/ran-j/PS2Recomp.git   # once per clone
+git fetch upstream && git rebase upstream/main                   # pick up upstream
+git push --force-with-lease origin main
+cd .. && git add PS2Recomp && git commit -m "Bump runtime"
+```
+
+## What the two games share
+
+Both are cavia's engine, linked against the same SDK (the library idents in
+both ELFs say 2.8), and a good deal of what was worked out for Drakengard
+has a twin here at another address.
+
+| | Drakengard (`SLUS_207.32`) | Drakengard 2 (`SLUS_213.73`) |
+|---|---|---|
+| `.text` | 2.0 MB at `0x120000` | 3.1 MB at `0x100000` |
+| Functions / labels (Ghidra) | 6,923 / 32,180 | 9,257 / 42,618 |
+| Class names | in the names of `.gnu.linkonce` sections | RTTI strings only |
+| Pad | libpad (`padman.irx`) | libpad2, libvib and libdbc (`dbcman.irx`, `ds2o.irx`) |
+| Disc | `IMAGE`, `FACE`, `MOVIE0/1`, `SNDIMG`, `VOICE` `.BIN` | `D_IMAGE`, `D_MOVIE`, `D_BGM`, `D_VOICE` `.BIN` |
+
+`tools/match_functions.py <other ELF> <its functions.csv>` finds the
+functions of one ELF in the other: two match when their instructions are
+equal once everything the linker fills in is masked. Against Drakengard it
+finds 1,103 of its 6,923 functions here (the SDK's, and the parts of the
+engine that were not touched), which is how the SDK routines Drakengard
+binds by hand were found for `config/drakengard2.toml`:
+
+```sh
+tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/functions.csv          # -> work/matches.csv
+tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/functions.csv 2FCFD0   # one address
+```
+
+## Function map pipeline
+
+`tools/recompile.sh` runs `tools/prepare_function_map.py` before the recompiler:
+
+1. **Clamp non-contiguous functions.** `ExportPS2Functions.java` writes
+   `End = body.getMaxAddress() + 1`; for a function with a far tail-call
+   chunk this spans everything in between. Each function is clamped to the
+   next function start.
+2. **Seed missing entry points.** Ghidra only makes functions of what it
+   reaches through direct calls. Entry points are added for code pointers
+   in data (1,412 of them: virtual tables, and `.ctors`/`.dtors`, which in
+   this ELF sit in the executable segment after `.text` and `.vutext`),
+   `lui`/`addiu` pairs, J/JAL targets, orphan Ghidra labels and the first
+   instruction of every gap. PS2Recomp synthesizes a standalone function for
+   each (2,045 here).
+3. **Bind SDK functions.** The ELF is stripped, but `ps2_analyzer` matches
+   Sony SDK library code by signature. `tools/merge_config.py` binds the
+   ones the runtime has handlers for; list names in `[general] sdk_exclude`
+   to keep one recompiled.
+
+## Status log
+
+- **2026-10-11: set up, and into the first mission.** The function map
+  came from a headless Ghidra run (86 s of analysis: 9,257 functions,
+  42,618 labels), `ps2_analyzer` named 263 SDK functions the runtime has
+  handlers for, and the recompiler turned the ELF into 53,783 files with no
+  instruction left unhandled. The six SDK routines Drakengard binds by hand
+  (`sceCdSearchFile`, the two `sceSifFree...` and three libmpeg accessors)
+  were found here by matching them against this ELF. Built as it was, the
+  game loaded its eleven IOP modules and stopped. What it took from there,
+  each a commit in the runtime fork:
+  - *The boot path.* The game compares `argv[0]` with `"cdrom0:"` to tell
+    a disc from a development host, and the runtime's `SetupThread` never
+    filled the block the kernel leaves a program's arguments in. With
+    `argc` 0 the game went for `host0:` files and stopped in `sceGetstat`,
+    which the runtime does not have. `argv[0]` is now
+    `cdrom0:\SLUS_213.73;1`, as on a console.
+  - *The pad.* Drakengard reads its controllers with libpad, which the
+    runtime answers; this game uses libpad2 (with libdbc, libvib and
+    `dbcman.irx`), which it did not. The game needs little of it: a socket
+    per controller, its state, and `scePad2Read`, whose 16 bytes it copies
+    behind `{ 0, 0x79 }` to carry on as a libpad game. Those calls are
+    handlers in the runtime now, on the same pad state as libpad's, so the
+    keyboard, a gamepad and pad scripts all work. `ps2_analyzer` already
+    knew their signatures; nothing is bound by address.
+  - *The opening movie.* The main thread waited for ever in
+    `sceMpegGetPicture`. The library, out of bitstream, calls the
+    program's "no data" callback, and this game reads its stream and
+    demultiplexes it only from there; the runtime waited for another
+    thread to do it. It calls the callback now, and inside it the stream
+    callbacks run before the demultiplexer returns, which the game's read
+    loop depends on.
+  - *A black column every 64 pixels, and bars over every 3D scene.* The
+    game copies its frame to the display buffer in ten strips, each drawn
+    from `x` to `x + 63.5` with texels from `+0.5`: the way to sample
+    texel centres on a GS. Both sprite rasterisers dropped the sixteenths,
+    so a strip was 63 pixels wide. Found with `PS2X_GS_PROBE`, which showed
+    the pixel right in the frame and never drawn in the display buffer,
+    and `DRAKENGARD2_GSLOG`, which showed the copy to be 3 x 10 sprites.
+    The same rule fixed the 3D scenes, which go through more such passes.
+
+  The game now boots through the loading screen, the Ubisoft, Square Enix
+  and Project Dragonsphere logos, the opening movie with its subtitles and
+  the title screen; NEW GAME takes the settings and difficulty prompts,
+  shows "CHAPTER 1 Premonition", plays the first scene with its dialogue,
+  and the tutorial of Verse 1 plays with the pad: Nowe runs, swings (the
+  combos name themselves), sparks and sword trails draw, the target
+  marker, the radar and the bars are there. The pause menu, the mission
+  screen and the options screen work as well.
+- **Speed**, unpaced on a 32-core desktop, before any microcode was
+  recorded: the logos run at 5-10x, the menus at 2-3x, the opening
+  movie at 0.6-1.2x and the first scene and the tutorial at 0.7-1.1x. With
+  the microcode of the tutorial recorded and compiled (12 VU1 routines
+  from 10 code images, 151 VU0 blocks) the tutorial runs at about 1.2x,
+  its frames equal pixel for pixel to the interpreted run's.
+- **Known issues.**
+  - The scenery of the 3D scenes is flat: walls and floor come out as one
+    dark or grey tone, with the characters, doors, torches and effects
+    drawn right in front of them. Not looked into yet.
+  - The opening movie plays below real time (0.6-1.2x unpaced).
+  - Sound has not been checked at all.
+  - Saving and loading have not been tried.
+  - `DRAKENGARD2_THREADDUMP` together with `PS2X_SKIP_DRAW_UNTIL` ended a
+    run early once; without the latter it works.
+
+## Settings
+
+`settings.ini`, in the directory the game is started from, is read when it
+starts:
+
+```ini
+[display]
+aspect = 4:3         ; 16:9, 16:10, 21:9... stretch the picture; or native
+fields = whole       ; or double
+resolution = 1       ; 2 to 4: slow
+window = 1280x960
+fullscreen = off     ; F11 switches while the game runs
+filter = linear      ; or nearest
+```
+
+Each has an environment variable that wins over the file (`PS2X_ASPECT`,
+`PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
+`PS2X_FILTER`; `PS2X_SETTINGS` names another file). These are the runtime's,
+for any game; see dod-recomp's README for what each does. Test runs
+(`tools/run_test.sh`) do not read the file: `SETTINGS=settings.ini` to try
+it in one. Drakengard's wider view (more of the scene to the sides, by the
+aspect handed to `sceVu0ViewScreenMatrix`) has not been made for this game;
+the routine is at `0x382BE8` here.
+
+## Testing
+
+Test runs are timed on the **emulated clock** (seconds since boot, counted in
+vblanks), so they give the same result at any host speed, and they run unpaced:
+
+```sh
+PAD=tools/scripts/to_mission1.pad tools/run_test.sh 90 PS2X_FRAME_DUMP_EVERY=3
+tools/contact_sheet.py            # work/frames/*.png -> work/sheet.png
+```
+
+`run_test.sh <exit-at>` returns when the game exits by itself and prints the
+emulated-vs-wall speed. The emulation stops at a tick whose frame is to be
+saved until it has been, so a dump is the same picture on every run. Knobs
+(all in the runtime fork):
+
+| Variable | Effect |
+|---|---|
+| `PS2X_PAD_SCRIPT="left@3,cross@3.5"` | tap buttons at emulated times (`PAD=file` reads a `.pad` script) |
+| `PS2X_FRAME_DUMP_EVERY=<s>`, `PS2X_FRAME_DUMP_AT=<t1,t2>` | save presented frames to `work/frames/` |
+| `PS2X_EXIT_AT=<s>` | save a last frame and exit (set by `run_test.sh`) |
+| `PS2X_TURBO=1` | no real-time pacing (set by `run_test.sh`) |
+| `PS2X_DRAW_NEAR_DUMPS=1` | only rasterise around saved frames (`FAST=0` turns it off) |
+| `PS2X_SKIP_DRAW_UNTIL=<s>` | no rasterising at all before that time |
+| `PS2X_GS_REFERENCE=1` | the original per-pixel rasteriser, for A/B comparison of frames |
+| `PS2X_GS_THREAD=0`, `PS2X_GS_THREADS=<n>`, `PS2X_VU_THREAD=0` | GS worker off; raster pool size (1 = draw on the GS thread); VU1 worker off |
+| `PS2X_GS_STATS=1` | GS thread load, batches and waits, uploads skipped, texture lookups |
+| `PS2X_PERF_LOG=<s>` | print emulated-vs-wall speed every so often |
+| `PS2X_MC_ROOT=<dir>` | keep the memory card there instead of `game/mc0` (set by `run_test.sh`) |
+
+Timeline with `to_mission1.pad`: 2 s loading screen, 6 s Ubisoft, 10 s
+Square Enix, 14 s Project Dragonsphere, 18 s the opening movie (Start at
+22 s skips it), 26 s title, 30 s main menu, 33-47 s the settings and
+difficulty prompts, 58 s the chapter card, 62 s the first scene, 72 s its
+dialogue, 80 s the tutorial of Chapter 1, Verse 1. `new_game.pad` is its
+first 47 seconds. `mission1_play.pad` carries on to 150 s: Cross for the
+tutorial's prompts, the left stick held forward with a turn now and then,
+and Square twice a second. With no script the opening movie plays from
+18 s.
+
+A test run has its own memory card, `work/mc_test`, empty unless `MC=<dir>`
+names one to start from (it is copied); the player's card, `game/mc0`, is
+never touched. Sticks in a pad script are `lup`, `ldown`, `lleft`, `lright`
+and `rup`...
+
+On Windows keep the game's window on screen during a test run: minimised, the
+window library stops presenting, and frame dumps and `PS2X_EXIT_AT` wait with
+it.
+
+## Debugging
+
+- `tools/play.sh` runs the game normally; `tools/capture_window.sh out.png`
+  screenshots just the game window (`powershell -File tools/capture_window.ps1 out.png`
+  on Windows).
+- `tools/profile.sh [secs]` (macOS) samples the running game and prints self
+  time per symbol; `tools/profile_threads.py <report>` breaks the same report
+  down per thread. `tools/sample_threads.py` is the Windows sampler.
+- `tools/compare_frames.py <dir-a> <dir-b>` compares the frame dumps of two
+  test runs.
+- `tools/guest_disasm.py <start> <end>` prints guest instructions for an
+  address range (from the comments in `recompiled/`).
+- `tools/find_refs.py <address>...` lists the code that builds an address
+  with `lui`/`addiu` (who uses this string, table or global);
+  `tools/find_calls.py <address>...` lists the `jal`/`j` to a function.
+- Graphics, all on the emulated clock and all in the runtime:
+  `PS2X_GIF_TRACE`, `PS2X_VU1_TRACE` (with `tools/kicks_report.py` and
+  `tools/vu_disasm.py`), `PS2X_GS_PROBE=<x>,<y>[:<s>[:<count>]]` (what is
+  drawn at one pixel), `PS2_VU_EXECUTION=interpreter`; dod-recomp's README
+  describes each.
+- `PS2X_DEBUG_PANEL=0` starts with the runtime debugger hidden (F1 toggles).
+- `PS2X_WATCH=<hex address>[:bytes[:reports[:hex value]]]` reports guest
+  stores into a range with the pc that made them.
+- `PS2X_CALL_HISTORY=1` keeps the last few thousand calls, jumps and returns
+  and prints the last 400 when the guest ends up at an address that is not
+  code.
+- In `src/overrides.cpp`, all off unless set:
+  - `DRAKENGARD2_TRACE=1` logs calls to a table of SDK routines (CD, SIF
+    RPC, MPEG, memory card, DMA) with their arguments and results;
+    `DRAKENGARD2_TRACE_FROM=<secs>` keeps it silent until then and
+    `DRAKENGARD2_TRACE_AFTER=<secs>` resets the per-function caps once.
+    `DRAKENGARD2_DMADUMP_AFTER=<secs>` prints the next 24 DMA chains sent.
+  - `DRAKENGARD2_THREADDUMP=<s>`: every five emulated seconds from then,
+    the EE threads and what each waits on, the GS registers, draws by
+    primitive type and the draws that cover most of the screen, and the IOP's
+    counters. `DRAKENGARD2_PEEK=<addr>:<words>[,...]` adds words of guest
+    memory to it, and `DRAKENGARD2_GSLOG=1` writes the GS events it read
+    (a few frames of them, with gaps) to `work/gslog.txt`: every register
+    with the value written, every transfer, every presentation. That is
+    how to see which buffer a frame is drawn into and how it gets to the
+    one that is shown.
+  - `DRAKENGARD2_SCRIPT=<first>-<last>[,...]` logs calls to the functions
+    that start in those address ranges (`DRAKENGARD2_SCRIPT_ALL=<n>` every
+    call up to n lines, `DRAKENGARD2_SCRIPT_FROM=<s>` only from then).
+  - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
+    `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
+    <dump> <dump>... [--float]` lists the words that differ.
+- Rebuild with `-DPS2X_ENABLE_AGRESSIVE_LOGS=ON` for per-function tracing.

@@ -1,0 +1,2 @@
+# Scripts must stay LF for Git Bash on Windows; everything else follows.
+* text=auto eol=lf

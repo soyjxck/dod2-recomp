@@ -1,0 +1,14 @@
+# Game data (never commit)
+game/
+*.iso
+# Generated / build output
+recompiled/
+build/
+build-*/
+work/
+*.log
+mc0/
+.DS_Store
+config/ghidra.toml
+ps2_log.txt
+.cache/

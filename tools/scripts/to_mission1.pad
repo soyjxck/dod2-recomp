@@ -1,0 +1,24 @@
+# Boot into the first mission's tutorial (emulated seconds since boot).
+# new_game.pad, then Up and Cross every two seconds for the prompts and
+# the dialogue of the first scene, and Start every six to skip what can
+# be skipped. Stops at 82 s: the tutorial (Chapter 1, Verse 1) has the
+# pad from about 83 s, where Start would pause the game.
+start@22, start@28
+cross@32, cross@36, cross@40
+up@45, cross@46.5
+up@50.0, cross@50.5
+up@52.0, cross@52.5
+up@54.0, cross@54.5, start@55.0
+up@56.0, cross@56.5
+up@58.0, cross@58.5
+up@60.0, cross@60.5, start@61.0
+up@62.0, cross@62.5
+up@64.0, cross@64.5
+up@66.0, cross@66.5, start@67.0
+up@68.0, cross@68.5
+up@70.0, cross@70.5
+up@72.0, cross@72.5, start@73.0
+up@74.0, cross@74.5
+up@76.0, cross@76.5
+up@78.0, cross@78.5, start@79.0
+up@80.0, cross@80.5

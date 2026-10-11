@@ -1,0 +1,121 @@
+# Derived from config/ghidra.toml (ExportPS2Functions.java) with repo-relative
+# paths. Edit this file by hand (stubs, patches) and keep it in git;
+# tools/merge_config.py adds config/sdk_stubs.toml and config/entry_points.toml
+# to it to make work/recomp.toml.
+
+[general]
+input = "game/SLUS_213.73"
+output = "recompiled"
+ghidra_output = "config/functions.csv"
+single_file_output = false
+patch_syscalls = false
+patch_cop0 = true
+patch_cache = true
+# SDK functions left as recompiled game code instead of runtime HLE: pure
+# computation is safer run as the game's own code than re-implemented.
+#  - libvu0 (sceVu0*, _sceVu0ecossin): the HLE versions are approximations,
+#    and _sceVu0ecossin's takes (a0, f12) where the SDK routine works on VU0
+#    registers. The signature of sceVu0CopyMatrix also matches a dozen copy
+#    loops in the game's own code.
+#  - sin/cos/floor/fabs: the HLE reads a float from $f12, but the EE passes
+#    doubles in integer registers (soft float).
+#  - newlib's sinf/cosf internals and rand: nothing to gain from HLE.
+sdk_exclude = [
+  "sceVu0*", "_sceVu0*",
+  "sin", "cos", "floor", "fabs",
+  "__kernel_sinf", "__kernel_cosf", "__ieee754_rem_pio2f",
+  "rand",
+]
+stubs = [
+  # --- Manual SDK bindings (missed by the signature scan) ---
+  # Found by matching the routines Drakengard binds by hand against this ELF
+  # (tools/match_functions.py): both games link SDK 2.8.
+  # libcdvd sceCdSearchFile: wrapper f(file, name, 0) around the routine that
+  # binds RPC SID 0x80000597; called with the path after "cdrom0:".
+  "sceCdSearchFile@0x0038C2C8",
+  # libsif heap frees (RPC fn 2); the allocs are HLE-bound, so frees must be
+  # too or the HLE IOP heap leaks.
+  "sceSifFreeIopHeap@0x003B2F28",
+  "sceSifFreeSysMemory@0x003B2FA0",
+  # libmpeg accessors that read the real decoder's internals (mp->sys at
+  # +0x40). sceMpegCreate is HLE, so left recompiled they read junk and the
+  # movie players see IsEnd()=true before the first frame.
+  "sceMpegIsEnd@0x003845F8",
+  "sceMpegIsRefBuffEmpty@0x00384608",
+  "sceMpegDelete@0x00384488",
+  # --- Syscall wrappers (from Ghidra export) ---
+  "SetGsCrt@0x003AB9E0",
+  "AddIntcHandler2@0x003ABAC0",
+  "AddIntcHandler2@0x003ABAD0",
+  "RemoveIntcHandler@0x003ABAE0",
+  "AddDmacHandler@0x003ABAF0",
+  "AddDmacHandler@0x003ABB00",
+  "RemoveDmacHandler@0x003ABB10",
+  "EnableIntc@0x003ABB20",
+  "DisableIntc@0x003ABB30",
+  "EnableDmac@0x003ABB40",
+  "DisableDmac@0x003ABB50",
+  "iEnableIntc@0x003ABB80",
+  "iDisableIntc@0x003ABB90",
+  "iEnableDmac@0x003ABBA0",
+  "iDisableDmac@0x003ABBB0",
+  "CreateThread@0x003ABBE0",
+  "DeleteThread@0x003ABBF0",
+  "StartThread@0x003ABC00",
+  "ExitDeleteThread@0x003ABC20",
+  "TerminateThread@0x003ABC30",
+  "ChangeThreadPriority@0x003ABC70",
+  "RotateThreadReadyQueue@0x003ABC90",
+  "GetThreadId@0x003ABCD0",
+  "ReferThreadStatus@0x003ABCE0",
+  "SleepThread@0x003ABD00",
+  "WakeupThread@0x003ABD10",
+  "iWakeupThread@0x003ABD20",
+  "SuspendThread@0x003ABD50",
+  "ResumeThread@0x003ABD70",
+  "EndOfHeap@0x003ABDC0",
+  "CreateSema@0x003ABDE0",
+  "DeleteSema@0x003ABDF0",
+  "SignalSema@0x003ABE00",
+  "iSignalSema@0x003ABE10",
+  "WaitSema@0x003ABE20",
+  "PollSema@0x003ABE30",
+  "ReferSemaStatus@0x003ABE50",
+  "iReferSemaStatus@0x003ABE60",
+  "SetOsdConfigParam@0x003ABE80",
+  "GetOsdConfigParam@0x003ABE90",
+  "FlushCache@0x003AC060",
+  "sceSifStopDma@0x003AC0B0",
+  "GsPutIMR@0x003AC120",
+  "SetVSyncFlag@0x003AC150",
+  "sceSifDmaStat@0x003AC180",
+  "sceSifSetDma@0x003AC1A0",
+  "isceSifSetDma@0x003AC1B0",
+  "sceSifSetDChain@0x003AC1C0",
+  "isceSifSetDChain@0x003AC1D0",
+  "sceSifSetReg@0x003AC1E0",
+  "sceSifGetReg@0x003AC1F0",
+  "Deci2Call@0x003AC210",
+  "GetMemorySize@0x003AC240",
+  "InitTLB@0x003AC250",
+  "SetSyscall@0x003B45D8",
+  "SetSyscall@0x003B4640",
+  "SetSyscall@0x003B4800",
+  "SetSyscall@0x003B4A60",
+  "SetSyscall@0x003B68D0",
+]
+untracked_stubs = [
+  "SetTLBEntry@0x003B69C8",
+]
+skip = []
+
+[ghidra_export]
+function_count = 9257
+code_label_count = 42618
+csv_record_count = 51875
+stub_count = 59
+untracked_stub_count = 1
+skip_count = 0
+uncategorized_count = 9197
+runtime_call_name_count = 656
+runtime_call_source = "embedded_ps2_call_list_snapshot"
