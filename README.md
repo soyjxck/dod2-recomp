@@ -250,14 +250,37 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
   combos name themselves), sparks and sword trails draw, the target
   marker, the radar and the bars are there. The pause menu, the mission
   screen and the options screen work as well.
-- **Speed**, unpaced on a 32-core desktop, before any microcode was
-  recorded: the logos run at 5-10x, the menus at 2-3x, the opening
-  movie at 0.6-1.2x and the first scene and the tutorial at 0.7-1.1x. With
-  the microcode of the tutorial recorded and compiled (21 VU1 routines
-  from 13 code images, 527 VU0 blocks, recorded again once the scenery
-  was drawn) the frames are equal pixel for pixel to the interpreted
-  run's. With every frame rasterised the tutorial runs at 0.7-1.0x, on a
-  machine that was busy with other builds: speed is the next job.
+- **Speed**, unpaced on a 32-core desktop. The microcode of the tutorial
+  is recorded and compiled (21 VU1 routines from 13 code images, 527 VU0
+  blocks, recorded again once the scenery was drawn; all VU0 pairs run
+  native), its frames equal pixel for pixel to the interpreted run's.
+  - *Without rasterising* (frames drawn only around the ones saved) the
+    logos and menus run at 13-19x, the first scene at 1.8x and the
+    tutorial at 1.3x. The EE thread is busy all the time there: about a
+    third of it is VU0 (140-170 thousand instruction pairs a frame, most
+    of the time in the pipeline bookkeeping between compiled blocks), the
+    rest the game's own code in a long tail.
+  - *The job thread.* One of the threads the game starts runs jobs
+    posted to it and, with no job, reads its table again and again:
+    seven instructions at `0x2D3230`, whenever nothing else has work,
+    which is while the main thread waits for the vertical blank.
+    Every turn was charged 32 cycles and cost the host about as long as
+    real work: 8% of the EE thread in the tutorial, most of it on a menu.
+    A hook in `src/overrides.cpp` lets that wait pass 4,096 cycles at a
+    time. Frames are the same pixel for pixel; menus went from 6-9x to
+    13-19x and the tutorial from 1.1-1.2x to 1.3x.
+    `DRAKENGARD2_SPIN=1` runs the loop as the game has it.
+  - *With every frame rasterised* the tutorial runs at 0.6-1.2x depending
+    on the view, and at its own pace it holds 1.0x only some of the time
+    (0.74-1.24x over five-second windows). `PS2X_GS_STATS=2` counts about
+    nine screens of pixels a frame. A quarter of the rasterisers' time
+    goes to the scenery's triangles at 47 ns a pixel, twice what a
+    texture with a decoded copy costs: the game uploads its 4- and 8-bit
+    textures as 32-bit images (a 256x256 4-bit texture as 128x64 CT32),
+    and the rasteriser knows a texture's copy by the format it was
+    uploaded in, so these are sampled from VRAM pixel by pixel. That is
+    for the fork, where dod-recomp's session has a GPU renderer waiting
+    that does not have this cost.
 - **Known issues.**
   - The 3D scenes run at about real time and no faster (see Speed).
   - `tools/kicks_report.py` is still written for Drakengard's packets and
@@ -271,8 +294,16 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     several thousand `sceMpegDemuxPss` calls in the first three seconds:
     the runtime takes every byte at once where the game's own video
     buffer would have filled and stopped it.
-  - Sound has not been checked at all.
-  - Saving and loading have not been tried.
+  - There is no sound, in the game or in its movies. The sound driver
+    (`EZSOUND.IRX`, cavia's, with `LIBSD.IRX` and `SDRDRV.IRX`, the same
+    three as Drakengard) runs on the emulated IOP and programs the SPU2,
+    and the runtime has no SPU2 behind those registers: nothing is
+    synthesised. dod-recomp's session measured the same in Drakengard,
+    where no call ever reaches the audio backend. An SPU2 in the fork is
+    one piece of work for both games; nobody has started it.
+  - Saving has not been tried: no test run reaches a point where the
+    game saves. LOAD GAME with an empty card reads the card and reports
+    that it has no Drakengard 2 data, as it should.
   - `DRAKENGARD2_THREADDUMP` together with `PS2X_SKIP_DRAW_UNTIL` ended a
     run early once; without the latter it works.
 
@@ -355,7 +386,11 @@ it.
   on Windows).
 - `tools/profile.sh [secs]` (macOS) samples the running game and prints self
   time per symbol; `tools/profile_threads.py <report>` breaks the same report
-  down per thread. `tools/sample_threads.py` is the Windows sampler.
+  down per thread. `tools/sample_threads.py --secs 12 --pdb-dir build-prof`
+  is the Windows sampler; it needs a second build tree with debug info
+  (`"-DCMAKE_CXX_FLAGS=-DWIN32 -D_WINDOWS -EHsc -Zi"
+  "-DCMAKE_EXE_LINKER_FLAGS=-machine:x64 -DEBUG"`, with dashes: Git Bash
+  turns `/DWIN32` into a path), run with `BIN=build-prof/drakengard2`.
 - `tools/compare_frames.py <dir-a> <dir-b>` compares the frame dumps of two
   test runs.
 - `tools/guest_disasm.py <start> <end>` prints guest instructions for an
@@ -374,6 +409,8 @@ it.
 - `PS2X_CALL_HISTORY=1` keeps the last few thousand calls, jumps and returns
   and prints the last 400 when the guest ends up at an address that is not
   code.
+- `DRAKENGARD2_SPIN=1` turns off the one hook that changes how the game
+  runs, the job thread's wait (see Speed in the status log).
 - In `src/overrides.cpp`, all off unless set:
   - `DRAKENGARD2_TRACE=1` logs calls to a table of SDK routines (CD, SIF
     RPC, MPEG, memory card, DMA) with their arguments and results;

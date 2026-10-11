@@ -1,7 +1,9 @@
 // Drakengard 2 (SLUS-21373) game overrides.
 //
-// Nothing here changes the game yet: these are the hooks used to bring it
-// up, all of them off unless their environment variable is set.
+// One hook changes how the game runs: the job thread's idle loop lets
+// emulated time pass in larger steps (see "Waiting for a job" below;
+// DRAKENGARD2_SPIN=1 turns it off). The rest are the hooks used to bring the
+// game up, all of them off unless their environment variable is set.
 // DRAKENGARD2_TRACE=1 wraps a handful of guest functions with logging so a
 // phase of the boot can be followed without rebuilding the runtime with its
 // (very slow) per-function tracing.
@@ -653,8 +655,63 @@ namespace
         runtime.registerFunction(kStripsBlended, &stripsBlended);
     }
 
+    // ---- Waiting for a job --------------------------------------------------
+    // One of the threads the game starts runs jobs posted to it: 64 slots of
+    // { function, argument, address of a flag to clear } at 0x6CE710, the
+    // next one to run at gp+0x1530 (FUN_002d3224, the lowest priority of
+    // all). With no job posted it does not sleep: it reads the slot again
+    // and again, seven instructions a turn at 0x2D3230, whenever no other
+    // thread has work, which is while the main thread waits for the vertical
+    // blank. On a console that is what an idle processor does. Here every
+    // turn is charged 32 cycles and costs the host about as long as real
+    // work, so the part of a frame the game has to spare is paid for in
+    // full: 8% of the EE thread in the tutorial, far more on a menu.
+    //
+    // The loop cannot see a job arrive except after something else has run,
+    // and that takes a checkpoint. So an empty slot is left to wait for the
+    // next checkpoint 4,096 cycles at a time; the loop itself runs again as
+    // soon as there is a job, or anything else to do.
+    constexpr uint32_t kJobLoop = 0x002D3230u;
+    constexpr uint32_t kJobSlots = 0x006CE710u;
+    constexpr uint32_t kJobIndexFromGp = 0x1530u;
+    constexpr uint32_t kJobIdleCycles = 4096u;
+    PS2Runtime::RecompiledFunction g_jobLoop = nullptr;
+
+    void jobLoop(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kJobLoop)
+        {
+            EeScheduler &scheduler = runtime->eeScheduler();
+            uint32_t index = 0, function = 0;
+            std::memcpy(&index, rdram + ((GPR_U32(ctx, 28) + kJobIndexFromGp) & PS2_RAM_MASK), sizeof(index));
+            if (index < 64u)
+                std::memcpy(&function, rdram + ((kJobSlots + index * 16u) & PS2_RAM_MASK), sizeof(function));
+            else
+                function = 1u; // not the state this was written for: leave it to the game
+            if (function == 0u)
+            {
+                while (!scheduler.checkpointDue(kJobIdleCycles))
+                {
+                }
+                ctx->pc = kJobLoop;
+                return;
+            }
+        }
+        g_jobLoop(rdram, ctx, runtime);
+    }
+
+    void installJobWait(PS2Runtime &runtime)
+    {
+        if (!runtime.hasFunction(kJobLoop))
+            return;
+        g_jobLoop = runtime.lookupFunction(kJobLoop);
+        runtime.registerFunction(kJobLoop, &jobLoop);
+    }
+
     void apply(PS2Runtime &runtime)
     {
+        if (!std::getenv("DRAKENGARD2_SPIN"))
+            installJobWait(runtime);
         if (std::getenv("DRAKENGARD2_STRIPS"))
             installStripsLog(runtime);
         if (const char *dumps = std::getenv("DRAKENGARD2_RAMDUMP"))
