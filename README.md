@@ -118,8 +118,12 @@ there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
 The four commits made for this game (see the status log) are on the fork's
-`dod2` branch until Drakengard has been run against them; `main` takes them
-after that, and the submodule goes back to following it.
+`dod2` branch, on top of `main`. The first three (boot path, libpad2, the
+MPEG callback) have been run against Drakengard by dod-recomp's own
+session: its frames, movies and missions come out as before, and `main`
+takes them as they are. The fourth, the sprite rule, stays on the branch
+as a stopgap until dod-recomp's fix for the same code is on `main`; the
+submodule goes back to following `main` then.
 
 ```sh
 cd PS2Recomp
@@ -214,7 +218,15 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     so a strip was 63 pixels wide. Found with `PS2X_GS_PROBE`, which showed
     the pixel right in the frame and never drawn in the display buffer,
     and `DRAKENGARD2_GSLOG`, which showed the copy to be 3 x 10 sprites.
-    The same rule fixed the 3D scenes, which go through more such passes.
+    The same rule fixed the 3D scenes: their glow halves the picture again
+    and again in strips 15.75 pixels wide, which lost a column in sixteen
+    each time. This is the engine of Drakengard doing what it does there,
+    and dod-recomp has since made its own fix to the same code, one that
+    also keeps the picture sharp when the two fields are shown as a whole
+    frame (the half-line offset of the copy's second pass). Its rule
+    replaces this one; the two sessions are settling the last case, the
+    copy's third pass, which this game has and Drakengard does not: it is
+    sent from row -0.5, which the GS reads as 4095.5, and must draw nothing.
 
   The game now boots through the loading screen, the Ubisoft, Square Enix
   and Project Dragonsphere logos, the opening movie with its subtitles and
@@ -369,4 +381,9 @@ it.
   - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
     `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
     <dump> <dump>... [--float]` lists the words that differ.
+  - `DRAKENGARD2_STRIPS=1` prints each different table of strips the game
+    hands to its two strip helpers (`FUN_00101c10`, `FUN_00101ccc`): who
+    asked, the texture, the blend, and the corners of the first and last
+    strip in pixels and texels and as the words sent. The copy of a frame
+    to the display buffer and the copy of a movie frame go through them.
 - Rebuild with `-DPS2X_ENABLE_AGRESSIVE_LOGS=ON` for per-function tracing.
