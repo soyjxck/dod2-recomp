@@ -122,9 +122,14 @@ the MPEG callback, VF0 on a thread the game starts) are on the fork's
 `main`, and the submodule follows it. Each was run against Drakengard by
 dod-recomp's own session before it went there. The fix for a movie's
 ADPCM sound reached `main` from the Xenosaga session, which needed the
-same; the test made here went with it. The fork's suite passes 510 tests
-on x64. The fork's `dod2` branch and its `dod2-pin-*` tags only hold the
-commits that earlier states of this repository pin.
+same; the test made here went with it. Since then `main` has also taken
+the Xenosaga session's commits (overlays and names kept as guest code in
+the recompiler, a disc image, calls between the IOP and the EE, VCALLMSR
+and more) and dod-recomp's Windows session's cut of compiled VU pairs for
+MSVC, after each of the three games had been run on the candidate; for
+this game that regenerate changes one file. The fork's suite passes 521
+tests on x64. The fork's `dod2` branch and its `dod2-pin-*` tags only
+hold the commits that earlier states of this repository pin.
 
 ```sh
 cd PS2Recomp
@@ -288,8 +293,12 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     (`[[msvc::forceinline]]`, which it accepts there) does not build: it
     inlines the whole executor into each of 2,100 pairs before it folds
     anything, 9 GB and no end for one generated file, with or without
-    whole-program optimisation. dod-recomp's Windows session is doing it
-    another way, one small function per distinct instruction word.
+    whole-program optimisation. dod-recomp's Windows session did it
+    another way, one small function per distinct pair of words with its
+    bookkeeping folded and the general executors called from it: the game
+    thread uses 8-17% less CPU for the same thirty seconds of the
+    tutorial, frames unchanged, and a full build takes 26-33 minutes
+    where it took 48.
   - *The job thread.* One of the threads the game starts runs jobs
     posted to it and, with no job, reads its table again and again:
     seven instructions at `0x2D3230`, whenever nothing else has work,
@@ -311,28 +320,30 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     uploaded in, so these are sampled from VRAM pixel by pixel. That is
     for the fork.
   - *The graphics card* (`renderer = gpu`, the fork's renderer made for
-    Drakengard) draws this game's picture right on Windows, logos to
-    tutorial, and slowly: 0.1-0.8x in the 3D scenes where the software
-    renderer does 0.6-1.2x. Part of it is a trick this game has and
-    Drakengard has not. While text is up over a dimmed scene (the first
-    scene, its dialogue, a tutorial prompt) the game moves green into
-    alpha: it sets page 0x136 as a 16-bit frame, reads its own 32-bit
-    frame as a 16-bit texture, and copies forty columns 8 wide and 960
-    tall, the low half of every pixel into the high half; then it halves
-    the frame and adds 0x40 times that alpha back. The card left 16-bit
-    frames to the software path, and each column brought what the card
-    had drawn back to GS memory, 30 read-backs a frame
-    (`PS2X_GS_STATS=1`). dod-recomp's session, whose renderer it is, has
-    since written the shuffle for the card, and with it those scenes are
-    drawn by the card alone, the same picture as software's to a few
-    hundred pixels: 1.1-1.2x in the first scene and 0.7-1.0x in the
-    tutorial, ahead of software on the same machine at the same time
-    (0.65-0.76x, with other builds running). One place is very slow on
-    the card still: the chapter card, six seconds while the game loads
-    the first scene, takes 88 s (0.07x), the GS thread busy decoding
-    indexed textures over and over. `software` stays the one to use here.
+    Drakengard) is the one to use, and the default in `settings.ini`. It
+    took three repairs to get there, all in the fork, all found with this
+    game. While text is up over a dimmed scene (the first scene, its
+    dialogue, a tutorial prompt) the game moves green into alpha: it sets
+    page 0x136 as a 16-bit frame, reads its own 32-bit frame as a 16-bit
+    texture, and copies forty columns 8 wide and 960 tall, the low half of
+    every pixel into the high half; then it halves the frame and adds 0x40
+    times that alpha back. The card left 16-bit frames to the software
+    path, 30 read-backs a frame; it does the shuffle itself now. The
+    chapter card, six seconds while the game loads the first scene, took
+    88 s: the font is a glyph at a time in a texture named 1024 by 1024,
+    and every letter decoded a million texels; a texture is decoded where
+    it is reached now. And that change had every wrapped primitive decode
+    a texture the card already held whole, twenty times the decodes, which
+    was fixed the same day. With all three, every frame drawn, unpaced, on
+    the 32-thread desktop: the chapter card 8x, the first scene 1.9x, the
+    tutorial 1.6x at the game's own resolution, and 1.3-1.5x at three
+    times it; software at the game's own does 0.6-1.2x. On an M1 Pro the
+    card does the tutorial at 1.7-2.5x. Its picture differs from
+    software's by a few hundred pixels a frame, along edges.
 - **Known issues.**
-  - The 3D scenes run at about real time and no faster (see Speed).
+  - With `renderer = software` the 3D scenes run at about real time and
+    no faster (see Speed). The card has been checked against software up
+    to the tutorial only.
   - `tools/kicks_report.py` is still written for Drakengard's packets and
     misreads this game's.
   - A frame saved in the first seconds (the loading screen at 3.9 s, a
@@ -367,11 +378,11 @@ starts:
 [display]
 aspect = 4:3         ; 16:9, 16:10, 21:9... stretch the picture; or native
 fields = whole       ; or double
-resolution = 1       ; 2 to 4: slow
+renderer = gpu       ; or software
+resolution = 3       ; 1 is the game's own; 2 to 4 that many times as large
 window = 1280x960
 fullscreen = off     ; F11 switches while the game runs
 filter = linear      ; or nearest
-renderer = software  ; or gpu: right but slow in this game (see Speed)
 ```
 
 Each has an environment variable that wins over the file (`PS2X_ASPECT`,
