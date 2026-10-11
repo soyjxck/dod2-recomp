@@ -25,6 +25,9 @@ sdk_exclude = [
   "sin", "cos", "floor", "fabs",
   "__kernel_sinf", "__kernel_cosf", "__ieee754_rem_pio2f",
   "rand",
+  # The game's own libsdr, so that it reaches SDRDRV.IRX on the emulated
+  # IOP and the SPU2 there; the runtime's stubs for these play nothing.
+  "sceSdRemote", "sceSdRemoteInit", "sceSdTransToIOP",
 ]
 stubs = [
   # --- Manual SDK bindings (missed by the signature scan) ---

@@ -8,7 +8,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-EXIT_AT="${1:-110}"; shift || true
+EXIT_AT="${1:-114}"; shift || true
 
 # Unpaced and without rasterising, but with VU1 running so it can be recorded.
 LOG=work/vu_record.log FRAMES=work/vu_record_frames PAD="${PAD:-tools/scripts/to_mission1.pad}" \

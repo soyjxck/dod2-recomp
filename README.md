@@ -9,7 +9,8 @@ the same fork, [soyjxck/PS2Recomp](https://github.com/soyjxck/PS2Recomp)
 
 Status: **in progress** - boots through the logos, the opening movie, the
 title screen and the menus into a new game; the first scene, its dialogue
-and the tutorial of Chapter 1 play, with the pad (see the status log).
+and the tutorial of Chapter 1 play, with the pad and with sound (see the
+status log).
 
 No game data is included. You need your own copy of the disc.
 
@@ -116,13 +117,14 @@ is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
 there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
-The four commits made for this game (see the status log: boot path,
-libpad2, the MPEG callback, VF0 on a thread the game starts) are on the
-fork's `dod2` branch, on top of `main`, until `main` has them. All four
-have been run against Drakengard by dod-recomp's own session: its frames,
-movies and missions come out as before. The sprite rule both games draw
-by is on `main` (dod-recomp's, with this game's cases in it); the one made
-here first is gone. The fork's suite passes 502 tests on x64 with them.
+The five commits made for this game (see the status log: boot path,
+libpad2, the MPEG callback, VF0 on a thread the game starts, the stream
+type of a movie's ADPCM sound) are on the fork's `dod2` branch, on top of
+`main`, until `main` has them. The first four have been run against
+Drakengard by dod-recomp's own session: its frames, movies and missions
+come out as before. The sprite rule both games draw by is on `main`
+(dod-recomp's, with this game's cases in it); the one made here first is
+gone. The fork's suite passes 509 tests on x64 with them.
 
 ```sh
 cd PS2Recomp
@@ -241,6 +243,25 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     the runtime gave a started thread a context of zeros, VF0 included;
     only the main thread's context had the constant. Every context starts
     with it now.
+  - *Sound.* The game was silent, and so was Drakengard: cavia's sound
+    driver (`EZSOUND.IRX`, with `LIBSD.IRX` and `SDRDRV.IRX`) runs on the
+    emulated IOP and programs the SPU2, and nothing stood behind those
+    registers. dod-recomp's session put an SPU2 there and played what it
+    mixes. Two things were this game's to do. Its libsdr was bound to
+    stubs of the runtime's that play nothing: `sceSdRemote`,
+    `sceSdRemoteInit` and `sceSdTransToIOP` are the game's own code now
+    (`sdk_exclude`), and reach `SDRDRV.IRX`. And its movies carry SPU
+    ADPCM where Drakengard's carry PCM: the game registers its sound
+    callback as stream type 3, which the MPEG stub did not know (it had
+    PCM as 1 and ADPCM as 2, the library has 2 and 3), so a movie's sound
+    was dropped. With both, the opening movie's sound in
+    `PS2X_AUDIO_DUMP` is the track on the disc: correlation 0.99 on both
+    channels over 49 s against the ADPCM decoded from `D_MOVIE.BIN`,
+    drifting by 52 parts in a million, which is the pitch register's
+    rounding of 44100/48000. Logos have their jingles, menus their
+    blips, the first scene its voices and the tutorial its music. Sound
+    also changed the boot: a fourth logo, cavia's, shows at 14 s that
+    never appeared before, and everything after it is 4 s later.
 
   The game now boots through the loading screen, the Ubisoft, Square Enix
   and Project Dragonsphere logos, the opening movie with its subtitles and
@@ -302,9 +323,14 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     frames to the software path, and each column brought what the card
     had drawn back to GS memory, 30 read-backs a frame
     (`PS2X_GS_STATS=1`). dod-recomp's session, whose renderer it is, has
-    since written the shuffle for the card; it is not on the fork's `main`
-    yet, and the tutorial without the trick is slow on the card as well,
-    which is not explained. `software` stays the one to use here.
+    since written the shuffle for the card, and with it those scenes are
+    drawn by the card alone, the same picture as software's to a few
+    hundred pixels: 1.1-1.2x in the first scene and 0.7-1.0x in the
+    tutorial, ahead of software on the same machine at the same time
+    (0.65-0.76x, with other builds running). One place is very slow on
+    the card still: the chapter card, six seconds while the game loads
+    the first scene, takes 88 s (0.07x), the GS thread busy decoding
+    indexed textures over and over. `software` stays the one to use here.
 - **Known issues.**
   - The 3D scenes run at about real time and no faster (see Speed).
   - `tools/kicks_report.py` is still written for Drakengard's packets and
@@ -319,16 +345,13 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     several thousand `sceMpegDemuxPss` calls in the first three seconds:
     the runtime takes every byte at once where the game's own video
     buffer would have filled and stopped it.
-  - There is no sound, in the game or in its movies. The sound driver
-    (`EZSOUND.IRX`, cavia's, with `LIBSD.IRX` and `SDRDRV.IRX`, the same
-    three as Drakengard) runs on the emulated IOP and programs the SPU2,
-    and the runtime has no SPU2 behind those registers: nothing is
-    synthesised. dod-recomp's session has since put one there (Drakengard
-    has sound on its machine), not on the fork's `main` yet. When it is,
-    this game needs `sceSdRemote`, `sceSdRemoteInit` and `sceSdTransToIOP`
-    taken off the runtime's stubs (`sdk_exclude` in
-    `config/drakengard2.toml`, then `tools/recompile.sh`), so that its own
-    libsdr reaches `SDRDRV.IRX`.
+  - Sound has been measured, not heard: the movie's against the disc,
+    the rest only as being there (loudness second by second in a dump).
+    Whether voices and music are right in pitch, balance and timing wants
+    ears.
+  - Two test runs in a row ended in an exception, one of them "bad
+    allocation", while other builds were using the machine; neither has
+    happened again in the same runs since.
   - Saving has not been tried: no test run reaches a point where the
     game saves. LOAD GAME with an empty card reads the card and reports
     that it has no Drakengard 2 data, as it should.
@@ -389,16 +412,18 @@ saved until it has been, so a dump is the same picture on every run. Knobs
 | `PS2X_GS_STATS=1` | GS thread load, batches and waits, uploads skipped, texture lookups |
 | `PS2X_PERF_LOG=<s>` | print emulated-vs-wall speed every so often |
 | `PS2X_MC_ROOT=<dir>` | keep the memory card there instead of `game/mc0` (set by `run_test.sh`) |
+| `PS2X_AUDIO_DUMP=<file.wav>` | write everything the SPU2 mixed (an unpaced run plays nothing, the dump has it all) |
+| `PS2X_AUDIO_STATS=1` | how the sound device kept up: seconds made, times it ran dry or skipped ahead |
 
 Timeline with `to_mission1.pad`: 2 s loading screen, 6 s Ubisoft, 10 s
-Square Enix, 14 s Project Dragonsphere, 18 s the opening movie (Start at
-22 s skips it), 26 s title, 30 s main menu, 33-47 s the settings and
-difficulty prompts, 58 s the chapter card, 62 s the first scene, 72 s its
-dialogue, 80 s the tutorial of Chapter 1, Verse 1. `new_game.pad` is its
-first 47 seconds. `mission1_play.pad` carries on to 150 s: Cross for the
-tutorial's prompts, the left stick held forward with a turn now and then,
-and Square twice a second. With no script the opening movie plays from
-18 s.
+Square Enix, 14 s cavia, 18 s Project Dragonsphere, 22 s the opening movie
+(Start at 26 s skips it), 30 s title, 34 s main menu, 37-51 s the settings
+and difficulty prompts, 60 s the chapter card, 66 s the first scene, 76 s
+its dialogue, 84 s the tutorial of Chapter 1, Verse 1. `new_game.pad` is
+its first 51 seconds. `mission1_play.pad` carries on to 154 s: Cross for
+the tutorial's prompts, the left stick held forward with a turn now and
+then, and Square twice a second. With no script the opening movie plays
+from 22 s.
 
 A test run has its own memory card, `work/mc_test`, empty unless `MC=<dir>`
 names one to start from (it is copied); the player's card, `game/mc0`, is

@@ -2,462 +2,462 @@
 # Cross every three seconds for its prompts, the left stick held forward
 # with a turn now and then, and Square (attack) twice a second.
 # For recording the VU microcode a mission uses (tools/record_vu_*.sh).
-start@22, start@28
-cross@32, cross@36, cross@40
-up@45, cross@46.5
-up@50.0, cross@50.5
-up@52.0, cross@52.5
-up@54.0, cross@54.5, start@55.0
+start@26, start@32
+cross@36, cross@40, cross@44
+up@49, cross@50.5
+up@54.0, cross@54.5
 up@56.0, cross@56.5
-up@58.0, cross@58.5
-up@60.0, cross@60.5, start@61.0
+up@58.0, cross@58.5, start@59.0
+up@60.0, cross@60.5
 up@62.0, cross@62.5
-up@64.0, cross@64.5
-up@66.0, cross@66.5, start@67.0
+up@64.0, cross@64.5, start@65.0
+up@66.0, cross@66.5
 up@68.0, cross@68.5
-up@70.0, cross@70.5
-up@72.0, cross@72.5, start@73.0
+up@70.0, cross@70.5, start@71.0
+up@72.0, cross@72.5
 up@74.0, cross@74.5
-up@76.0, cross@76.5
-up@78.0, cross@78.5, start@79.0
+up@76.0, cross@76.5, start@77.0
+up@78.0, cross@78.5
 up@80.0, cross@80.5
-lup@84.00, square@84.00
-lup@84.15
-lup@84.30
-lup@84.45, square@84.45
-lup@84.60
-lup@84.75
-lup@84.90, square@84.90
-lup@85.05
-lup@85.20
-lup@85.35, square@85.35
-lup@85.50, cross@85.50
-lup@85.65
-lup@85.80, square@85.80
-lup@85.95
-lup@86.10
-lup@86.25, square@86.25
-lup@86.40
-lup@86.55
-lup@86.70, square@86.70
-lup@86.85
-lup@87.00
-lup@87.15, square@87.15
-lup@87.30
-lup@87.45
-lup@87.60, square@87.60
-lup@87.75
-lup@87.90
-lup@88.05, square@88.05
-lup@88.20
-lup@88.35
-lup@88.50, square@88.50, cross@88.50
-lup@88.65
-lup@88.80
-lup@88.95, square@88.95
-lup@89.10
-lup@89.25
-lup@89.40, square@89.40
-lup@89.55
-lup@89.70
-lup@89.85, square@89.85
-lup@90.00, lleft@90.00
-lup@90.15, lleft@90.15
-lup@90.30, lleft@90.30, square@90.30
-lup@90.45, lleft@90.45
-lup@90.60, lleft@90.60
-lup@90.75, lleft@90.75, square@90.75
-lup@90.90, lleft@90.90
-lup@91.05, lleft@91.05
-lup@91.20, lleft@91.20, square@91.20
-lup@91.35, lleft@91.35
-lup@91.50, lleft@91.50, cross@91.50
-lup@91.65, lleft@91.65, square@91.65
-lup@91.80, lleft@91.80
-lup@91.95, lleft@91.95
-lup@92.10, lleft@92.10, square@92.10
-lup@92.25, lleft@92.25
-lup@92.40, lleft@92.40
-lup@92.55, lleft@92.55, square@92.55
-lup@92.70, lleft@92.70
-lup@92.85, lleft@92.85
-lup@93.00, lleft@93.00, square@93.00
-lup@93.15, lleft@93.15
-lup@93.30, lleft@93.30
-lup@93.45, lleft@93.45, square@93.45
-lup@93.60, lleft@93.60
-lup@93.75, lleft@93.75
-lup@93.90, lleft@93.90, square@93.90
-lup@94.05, lleft@94.05
-lup@94.20, lleft@94.20
-lup@94.35, lleft@94.35, square@94.35
-lup@94.50, lleft@94.50, cross@94.50
-lup@94.65, lleft@94.65
-lup@94.80, lleft@94.80, square@94.80
-lup@94.95, lleft@94.95
-lup@95.10, lleft@95.10
-lup@95.25, lleft@95.25, square@95.25
-lup@95.40, lleft@95.40
-lup@95.55, lleft@95.55
-lup@95.70, lleft@95.70, square@95.70
-lup@95.85, lleft@95.85
-lup@96.00, lright@96.00
-lup@96.15, lright@96.15, square@96.15
-lup@96.30, lright@96.30
-lup@96.45, lright@96.45
-lup@96.60, lright@96.60, square@96.60
-lup@96.75, lright@96.75
-lup@96.90, lright@96.90
-lup@97.05, lright@97.05, square@97.05
-lup@97.20, lright@97.20
-lup@97.35, lright@97.35
-lup@97.50, lright@97.50, square@97.50, cross@97.50
-lup@97.65, lright@97.65
-lup@97.80, lright@97.80
-lup@97.95, lright@97.95, square@97.95
-lup@98.10, lright@98.10
-lup@98.25, lright@98.25
-lup@98.40, lright@98.40, square@98.40
-lup@98.55, lright@98.55
-lup@98.70, lright@98.70
-lup@98.85, lright@98.85, square@98.85
-lup@99.00, lright@99.00
-lup@99.15, lright@99.15
-lup@99.30, lright@99.30, square@99.30
-lup@99.45, lright@99.45
-lup@99.60, lright@99.60
-lup@99.75, lright@99.75, square@99.75
-lup@99.90, lright@99.90
-lup@100.05, lright@100.05
-lup@100.20, lright@100.20, square@100.20
-lup@100.35, lright@100.35
-lup@100.50, lright@100.50, cross@100.50
-lup@100.65, lright@100.65, square@100.65
-lup@100.80, lright@100.80
-lup@100.95, lright@100.95
-lup@101.10, lright@101.10, square@101.10
-lup@101.25, lright@101.25
-lup@101.40, lright@101.40
-lup@101.55, lright@101.55, square@101.55
-lup@101.70, lright@101.70
-lup@101.85, lright@101.85
-lup@102.00, square@102.00
-lup@102.15
-lup@102.30
-lup@102.45, square@102.45
-lup@102.60
-lup@102.75
-lup@102.90, square@102.90
-lup@103.05
-lup@103.20
-lup@103.35, square@103.35
-lup@103.50, cross@103.50
-lup@103.65
-lup@103.80, square@103.80
-lup@103.95
-lup@104.10
-lup@104.25, square@104.25
-lup@104.40
-lup@104.55
-lup@104.70, square@104.70
-lup@104.85
-lup@105.00
-lup@105.15, square@105.15
-lup@105.30
-lup@105.45
-lup@105.60, square@105.60
-lup@105.75
-lup@105.90
-lup@106.05, square@106.05
-lup@106.20
-lup@106.35
-lup@106.50, square@106.50, cross@106.50
-lup@106.65
-lup@106.80
-lup@106.95, square@106.95
-lup@107.10
-lup@107.25
-lup@107.40, square@107.40
-lup@107.55
-lup@107.70
-lup@107.85, square@107.85
-lup@108.00, lleft@108.00
-lup@108.15, lleft@108.15
-lup@108.30, lleft@108.30, square@108.30
-lup@108.45, lleft@108.45
-lup@108.60, lleft@108.60
-lup@108.75, lleft@108.75, square@108.75
-lup@108.90, lleft@108.90
-lup@109.05, lleft@109.05
-lup@109.20, lleft@109.20, square@109.20
-lup@109.35, lleft@109.35
-lup@109.50, lleft@109.50, cross@109.50
-lup@109.65, lleft@109.65, square@109.65
-lup@109.80, lleft@109.80
-lup@109.95, lleft@109.95
-lup@110.10, lleft@110.10, square@110.10
-lup@110.25, lleft@110.25
-lup@110.40, lleft@110.40
-lup@110.55, lleft@110.55, square@110.55
-lup@110.70, lleft@110.70
-lup@110.85, lleft@110.85
-lup@111.00, lleft@111.00, square@111.00
-lup@111.15, lleft@111.15
-lup@111.30, lleft@111.30
-lup@111.45, lleft@111.45, square@111.45
-lup@111.60, lleft@111.60
-lup@111.75, lleft@111.75
-lup@111.90, lleft@111.90, square@111.90
-lup@112.05, lleft@112.05
-lup@112.20, lleft@112.20
-lup@112.35, lleft@112.35, square@112.35
-lup@112.50, lleft@112.50, cross@112.50
-lup@112.65, lleft@112.65
-lup@112.80, lleft@112.80, square@112.80
-lup@112.95, lleft@112.95
-lup@113.10, lleft@113.10
-lup@113.25, lleft@113.25, square@113.25
-lup@113.40, lleft@113.40
-lup@113.55, lleft@113.55
-lup@113.70, lleft@113.70, square@113.70
-lup@113.85, lleft@113.85
-lup@114.00, lright@114.00
-lup@114.15, lright@114.15, square@114.15
-lup@114.30, lright@114.30
-lup@114.45, lright@114.45
-lup@114.60, lright@114.60, square@114.60
-lup@114.75, lright@114.75
-lup@114.90, lright@114.90
-lup@115.05, lright@115.05, square@115.05
-lup@115.20, lright@115.20
-lup@115.35, lright@115.35
-lup@115.50, lright@115.50, square@115.50, cross@115.50
-lup@115.65, lright@115.65
-lup@115.80, lright@115.80
-lup@115.95, lright@115.95, square@115.95
-lup@116.10, lright@116.10
-lup@116.25, lright@116.25
-lup@116.40, lright@116.40, square@116.40
-lup@116.55, lright@116.55
-lup@116.70, lright@116.70
-lup@116.85, lright@116.85, square@116.85
-lup@117.00, lright@117.00
-lup@117.15, lright@117.15
-lup@117.30, lright@117.30, square@117.30
-lup@117.45, lright@117.45
-lup@117.60, lright@117.60
-lup@117.75, lright@117.75, square@117.75
-lup@117.90, lright@117.90
-lup@118.05, lright@118.05
-lup@118.20, lright@118.20, square@118.20
-lup@118.35, lright@118.35
-lup@118.50, lright@118.50, cross@118.50
-lup@118.65, lright@118.65, square@118.65
-lup@118.80, lright@118.80
-lup@118.95, lright@118.95
-lup@119.10, lright@119.10, square@119.10
-lup@119.25, lright@119.25
-lup@119.40, lright@119.40
-lup@119.55, lright@119.55, square@119.55
-lup@119.70, lright@119.70
-lup@119.85, lright@119.85
-lup@120.00, square@120.00
-lup@120.15
-lup@120.30
-lup@120.45, square@120.45
-lup@120.60
-lup@120.75
-lup@120.90, square@120.90
-lup@121.05
-lup@121.20
-lup@121.35, square@121.35
-lup@121.50, cross@121.50
-lup@121.65
-lup@121.80, square@121.80
-lup@121.95
-lup@122.10
-lup@122.25, square@122.25
-lup@122.40
-lup@122.55
-lup@122.70, square@122.70
-lup@122.85
-lup@123.00
-lup@123.15, square@123.15
-lup@123.30
-lup@123.45
-lup@123.60, square@123.60
-lup@123.75
-lup@123.90
-lup@124.05, square@124.05
-lup@124.20
-lup@124.35
-lup@124.50, square@124.50, cross@124.50
-lup@124.65
-lup@124.80
-lup@124.95, square@124.95
-lup@125.10
-lup@125.25
-lup@125.40, square@125.40
-lup@125.55
-lup@125.70
-lup@125.85, square@125.85
-lup@126.00, lleft@126.00
-lup@126.15, lleft@126.15
-lup@126.30, lleft@126.30, square@126.30
-lup@126.45, lleft@126.45
-lup@126.60, lleft@126.60
-lup@126.75, lleft@126.75, square@126.75
-lup@126.90, lleft@126.90
-lup@127.05, lleft@127.05
-lup@127.20, lleft@127.20, square@127.20
-lup@127.35, lleft@127.35
-lup@127.50, lleft@127.50, cross@127.50
-lup@127.65, lleft@127.65, square@127.65
-lup@127.80, lleft@127.80
-lup@127.95, lleft@127.95
-lup@128.10, lleft@128.10, square@128.10
-lup@128.25, lleft@128.25
-lup@128.40, lleft@128.40
-lup@128.55, lleft@128.55, square@128.55
-lup@128.70, lleft@128.70
-lup@128.85, lleft@128.85
-lup@129.00, lleft@129.00, square@129.00
-lup@129.15, lleft@129.15
-lup@129.30, lleft@129.30
-lup@129.45, lleft@129.45, square@129.45
-lup@129.60, lleft@129.60
-lup@129.75, lleft@129.75
-lup@129.90, lleft@129.90, square@129.90
-lup@130.05, lleft@130.05
-lup@130.20, lleft@130.20
-lup@130.35, lleft@130.35, square@130.35
-lup@130.50, lleft@130.50, cross@130.50
-lup@130.65, lleft@130.65
-lup@130.80, lleft@130.80, square@130.80
-lup@130.95, lleft@130.95
-lup@131.10, lleft@131.10
-lup@131.25, lleft@131.25, square@131.25
-lup@131.40, lleft@131.40
-lup@131.55, lleft@131.55
-lup@131.70, lleft@131.70, square@131.70
-lup@131.85, lleft@131.85
-lup@132.00, lright@132.00
-lup@132.15, lright@132.15, square@132.15
-lup@132.30, lright@132.30
-lup@132.45, lright@132.45
-lup@132.60, lright@132.60, square@132.60
-lup@132.75, lright@132.75
-lup@132.90, lright@132.90
-lup@133.05, lright@133.05, square@133.05
-lup@133.20, lright@133.20
-lup@133.35, lright@133.35
-lup@133.50, lright@133.50, square@133.50, cross@133.50
-lup@133.65, lright@133.65
-lup@133.80, lright@133.80
-lup@133.95, lright@133.95, square@133.95
-lup@134.10, lright@134.10
-lup@134.25, lright@134.25
-lup@134.40, lright@134.40, square@134.40
-lup@134.55, lright@134.55
-lup@134.70, lright@134.70
-lup@134.85, lright@134.85, square@134.85
-lup@135.00, lright@135.00
-lup@135.15, lright@135.15
-lup@135.30, lright@135.30, square@135.30
-lup@135.45, lright@135.45
-lup@135.60, lright@135.60
-lup@135.75, lright@135.75, square@135.75
-lup@135.90, lright@135.90
-lup@136.05, lright@136.05
-lup@136.20, lright@136.20, square@136.20
-lup@136.35, lright@136.35
-lup@136.50, lright@136.50, cross@136.50
-lup@136.65, lright@136.65, square@136.65
-lup@136.80, lright@136.80
-lup@136.95, lright@136.95
-lup@137.10, lright@137.10, square@137.10
-lup@137.25, lright@137.25
-lup@137.40, lright@137.40
-lup@137.55, lright@137.55, square@137.55
-lup@137.70, lright@137.70
-lup@137.85, lright@137.85
-lup@138.00, square@138.00
-lup@138.15
-lup@138.30
-lup@138.45, square@138.45
-lup@138.60
-lup@138.75
-lup@138.90, square@138.90
-lup@139.05
-lup@139.20
-lup@139.35, square@139.35
-lup@139.50, cross@139.50
-lup@139.65
-lup@139.80, square@139.80
-lup@139.95
-lup@140.10
-lup@140.25, square@140.25
-lup@140.40
-lup@140.55
-lup@140.70, square@140.70
-lup@140.85
-lup@141.00
-lup@141.15, square@141.15
-lup@141.30
-lup@141.45
-lup@141.60, square@141.60
-lup@141.75
-lup@141.90
-lup@142.05, square@142.05
-lup@142.20
-lup@142.35
-lup@142.50, square@142.50, cross@142.50
-lup@142.65
-lup@142.80
-lup@142.95, square@142.95
-lup@143.10
-lup@143.25
-lup@143.40, square@143.40
-lup@143.55
-lup@143.70
-lup@143.85, square@143.85
-lup@144.00, lleft@144.00
-lup@144.15, lleft@144.15
-lup@144.30, lleft@144.30, square@144.30
-lup@144.45, lleft@144.45
-lup@144.60, lleft@144.60
-lup@144.75, lleft@144.75, square@144.75
-lup@144.90, lleft@144.90
-lup@145.05, lleft@145.05
-lup@145.20, lleft@145.20, square@145.20
-lup@145.35, lleft@145.35
-lup@145.50, lleft@145.50, cross@145.50
-lup@145.65, lleft@145.65, square@145.65
-lup@145.80, lleft@145.80
-lup@145.95, lleft@145.95
-lup@146.10, lleft@146.10, square@146.10
-lup@146.25, lleft@146.25
-lup@146.40, lleft@146.40
-lup@146.55, lleft@146.55, square@146.55
-lup@146.70, lleft@146.70
-lup@146.85, lleft@146.85
-lup@147.00, lleft@147.00, square@147.00
-lup@147.15, lleft@147.15
-lup@147.30, lleft@147.30
-lup@147.45, lleft@147.45, square@147.45
-lup@147.60, lleft@147.60
-lup@147.75, lleft@147.75
-lup@147.90, lleft@147.90, square@147.90
-lup@148.05, lleft@148.05
-lup@148.20, lleft@148.20
-lup@148.35, lleft@148.35, square@148.35
-lup@148.50, lleft@148.50, cross@148.50
-lup@148.65, lleft@148.65
-lup@148.80, lleft@148.80, square@148.80
-lup@148.95, lleft@148.95
-lup@149.10, lleft@149.10
-lup@149.25, lleft@149.25, square@149.25
-lup@149.40, lleft@149.40
-lup@149.55, lleft@149.55
-lup@149.70, lleft@149.70, square@149.70
-lup@149.85, lleft@149.85
+up@82.0, cross@82.5, start@83.0
+up@84.0, cross@84.5
+lup@88.00, square@88.00
+lup@88.15
+lup@88.30
+lup@88.45, square@88.45
+lup@88.60
+lup@88.75
+lup@88.90, square@88.90
+lup@89.05
+lup@89.20
+lup@89.35, square@89.35
+lup@89.50, cross@89.50
+lup@89.65
+lup@89.80, square@89.80
+lup@89.95
+lup@90.10
+lup@90.25, square@90.25
+lup@90.40
+lup@90.55
+lup@90.70, square@90.70
+lup@90.85
+lup@91.00
+lup@91.15, square@91.15
+lup@91.30
+lup@91.45
+lup@91.60, square@91.60
+lup@91.75
+lup@91.90
+lup@92.05, square@92.05
+lup@92.20
+lup@92.35
+lup@92.50, square@92.50, cross@92.50
+lup@92.65
+lup@92.80
+lup@92.95, square@92.95
+lup@93.10
+lup@93.25
+lup@93.40, square@93.40
+lup@93.55
+lup@93.70
+lup@93.85, square@93.85
+lup@94.00, lleft@94.00
+lup@94.15, lleft@94.15
+lup@94.30, lleft@94.30, square@94.30
+lup@94.45, lleft@94.45
+lup@94.60, lleft@94.60
+lup@94.75, lleft@94.75, square@94.75
+lup@94.90, lleft@94.90
+lup@95.05, lleft@95.05
+lup@95.20, lleft@95.20, square@95.20
+lup@95.35, lleft@95.35
+lup@95.50, lleft@95.50, cross@95.50
+lup@95.65, lleft@95.65, square@95.65
+lup@95.80, lleft@95.80
+lup@95.95, lleft@95.95
+lup@96.10, lleft@96.10, square@96.10
+lup@96.25, lleft@96.25
+lup@96.40, lleft@96.40
+lup@96.55, lleft@96.55, square@96.55
+lup@96.70, lleft@96.70
+lup@96.85, lleft@96.85
+lup@97.00, lleft@97.00, square@97.00
+lup@97.15, lleft@97.15
+lup@97.30, lleft@97.30
+lup@97.45, lleft@97.45, square@97.45
+lup@97.60, lleft@97.60
+lup@97.75, lleft@97.75
+lup@97.90, lleft@97.90, square@97.90
+lup@98.05, lleft@98.05
+lup@98.20, lleft@98.20
+lup@98.35, lleft@98.35, square@98.35
+lup@98.50, lleft@98.50, cross@98.50
+lup@98.65, lleft@98.65
+lup@98.80, lleft@98.80, square@98.80
+lup@98.95, lleft@98.95
+lup@99.10, lleft@99.10
+lup@99.25, lleft@99.25, square@99.25
+lup@99.40, lleft@99.40
+lup@99.55, lleft@99.55
+lup@99.70, lleft@99.70, square@99.70
+lup@99.85, lleft@99.85
+lup@100.00, lright@100.00
+lup@100.15, lright@100.15, square@100.15
+lup@100.30, lright@100.30
+lup@100.45, lright@100.45
+lup@100.60, lright@100.60, square@100.60
+lup@100.75, lright@100.75
+lup@100.90, lright@100.90
+lup@101.05, lright@101.05, square@101.05
+lup@101.20, lright@101.20
+lup@101.35, lright@101.35
+lup@101.50, lright@101.50, square@101.50, cross@101.50
+lup@101.65, lright@101.65
+lup@101.80, lright@101.80
+lup@101.95, lright@101.95, square@101.95
+lup@102.10, lright@102.10
+lup@102.25, lright@102.25
+lup@102.40, lright@102.40, square@102.40
+lup@102.55, lright@102.55
+lup@102.70, lright@102.70
+lup@102.85, lright@102.85, square@102.85
+lup@103.00, lright@103.00
+lup@103.15, lright@103.15
+lup@103.30, lright@103.30, square@103.30
+lup@103.45, lright@103.45
+lup@103.60, lright@103.60
+lup@103.75, lright@103.75, square@103.75
+lup@103.90, lright@103.90
+lup@104.05, lright@104.05
+lup@104.20, lright@104.20, square@104.20
+lup@104.35, lright@104.35
+lup@104.50, lright@104.50, cross@104.50
+lup@104.65, lright@104.65, square@104.65
+lup@104.80, lright@104.80
+lup@104.95, lright@104.95
+lup@105.10, lright@105.10, square@105.10
+lup@105.25, lright@105.25
+lup@105.40, lright@105.40
+lup@105.55, lright@105.55, square@105.55
+lup@105.70, lright@105.70
+lup@105.85, lright@105.85
+lup@106.00, square@106.00
+lup@106.15
+lup@106.30
+lup@106.45, square@106.45
+lup@106.60
+lup@106.75
+lup@106.90, square@106.90
+lup@107.05
+lup@107.20
+lup@107.35, square@107.35
+lup@107.50, cross@107.50
+lup@107.65
+lup@107.80, square@107.80
+lup@107.95
+lup@108.10
+lup@108.25, square@108.25
+lup@108.40
+lup@108.55
+lup@108.70, square@108.70
+lup@108.85
+lup@109.00
+lup@109.15, square@109.15
+lup@109.30
+lup@109.45
+lup@109.60, square@109.60
+lup@109.75
+lup@109.90
+lup@110.05, square@110.05
+lup@110.20
+lup@110.35
+lup@110.50, square@110.50, cross@110.50
+lup@110.65
+lup@110.80
+lup@110.95, square@110.95
+lup@111.10
+lup@111.25
+lup@111.40, square@111.40
+lup@111.55
+lup@111.70
+lup@111.85, square@111.85
+lup@112.00, lleft@112.00
+lup@112.15, lleft@112.15
+lup@112.30, lleft@112.30, square@112.30
+lup@112.45, lleft@112.45
+lup@112.60, lleft@112.60
+lup@112.75, lleft@112.75, square@112.75
+lup@112.90, lleft@112.90
+lup@113.05, lleft@113.05
+lup@113.20, lleft@113.20, square@113.20
+lup@113.35, lleft@113.35
+lup@113.50, lleft@113.50, cross@113.50
+lup@113.65, lleft@113.65, square@113.65
+lup@113.80, lleft@113.80
+lup@113.95, lleft@113.95
+lup@114.10, lleft@114.10, square@114.10
+lup@114.25, lleft@114.25
+lup@114.40, lleft@114.40
+lup@114.55, lleft@114.55, square@114.55
+lup@114.70, lleft@114.70
+lup@114.85, lleft@114.85
+lup@115.00, lleft@115.00, square@115.00
+lup@115.15, lleft@115.15
+lup@115.30, lleft@115.30
+lup@115.45, lleft@115.45, square@115.45
+lup@115.60, lleft@115.60
+lup@115.75, lleft@115.75
+lup@115.90, lleft@115.90, square@115.90
+lup@116.05, lleft@116.05
+lup@116.20, lleft@116.20
+lup@116.35, lleft@116.35, square@116.35
+lup@116.50, lleft@116.50, cross@116.50
+lup@116.65, lleft@116.65
+lup@116.80, lleft@116.80, square@116.80
+lup@116.95, lleft@116.95
+lup@117.10, lleft@117.10
+lup@117.25, lleft@117.25, square@117.25
+lup@117.40, lleft@117.40
+lup@117.55, lleft@117.55
+lup@117.70, lleft@117.70, square@117.70
+lup@117.85, lleft@117.85
+lup@118.00, lright@118.00
+lup@118.15, lright@118.15, square@118.15
+lup@118.30, lright@118.30
+lup@118.45, lright@118.45
+lup@118.60, lright@118.60, square@118.60
+lup@118.75, lright@118.75
+lup@118.90, lright@118.90
+lup@119.05, lright@119.05, square@119.05
+lup@119.20, lright@119.20
+lup@119.35, lright@119.35
+lup@119.50, lright@119.50, square@119.50, cross@119.50
+lup@119.65, lright@119.65
+lup@119.80, lright@119.80
+lup@119.95, lright@119.95, square@119.95
+lup@120.10, lright@120.10
+lup@120.25, lright@120.25
+lup@120.40, lright@120.40, square@120.40
+lup@120.55, lright@120.55
+lup@120.70, lright@120.70
+lup@120.85, lright@120.85, square@120.85
+lup@121.00, lright@121.00
+lup@121.15, lright@121.15
+lup@121.30, lright@121.30, square@121.30
+lup@121.45, lright@121.45
+lup@121.60, lright@121.60
+lup@121.75, lright@121.75, square@121.75
+lup@121.90, lright@121.90
+lup@122.05, lright@122.05
+lup@122.20, lright@122.20, square@122.20
+lup@122.35, lright@122.35
+lup@122.50, lright@122.50, cross@122.50
+lup@122.65, lright@122.65, square@122.65
+lup@122.80, lright@122.80
+lup@122.95, lright@122.95
+lup@123.10, lright@123.10, square@123.10
+lup@123.25, lright@123.25
+lup@123.40, lright@123.40
+lup@123.55, lright@123.55, square@123.55
+lup@123.70, lright@123.70
+lup@123.85, lright@123.85
+lup@124.00, square@124.00
+lup@124.15
+lup@124.30
+lup@124.45, square@124.45
+lup@124.60
+lup@124.75
+lup@124.90, square@124.90
+lup@125.05
+lup@125.20
+lup@125.35, square@125.35
+lup@125.50, cross@125.50
+lup@125.65
+lup@125.80, square@125.80
+lup@125.95
+lup@126.10
+lup@126.25, square@126.25
+lup@126.40
+lup@126.55
+lup@126.70, square@126.70
+lup@126.85
+lup@127.00
+lup@127.15, square@127.15
+lup@127.30
+lup@127.45
+lup@127.60, square@127.60
+lup@127.75
+lup@127.90
+lup@128.05, square@128.05
+lup@128.20
+lup@128.35
+lup@128.50, square@128.50, cross@128.50
+lup@128.65
+lup@128.80
+lup@128.95, square@128.95
+lup@129.10
+lup@129.25
+lup@129.40, square@129.40
+lup@129.55
+lup@129.70
+lup@129.85, square@129.85
+lup@130.00, lleft@130.00
+lup@130.15, lleft@130.15
+lup@130.30, lleft@130.30, square@130.30
+lup@130.45, lleft@130.45
+lup@130.60, lleft@130.60
+lup@130.75, lleft@130.75, square@130.75
+lup@130.90, lleft@130.90
+lup@131.05, lleft@131.05
+lup@131.20, lleft@131.20, square@131.20
+lup@131.35, lleft@131.35
+lup@131.50, lleft@131.50, cross@131.50
+lup@131.65, lleft@131.65, square@131.65
+lup@131.80, lleft@131.80
+lup@131.95, lleft@131.95
+lup@132.10, lleft@132.10, square@132.10
+lup@132.25, lleft@132.25
+lup@132.40, lleft@132.40
+lup@132.55, lleft@132.55, square@132.55
+lup@132.70, lleft@132.70
+lup@132.85, lleft@132.85
+lup@133.00, lleft@133.00, square@133.00
+lup@133.15, lleft@133.15
+lup@133.30, lleft@133.30
+lup@133.45, lleft@133.45, square@133.45
+lup@133.60, lleft@133.60
+lup@133.75, lleft@133.75
+lup@133.90, lleft@133.90, square@133.90
+lup@134.05, lleft@134.05
+lup@134.20, lleft@134.20
+lup@134.35, lleft@134.35, square@134.35
+lup@134.50, lleft@134.50, cross@134.50
+lup@134.65, lleft@134.65
+lup@134.80, lleft@134.80, square@134.80
+lup@134.95, lleft@134.95
+lup@135.10, lleft@135.10
+lup@135.25, lleft@135.25, square@135.25
+lup@135.40, lleft@135.40
+lup@135.55, lleft@135.55
+lup@135.70, lleft@135.70, square@135.70
+lup@135.85, lleft@135.85
+lup@136.00, lright@136.00
+lup@136.15, lright@136.15, square@136.15
+lup@136.30, lright@136.30
+lup@136.45, lright@136.45
+lup@136.60, lright@136.60, square@136.60
+lup@136.75, lright@136.75
+lup@136.90, lright@136.90
+lup@137.05, lright@137.05, square@137.05
+lup@137.20, lright@137.20
+lup@137.35, lright@137.35
+lup@137.50, lright@137.50, square@137.50, cross@137.50
+lup@137.65, lright@137.65
+lup@137.80, lright@137.80
+lup@137.95, lright@137.95, square@137.95
+lup@138.10, lright@138.10
+lup@138.25, lright@138.25
+lup@138.40, lright@138.40, square@138.40
+lup@138.55, lright@138.55
+lup@138.70, lright@138.70
+lup@138.85, lright@138.85, square@138.85
+lup@139.00, lright@139.00
+lup@139.15, lright@139.15
+lup@139.30, lright@139.30, square@139.30
+lup@139.45, lright@139.45
+lup@139.60, lright@139.60
+lup@139.75, lright@139.75, square@139.75
+lup@139.90, lright@139.90
+lup@140.05, lright@140.05
+lup@140.20, lright@140.20, square@140.20
+lup@140.35, lright@140.35
+lup@140.50, lright@140.50, cross@140.50
+lup@140.65, lright@140.65, square@140.65
+lup@140.80, lright@140.80
+lup@140.95, lright@140.95
+lup@141.10, lright@141.10, square@141.10
+lup@141.25, lright@141.25
+lup@141.40, lright@141.40
+lup@141.55, lright@141.55, square@141.55
+lup@141.70, lright@141.70
+lup@141.85, lright@141.85
+lup@142.00, square@142.00
+lup@142.15
+lup@142.30
+lup@142.45, square@142.45
+lup@142.60
+lup@142.75
+lup@142.90, square@142.90
+lup@143.05
+lup@143.20
+lup@143.35, square@143.35
+lup@143.50, cross@143.50
+lup@143.65
+lup@143.80, square@143.80
+lup@143.95
+lup@144.10
+lup@144.25, square@144.25
+lup@144.40
+lup@144.55
+lup@144.70, square@144.70
+lup@144.85
+lup@145.00
+lup@145.15, square@145.15
+lup@145.30
+lup@145.45
+lup@145.60, square@145.60
+lup@145.75
+lup@145.90
+lup@146.05, square@146.05
+lup@146.20
+lup@146.35
+lup@146.50, square@146.50, cross@146.50
+lup@146.65
+lup@146.80
+lup@146.95, square@146.95
+lup@147.10
+lup@147.25
+lup@147.40, square@147.40
+lup@147.55
+lup@147.70
+lup@147.85, square@147.85
+lup@148.00, lleft@148.00
+lup@148.15, lleft@148.15
+lup@148.30, lleft@148.30, square@148.30
+lup@148.45, lleft@148.45
+lup@148.60, lleft@148.60
+lup@148.75, lleft@148.75, square@148.75
+lup@148.90, lleft@148.90
+lup@149.05, lleft@149.05
+lup@149.20, lleft@149.20, square@149.20
+lup@149.35, lleft@149.35
+lup@149.50, lleft@149.50, cross@149.50
+lup@149.65, lleft@149.65, square@149.65
+lup@149.80, lleft@149.80
+lup@149.95, lleft@149.95
+lup@150.10, lleft@150.10, square@150.10
+lup@150.25, lleft@150.25
+lup@150.40, lleft@150.40
+lup@150.55, lleft@150.55, square@150.55
+lup@150.70, lleft@150.70
+lup@150.85, lleft@150.85
+lup@151.00, lleft@151.00, square@151.00
+lup@151.15, lleft@151.15
+lup@151.30, lleft@151.30
+lup@151.45, lleft@151.45, square@151.45
+lup@151.60, lleft@151.60
+lup@151.75, lleft@151.75
+lup@151.90, lleft@151.90, square@151.90
+lup@152.05, lleft@152.05
+lup@152.20, lleft@152.20
+lup@152.35, lleft@152.35, square@152.35
+lup@152.50, lleft@152.50, cross@152.50
+lup@152.65, lleft@152.65
+lup@152.80, lleft@152.80, square@152.80
+lup@152.95, lleft@152.95
+lup@153.10, lleft@153.10
+lup@153.25, lleft@153.25, square@153.25
+lup@153.40, lleft@153.40
+lup@153.55, lleft@153.55
+lup@153.70, lleft@153.70, square@153.70
+lup@153.85, lleft@153.85

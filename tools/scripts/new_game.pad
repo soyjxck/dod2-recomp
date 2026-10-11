@@ -1,7 +1,7 @@
 # Boot to a new game (emulated seconds since boot).
-# Start skips the opening movie (it begins at ~18 s) and passes the title
+# Start skips the opening movie (it begins at ~22 s) and passes the title
 # screen; Cross picks NEW GAME, "Start the game with the current settings"
 # and STANDARD; the "Are you sure?" prompt has No selected, so Up first.
-start@22, start@28
-cross@32, cross@36, cross@40
-up@45, cross@46.5
+start@26, start@32
+cross@36, cross@40, cross@44
+up@49, cross@50.5

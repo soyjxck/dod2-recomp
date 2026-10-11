@@ -11,7 +11,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-EXIT_AT="${1:-150}"; shift || true
+EXIT_AT="${1:-154}"; shift || true
 NEW=work/vu_blocks.new.txt
 
 # Unpaced and without rasterising: VU0 runs on the EE thread either way. The
