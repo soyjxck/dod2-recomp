@@ -9,8 +9,7 @@ the same fork, [soyjxck/PS2Recomp](https://github.com/soyjxck/PS2Recomp)
 
 Status: **in progress** - boots through the logos, the opening movie, the
 title screen and the menus into a new game; the first scene, its dialogue
-and the tutorial of Chapter 1 play, with the pad. The scenery of the 3D
-scenes is still flat (see the status log).
+and the tutorial of Chapter 1 play, with the pad (see the status log).
 
 No game data is included. You need your own copy of the disc.
 
@@ -117,13 +116,14 @@ is upstream's `main` with our fixes rebased on top. Runtime bugs get fixed
 there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
-The four commits made for this game (see the status log) are on the fork's
-`dod2` branch, on top of `main`. The first three (boot path, libpad2, the
-MPEG callback) have been run against Drakengard by dod-recomp's own
-session: its frames, movies and missions come out as before, and `main`
-takes them as they are. The fourth, the sprite rule, stays on the branch
-as a stopgap until dod-recomp's fix for the same code is on `main`; the
-submodule goes back to following `main` then.
+The five commits made for this game (see the status log) are on the fork's
+`dod2` branch, on top of `main`. Four of them (boot path, libpad2, the
+MPEG callback, VF0 on a thread the game starts) have been run against
+Drakengard by dod-recomp's own session: its frames, movies and missions
+come out as before, and `main` takes them as they are. The other, the
+sprite rule, stays on the branch as a stopgap until dod-recomp's fix for
+the same code is on `main`; the submodule goes back to following `main`
+then.
 
 ```sh
 cd PS2Recomp
@@ -227,6 +227,20 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     replaces this one; the two sessions are settling the last case, the
     copy's third pass, which this game has and Drakengard does not: it is
     sent from row -0.5, which the GS reads as 4095.5, and must draw nothing.
+  - *The scenery.* Walls and floors were missing from every 3D scene: one
+    flat tone, with the characters, doors, torches and effects drawn right
+    in front of it. `PS2X_GS_PROBE` on a wall pixel reported no primitive,
+    and `PS2X_VU1_TRACE` showed why: the VU1 routine that draws those
+    models sent every vertex to one point, having read a matrix of zeros.
+    `PS2X_VIF1_TRACE`, a memory dump and `PS2X_WATCH` led back from there:
+    the packet with that matrix is built by `FUN_002b3c90` from the
+    camera's matrices and the model's own, and the model's own were zeros.
+    They are made by `FUN_002e1308`, which starts from a unit matrix built
+    out of VF0, the VU0 register that reads (0, 0, 0, 1) whatever is
+    written to it. The game runs that routine on a thread it starts, and
+    the runtime gave a started thread a context of zeros, VF0 included;
+    only the main thread's context had the constant. Every context starts
+    with it now.
 
   The game now boots through the loading screen, the Ubisoft, Square Enix
   and Project Dragonsphere logos, the opening movie with its subtitles and
@@ -239,19 +253,19 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
 - **Speed**, unpaced on a 32-core desktop, before any microcode was
   recorded: the logos run at 5-10x, the menus at 2-3x, the opening
   movie at 0.6-1.2x and the first scene and the tutorial at 0.7-1.1x. With
-  the microcode of the tutorial recorded and compiled (12 VU1 routines
-  from 10 code images, 151 VU0 blocks) the tutorial runs at about 1.2x,
-  its frames equal pixel for pixel to the interpreted run's.
+  the microcode of the tutorial recorded and compiled (21 VU1 routines
+  from 13 code images, 527 VU0 blocks, recorded again once the scenery
+  was drawn) the frames are equal pixel for pixel to the interpreted
+  run's. With every frame rasterised the tutorial runs at 0.7-1.0x, on a
+  machine that was busy with other builds: speed is the next job.
 - **Known issues.**
-  - The scenery of the 3D scenes is missing: walls and floor are one dark
-    or grey tone, with the characters, doors, torches and effects drawn
-    right in front of it. That tone is what the frame is cleared to:
-    `PS2X_GS_PROBE` on a wall pixel of the first scene reports no primitive
-    at all, where a pixel of Nowe gets its triangles. So the scenery's
-    triangles never reach the GS: culled by the game, or clipped away by
-    the VU1 program that draws them. VU1 runs about 1,500 times a frame
-    there. `tools/kicks_report.py` is still written for Drakengard's
-    packets and misreads these, so it has to be adapted first.
+  - The 3D scenes run at about real time and no faster (see Speed).
+  - `tools/kicks_report.py` is still written for Drakengard's packets and
+    misreads this game's.
+  - The frame saved at 3.9 s, the loading screen, is now and then the
+    other field of the picture (447 rows for 448). Later frames are the
+    same on every run up to about 100 s; past that, two runs of one build
+    can differ in what the game does.
   - The opening movie plays below real time (0.6-1.2x unpaced). The game
     reads its stream and demultiplexes as fast as the drive delivers,
     several thousand `sceMpegDemuxPss` calls in the first three seconds:
