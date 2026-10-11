@@ -227,10 +227,20 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
   from 10 code images, 151 VU0 blocks) the tutorial runs at about 1.2x,
   its frames equal pixel for pixel to the interpreted run's.
 - **Known issues.**
-  - The scenery of the 3D scenes is flat: walls and floor come out as one
-    dark or grey tone, with the characters, doors, torches and effects
-    drawn right in front of them. Not looked into yet.
-  - The opening movie plays below real time (0.6-1.2x unpaced).
+  - The scenery of the 3D scenes is missing: walls and floor are one dark
+    or grey tone, with the characters, doors, torches and effects drawn
+    right in front of it. That tone is what the frame is cleared to:
+    `PS2X_GS_PROBE` on a wall pixel of the first scene reports no primitive
+    at all, where a pixel of Nowe gets its triangles. So the scenery's
+    triangles never reach the GS: culled by the game, or clipped away by
+    the VU1 program that draws them. VU1 runs about 1,500 times a frame
+    there. `tools/kicks_report.py` is still written for Drakengard's
+    packets and misreads these, so it has to be adapted first.
+  - The opening movie plays below real time (0.6-1.2x unpaced). The game
+    reads its stream and demultiplexes as fast as the drive delivers,
+    several thousand `sceMpegDemuxPss` calls in the first three seconds:
+    the runtime takes every byte at once where the game's own video
+    buffer would have filled and stopped it.
   - Sound has not been checked at all.
   - Saving and loading have not been tried.
   - `DRAKENGARD2_THREADDUMP` together with `PS2X_SKIP_DRAW_UNTIL` ended a
