@@ -73,13 +73,17 @@ button configuration still applies on top. Every key, and the mouse's
 sensitivity, can be changed in settings.ini under [input]. The mouse
 belongs to the game while its window has the focus; Alt+Tab gives it back.
 
-The buttons pictured in the game's menus and messages are the PlayStation
-pad's, whatever you are playing with: the table above says which key is
-which.
+The buttons pictured in the game's menus and lessons follow what you are
+playing with: the PlayStation symbols, A B X Y (and LB, RB, LT, RT) for an
+Xbox controller, or your keys and mouse buttons. "prompts" under [input]
+in settings.ini fixes them to one kind (a controller that Steam presents
+as an Xbox one shows as one). The few lines that name a button in words
+("Press the START button to skip.") stay as they are.
 
 F2, or both sticks pressed in together, opens the settings: the window
 and the full screen, the picture's shape, the wider view and the HUD,
-the renderer and resolution, the volume and the mouse. Up and down pick a
+the renderer and resolution, the volume, the mouse and the button
+pictures. Up and down pick a
 line, left and right change it, L1 and R1 (Q and E) turn the page, and
 circle, START or F2 closes. The game waits while the menu is open. What
 you change is saved to settings.ini; a line marked "next start" takes

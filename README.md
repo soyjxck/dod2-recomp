@@ -64,7 +64,7 @@ package ships as its README.
 | `config/functions.csv` | Function boundaries exported from Ghidra (raw) |
 | `config/entry_points.toml` | *(generated)* Extra entry points Ghidra missed |
 | `config/sdk_stubs.toml` | *(generated)* SDK functions found by ps2_analyzer's SCE signature DB, bound to runtime HLE |
-| `src/` | Game-specific code - linked into `drakengard2`: `main.cpp` (the entry point: the setup, then the runtime), `install/` and `ui/` (the installer and its window), `overrides.cpp` (hooks, the wider view, debugging aids), `bot.cpp` (a player for test runs), `settings_rows.cpp` (this game's lines in the F2 menu), `game_settings.h` (what those lines change) |
+| `src/` | Game-specific code - linked into `drakengard2`: `main.cpp` (the entry point: the setup, then the runtime), `install/` and `ui/` (the installer and its window), `overrides.cpp` (hooks, the wider view, debugging aids), `prompts.cpp` (the button pictures by the device in use), `bot.cpp` (a player for test runs), `settings_rows.cpp` (this game's lines in the F2 menu), `game_settings.h` (what those lines change) |
 | `docs/PLAYING.md` | The player's guide, which a package ships as its README |
 | `tools/` | Helper scripts |
 | `game/` | *(ignored)* Extracted disc contents; also the runtime's `cdrom0:` root |
@@ -461,7 +461,35 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     as it comes. The results, equipment, save and load screens and GAME
     OVER are shown 4:3. Not checked: flight, later chapters, and changing
     the lines in the F2 menu while a scene is up.
+- **Button prompts.** The pictures of buttons the game shows follow the
+  device in use (`src/prompts.cpp`; `[input] prompts`,
+  `DRAKENGARD2_PROMPTS`, and a line in the F2 menu): the game's own for a
+  PlayStation pad, A B X Y, LB, RB, LT, RT, LS and RS for an Xbox pad, the
+  bound keys and mouse buttons for the keyboard and mouse, changing as the
+  device does. It is dod-recomp's file, and its README has how it works:
+  the icons are finished GS uploads of sixteen colours in the interface
+  pack, uploaded again each time they are drawn, so pixels and a palette
+  written over the copy in memory show on the next frame; they are found
+  by a hash of the game's own pixels, which are kept to put back, and
+  what is put there is drawn by the file. This game has the same pack:
+  circle, triangle, square, cross, START, the directional buttons and
+  their four red marks are Drakengard's to the pixel (the same hashes),
+  SELECT is drawn anew, and L1, L2, R1, R2, L3 and R3 are added (48x30:
+  a bar over columns 1 to 44, a stick with its name over 0 to 36).
+  Checked from a copy of memory taken in the tutorial with each kind
+  asked for (all seventeen uploads rewritten; with `xbox` the directions
+  and their marks stay the game's) and in its frames ("Continue" with a
+  green A, with the space bar); with nothing asked for a test run's
+  frames are the same to the pixel as before.
 - **Known issues.**
+  - With button prompts for an Xbox pad or the keyboard, the few lines
+    that name a button in words are as the game has them: "Press the
+    START button to skip." (four forms of it) and the tutorial's two
+    about the analog sticks. The strings are in packs like Drakengard's
+    (`KPS_2004/02/04A`, nineteen of them in memory in the tutorial) but
+    with other codes between the words (0x12, 0x17, 0x18 where that
+    game has 0x14 and 0x15), and dod-recomp's rewriting of them has not
+    been brought over.
   - With the wider picture, a scene that the game holds still as it ends
     (the moment of a defeat, before GAME OVER) is shown 4:3 for a second
     or two, squeezed: its view is no longer being set up, which is how
@@ -521,7 +549,10 @@ F2 opens the runtime's settings menu over the picture. These are the runtime's,
 for any game; see dod-recomp's README for what each does. `widescreen` and
 `hud` are this game's (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio,
 and `DRAKENGARD2_HUD`; A wider picture in the status log has how they
-work), and the menu has a line for each. Test runs (`tools/run_test.sh`) do
+work), and the menu has a line for each. The file's `[input]` has the keys
+bound to each button, the mouse, and `prompts` (auto, playstation, xbox,
+keyboard; `DRAKENGARD2_PROMPTS`), which is this game's as well; `[audio]`
+has the volume. Test runs (`tools/run_test.sh`) do
 not read the file, so they are 4:3 unless told: `SETTINGS=settings.ini` to
 try it in one, or `DRAKENGARD2_WIDESCREEN=16:9`.
 
