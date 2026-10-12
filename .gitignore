@@ -12,3 +12,5 @@ mc0/
 config/ghidra.toml
 ps2_log.txt
 .cache/
+dist/
+__pycache__/

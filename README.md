@@ -14,6 +14,47 @@ status log).
 
 No game data is included. You need your own copy of the disc.
 
+## Installing
+
+`drakengard2` installs the game itself. Started without arguments, it looks
+for the game in the `game` folder beside the executable; when it is not there
+a setup window opens (Welcome, Game disc, Install), in which the player adds
+their own disc: the `.iso`, or a folder holding the disc's files, picked or
+dropped onto the window. The disc is read natively (ISO 9660, nothing is
+mounted), accepted only if `SYSTEM.CNF` boots `SLUS_213.73` and that file has
+the SHA-1 of the release this was recompiled from, copied into
+`game/setup.partial` and moved into place once it is whole. The memory cards
+(`game/mc0`, `game/mc1`) are never touched. The game then starts, as it does
+directly from then on.
+
+```sh
+drakengard2                      # the game; the setup first if it is not installed
+drakengard2 --setup              # the setup again (install over a damaged copy)
+drakengard2 --install <disc>     # the same install from the command line
+drakengard2 game/SLUS_213.73     # the runtime on that file, as before: what the tools here do
+```
+
+The install goes to the folder of the executable (in a Mac `.app`, to
+`~/Library/Application Support/Drakengard 2 Recompiled`), or to
+`DRAKENGARD2_INSTALL_BASE`: `DRAKENGARD2_INSTALL_BASE=. build/drakengard2` runs
+a build on the `game/` of this tree. Started this way the game runs with the
+install as its working directory, so `settings.ini` and the saves are found
+there, and with the defaults of `tools/game_env.sh`.
+
+On Windows `drakengard2.exe` is a windowed program, so a double click opens
+no console. What it prints goes where a parent redirects it (the logs of
+the tools here), else to the terminal that started it, else to
+`drakengard2.log` in the install, the run before it kept as
+`drakengard2.prev.log`. `-DDRAKENGARD2_CONSOLE=ON` links a console program
+again. Its icon is `src/res/app.ico`, an original drawing made by
+`tools/make_icon.py`; `src/res/app.rc` carries it and the version block.
+
+The code is `src/main.cpp` (the entry point, in front of the runtime's),
+`src/install/` (the disc reader and the install) and `src/ui/` (the window:
+Dear ImGui in a raylib window, the libraries of the runtime's debug panel).
+For players the steps are in [docs/PLAYING.md](docs/PLAYING.md), which a
+package ships as its README.
+
 ## Layout
 
 | Path | What |
@@ -23,7 +64,8 @@ No game data is included. You need your own copy of the disc.
 | `config/functions.csv` | Function boundaries exported from Ghidra (raw) |
 | `config/entry_points.toml` | *(generated)* Extra entry points Ghidra missed |
 | `config/sdk_stubs.toml` | *(generated)* SDK functions found by ps2_analyzer's SCE signature DB, bound to runtime HLE |
-| `src/` | Game-specific runtime code - linked into `drakengard2`: `overrides.cpp` (hooks, the wider view, debugging aids), `settings_rows.cpp` (this game's lines in the F2 menu), `game_settings.h` (what those lines change) |
+| `src/` | Game-specific code - linked into `drakengard2`: `main.cpp` (the entry point: the setup, then the runtime), `install/` and `ui/` (the installer and its window), `overrides.cpp` (hooks, the wider view, debugging aids), `bot.cpp` (a player for test runs), `settings_rows.cpp` (this game's lines in the F2 menu), `game_settings.h` (what those lines change) |
+| `docs/PLAYING.md` | The player's guide, which a package ships as its README |
 | `tools/` | Helper scripts |
 | `game/` | *(ignored)* Extracted disc contents; also the runtime's `cdrom0:` root |
 | `recompiled/` | *(ignored)* Generated C++ (~54k files) |
@@ -108,6 +150,21 @@ cmake -S PS2Recomp -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_BUI
 cmake --build build-tests --target ps2x_tests
 (cd PS2Recomp && ../build-tests/ps2xTest/ps2x_tests.exe)
 ```
+
+### Packaging (Windows)
+
+```sh
+source tools/msvc_env.sh
+cmake -S . -B build -DDRAKENGARD2_VERSION=v0.1.0      # the version the setup window shows
+cmake --build build --target drakengard2 -- -j8
+tools/package_win.sh v0.1.0                          # -> dist/dod2-recomp-v0.1.0-win64.zip
+```
+
+The package is `drakengard2.exe`, the FFmpeg DLLs it loads, the Visual C++
+runtime, `settings.ini`, the player's guide and the licences. It holds no
+game data; the executable is the recompiled game with whatever VU recordings
+the build was configured with, so make them first (above). Unzipped anywhere,
+`drakengard2.exe` opens the setup.
 
 ## Runtime fork
 

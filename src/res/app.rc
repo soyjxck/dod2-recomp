@@ -1,0 +1,34 @@
+// Windows resources for drakengard2.exe: the application icon (src/res/app.ico,
+// an original design drawn by tools/make_icon.py) under the name GLFW loads a
+// window's icon by, which as the only icon is also the one Explorer shows; and
+// the version block, from the version CMakeLists.txt was given
+// (gen/app_version.h).
+#include <winver.h>
+#include "app_version.h"
+
+GLFW_ICON ICON "app.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION DRAKENGARD2_VER_MAJOR, DRAKENGARD2_VER_MINOR, DRAKENGARD2_VER_PATCH, 0
+PRODUCTVERSION DRAKENGARD2_VER_MAJOR, DRAKENGARD2_VER_MINOR, DRAKENGARD2_VER_PATCH, 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Drakengard 2 Recompiled"
+            VALUE "FileVersion", DRAKENGARD2_VERSION_STRING
+            VALUE "InternalName", "drakengard2"
+            VALUE "OriginalFilename", "drakengard2.exe"
+            VALUE "ProductName", "Drakengard 2 Recompiled"
+            VALUE "ProductVersion", DRAKENGARD2_VERSION_STRING
+            VALUE "LegalCopyright", "No game files are included; Drakengard 2 belongs to its owners."
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

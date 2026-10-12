@@ -1,0 +1,123 @@
+Drakengard 2 Recompiled
+=====================
+
+A native PC build of Drakengard 2 (PlayStation 2, US release, SLUS-21373), made
+by static recompilation. It is a work in progress: the game boots, plays its
+movies and the first verse of the first chapter, and has rough edges.
+
+Nothing of the game is in this package. You need your own copy of the disc;
+the setup copies the game from it.
+
+
+What you need
+-------------
+
+- Windows 10 or 11 (64-bit).
+- A CPU with AVX2: any Intel processor from Haswell (2013), any AMD from Zen
+  (2017). On an older one the program says so and exits.
+- A graphics card with OpenGL 3.3.
+- About 3.5 GB of free disk space.
+- Your Drakengard 2 disc, US release (SLUS-21373), as an .iso image made from
+  it with a disc-imaging program, or as a folder holding the disc's files.
+  Other regions are refused.
+
+
+Installing
+----------
+
+1. Unzip this folder anywhere you can write (not inside Program Files).
+2. Run drakengard2.exe. SmartScreen may warn the first time, as the program is
+   not signed: "More info", then "Run anyway".
+3. In the setup that opens, add your disc with Add File (the .iso) or Add
+   Folder, or drop it onto the window. It is checked as it is added. Then
+   Install: the game's files are copied into the "game" folder beside
+   drakengard2.exe (3.3 GB; a minute or two).
+4. Start Game. From then on drakengard2.exe starts the game directly.
+
+The same from a command prompt, in this folder (the progress is printed
+there; "start /wait" in front makes the prompt wait for it):
+
+    drakengard2.exe --install "D:\path\Drakengard 2 (USA).iso"
+
+"drakengard2.exe --setup" opens the setup again, to install over a damaged
+copy. Your saves are kept.
+
+
+Playing
+-------
+
+Any controller Windows knows as a gamepad works (Xbox, DualShock 4,
+DualSense, Switch Pro and most others), with nothing to set up; with more
+than one connected, the one you touched last plays. For a controller that
+is not recognised, put a gamecontrollerdb.txt (the community's SDL list)
+beside drakengard2.exe.
+
+Or the keyboard and mouse, which take over as soon as you press one of
+these and give way again when a controller is touched:
+
+    Left stick      W A S D
+    Right stick     the mouse (the camera)
+    D-pad           arrow keys (the menus)
+    Cross           Space or X
+    Circle          C or Esc
+    Square          left mouse button or Z
+    Triangle        right mouse button or V
+    L1 / R1         Q / E
+    L2 / R2         left Shift / right Shift or F
+    R3              middle mouse button
+    Start           Enter
+    Select          Tab
+
+The keys are bound to the PlayStation 2 pad's buttons, so the game's own
+button configuration still applies on top. Every key, and the mouse's
+sensitivity, can be changed in settings.ini under [input]. The mouse
+belongs to the game while its window has the focus; Alt+Tab gives it back.
+
+The buttons pictured in the game's menus and messages are the PlayStation
+pad's, whatever you are playing with: the table above says which key is
+which.
+
+F2, or both sticks pressed in together, opens the settings: the window
+and the full screen, the picture's shape, the wider view and the HUD,
+the renderer and resolution, the volume and the mouse. Up and down pick a
+line, left and right change it, L1 and R1 (Q and E) turn the page, and
+circle, START or F2 closes. The game waits while the menu is open. What
+you change is saved to settings.ini; a line marked "next start" takes
+effect when the game is started again.
+
+With a picture wider than 4:3 the game shows more of a scene to the
+sides; its movies, menus and title stay 4:3, with bars at the sides.
+Widescreen and HUD in the settings turn that off or leave the gauges
+stretched.
+
+F11 switches between a window and the whole screen. Display Mode in the
+settings has two kinds of whole screen: Borderless, a window without a
+frame over the desktop, and Full Screen, the screen taken over. F11 goes
+to the one last used, Borderless to begin with.
+
+
+Settings, saves and the log
+---------------------------
+
+- settings.ini, beside drakengard2.exe, has the picture's shape (4:3, 16:9 and
+  wider), the internal resolution, the window's size and more. It is read
+  when the game starts; each setting is explained there.
+- Saves are the memory cards in game\mc0 and game\mc1. Copy those folders to
+  keep or move your saves.
+- When the game is started by a double click, what it would print goes to
+  drakengard2.log beside drakengard2.exe, and the run before it is kept as
+  drakengard2.prev.log. Those files help with a bug report.
+
+To remove the game, delete this folder.
+
+
+Licences
+--------
+
+The runtime is PS2Recomp, under the GNU General Public License version 3. The
+sources of this build are at https://github.com/soyjxck/dod2-recomp and
+https://github.com/soyjxck/PS2Recomp. THIRD_PARTY_NOTICES.txt lists the other
+software in this package; the licence texts are in the "licenses" folder.
+
+Drakengard 2 is a trademark of Square Enix. This project is not affiliated with
+or endorsed by Square Enix or Sony Interactive Entertainment.

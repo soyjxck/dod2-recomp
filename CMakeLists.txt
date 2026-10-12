@@ -44,14 +44,86 @@ file(GLOB DRAKENGARD2_RECOMPILED_SOURCES CONFIGURE_DEPENDS
 file(GLOB DRAKENGARD2_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
+# The installer (src/install) and its setup window (src/ui): the game copied
+# from the player's own disc on first run. src/main.cpp starts it, then the
+# runtime, whose own entry point is compiled under another name for that.
+set(DRAKENGARD2_SETUP_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/install/sha1.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/install/iso.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/install/install.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/wizard.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/pick_win.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/pick_posix.cpp")
+
 add_executable(drakengard2
     ${DRAKENGARD2_RECOMPILED_SOURCES}
     ${DRAKENGARD2_SOURCES}
+    ${DRAKENGARD2_SETUP_SOURCES}
     "${PS2X_RUNTIME_DIR}/src/main.cpp"
 )
 
 # Hand-written sources stay out of the unity batches of generated code.
-set_source_files_properties(${DRAKENGARD2_SOURCES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+set_source_files_properties(${DRAKENGARD2_SOURCES} ${DRAKENGARD2_SETUP_SOURCES} "${PS2X_RUNTIME_DIR}/src/main.cpp"
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+# The setup uses none of the runtime's headers, and <windows.h> does not go in
+# one file with raylib's, which the precompiled header brings.
+set_source_files_properties(${DRAKENGARD2_SETUP_SOURCES} "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
+    "${PS2X_RUNTIME_DIR}/src/main.cpp" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+set_source_files_properties("${PS2X_RUNTIME_DIR}/src/main.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "PS2X_RUNTIME_MAIN=ps2x_runtime_main")
+
+# The version the setup window shows: -DDRAKENGARD2_VERSION=v0.1.0 for a
+# release, else what git calls this tree.
+set(DRAKENGARD2_VERSION "" CACHE STRING "Version label shown by the setup window (default: git describe)")
+set(DRAKENGARD2_SHOWN_VERSION "${DRAKENGARD2_VERSION}")
+if(NOT DRAKENGARD2_SHOWN_VERSION)
+    execute_process(COMMAND git describe --tags --always --dirty
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        OUTPUT_VARIABLE DRAKENGARD2_SHOWN_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(NOT DRAKENGARD2_SHOWN_VERSION)
+    set(DRAKENGARD2_SHOWN_VERSION "dev")
+endif()
+set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/wizard.cpp" APPEND PROPERTY
+    COMPILE_DEFINITIONS "DRAKENGARD2_VERSION_STRING=\"${DRAKENGARD2_SHOWN_VERSION}\"")
+# The same version for the Windows resources (src/res/app.rc): the numbers of
+# a vX.Y.Z label, zeros for an untagged tree.
+string(REGEX MATCH "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)" DRAKENGARD2_VERSION_NUMBERS "${DRAKENGARD2_SHOWN_VERSION}")
+if(DRAKENGARD2_VERSION_NUMBERS)
+    set(DRAKENGARD2_VER_MAJOR "${CMAKE_MATCH_1}")
+    set(DRAKENGARD2_VER_MINOR "${CMAKE_MATCH_2}")
+    set(DRAKENGARD2_VER_PATCH "${CMAKE_MATCH_3}")
+else()
+    set(DRAKENGARD2_VER_MAJOR 0)
+    set(DRAKENGARD2_VER_MINOR 0)
+    set(DRAKENGARD2_VER_PATCH 0)
+endif()
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/gen/app_version.h" CONTENT
+"/* Generated from CMakeLists.txt: the port's own version. */
+#define DRAKENGARD2_VER_MAJOR ${DRAKENGARD2_VER_MAJOR}
+#define DRAKENGARD2_VER_MINOR ${DRAKENGARD2_VER_MINOR}
+#define DRAKENGARD2_VER_PATCH ${DRAKENGARD2_VER_PATCH}
+#define DRAKENGARD2_VERSION_STRING \"${DRAKENGARD2_SHOWN_VERSION}\"
+")
+if(WIN32)
+    # The icon (an original drawing, tools/make_icon.py) and the version block.
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/res/app.rc" PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_BINARY_DIR}/gen;${CMAKE_CURRENT_SOURCE_DIR}/src/res")
+    target_sources(drakengard2 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/res/app.rc")
+endif()
+if(MSVC)
+    # A windowed program, so a double click opens no console. Its output
+    # still goes wherever a parent redirects it (the tools' logs), else to the
+    # terminal that started it, else to drakengard2.log (src/main.cpp,
+    # routeOutput). -DDRAKENGARD2_CONSOLE=ON links a console program again.
+    option(DRAKENGARD2_CONSOLE "Link drakengard2.exe as a console program" OFF)
+    if(NOT DRAKENGARD2_CONSOLE)
+        target_link_options(drakengard2 PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
+    endif()
+    # getenv and freopen as the rest of the code base uses them.
+    set_property(SOURCE ${DRAKENGARD2_SETUP_SOURCES} "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp" APPEND PROPERTY
+        COMPILE_DEFINITIONS _CRT_SECURE_NO_WARNINGS)
+endif()
 
 target_include_directories(drakengard2 PRIVATE
     "${DRAKENGARD2_RECOMPILED_DIR}"
@@ -88,6 +160,13 @@ if(PS2X_ENABLE_DEBUG_UI)
         SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
     target_link_libraries(drakengard2 PRIVATE rlImGui imgui)
     target_compile_definitions(drakengard2 PRIVATE PS2X_ENABLE_DEBUG_UI=1)
+    # The setup window is drawn with the same libraries; without them the
+    # game installs from the command line only.
+    set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/wizard.cpp" APPEND PROPERTY
+        COMPILE_DEFINITIONS DRAKENGARD2_SETUP_UI=1)
+endif()
+if(WIN32)
+    target_link_libraries(drakengard2 PRIVATE ole32 shell32 uuid)   # the setup's file pickers
 endif()
 
 # No LTO here: whole-program optimisation over ~54k generated functions makes
