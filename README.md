@@ -366,6 +366,24 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     time. Frames are the same pixel for pixel; menus went from 6-9x to
     13-19x and the tutorial from 1.1-1.2x to 1.3x.
     `DRAKENGARD2_SPIN=1` runs the loop as the game has it.
+  - *Movies.* The movie player waits for its clock (the EE's second
+    timer, which the game has count the lines of the picture) the same
+    way, going round a loop at `0x19C9EC` that feeds the decoder and reads
+    the count until 375 lines have gone by: a million turns in a second of
+    a movie, each about a microsecond of the host's time, nearly all of it
+    the runtime's (two guest calls a turn, and the loop comes out of the
+    recompiler in two pieces that go back to the scheduler between them,
+    which took a lock and the heap at each visit: `tools/sample_threads.py
+    --stacks` showed whose they were). The EE thread was busy all through
+    a movie, and the opening movie ran at 0.8-1.0x unpaced, so at its own
+    pace it could not keep up. A second hook reads the count for that loop
+    and lets the time pass first, 512 cycles at a go, until the count is
+    there or something else is due. The first 56 seconds from boot (the
+    logos and the opening movie) give the same pictures and the same
+    sound, to the byte (`PS2X_AUDIO_DUMP`); the opening movie runs at 7-9x
+    unpaced, and the first 50 seconds from boot take 6 seconds of the
+    host's time where they took 22.
+    `DRAKENGARD2_SPIN=1` turns this off as well.
   - *With every frame rasterised* the tutorial runs at 0.6-1.2x depending
     on the view, and at its own pace it holds 1.0x only some of the time
     (0.74-1.24x over five-second windows). `PS2X_GS_STATS=2` counts about
@@ -601,6 +619,11 @@ minute.
   (`"-DCMAKE_CXX_FLAGS=-DWIN32 -D_WINDOWS -EHsc -Zi"
   "-DCMAKE_EXE_LINKER_FLAGS=-machine:x64 -DEBUG"`, with dashes: Git Bash
   turns `/DWIN32` into a path), run with `BIN=build-prof/drakengard2`.
+  `-DEBUG` at the link alone is enough for the names of functions. With
+  `--stacks 16` it also walks the game thread's stack at every sample
+  (`--stack-thread` for another) and adds what each function costs with
+  all it calls, and the commonest chains of callers: that is how to tell
+  whose a lock or an allocation is.
 - `tools/compare_frames.py <dir-a> <dir-b>` compares the frame dumps of two
   test runs.
 - `tools/guest_disasm.py <start> <end>` prints guest instructions for an
@@ -619,8 +642,9 @@ minute.
 - `PS2X_CALL_HISTORY=1` keeps the last few thousand calls, jumps and returns
   and prints the last 400 when the guest ends up at an address that is not
   code.
-- `DRAKENGARD2_SPIN=1` turns off the one hook that changes how the game
-  runs, the job thread's wait (see Speed in the status log).
+- `DRAKENGARD2_SPIN=1` turns off the two hooks that change how the game
+  runs, the job thread's wait and the movie player's (see Speed in the
+  status log).
 - In `src/overrides.cpp`, all off unless set:
   - `DRAKENGARD2_TRACE=1` logs calls to a table of SDK routines (CD, SIF
     RPC, MPEG, memory card, DMA) with their arguments and results;

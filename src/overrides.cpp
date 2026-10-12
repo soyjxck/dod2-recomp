@@ -1,9 +1,11 @@
 // Drakengard 2 (SLUS-21373) game overrides.
 //
-// One hook changes how the game runs: the job thread's idle loop lets
-// emulated time pass in larger steps (see "Waiting for a job" below;
-// DRAKENGARD2_SPIN=1 turns it off). The rest are the hooks used to bring the
-// game up, all of them off unless their environment variable is set.
+// Two hooks change how the game runs, both of them where it waits by going
+// round a loop: the job thread's idle loop and the movie player's wait for
+// its clock let emulated time pass in larger steps (see "Waiting for a job"
+// and "Waiting in a movie" below; DRAKENGARD2_SPIN=1 turns both off). The
+// rest are the hooks used to bring the game up, all of them off unless their
+// environment variable is set.
 // DRAKENGARD2_TRACE=1 wraps a handful of guest functions with logging so a
 // phase of the boot can be followed without rebuilding the runtime with its
 // (very slow) per-function tracing.
@@ -714,6 +716,59 @@ namespace
         runtime.registerFunction(kJobLoop, &jobLoop);
     }
 
+    // ---- Waiting in a movie ---------------------------------------------------
+    // The movie player (FUN_0019c7dc) waits by a clock of the game's own:
+    // the EE's second timer, set to count the lines of the picture (mode
+    // 0x83) and put back to zero at 0x10211C. At 0x19C9EC the player hands
+    // the decoder what has come off the disc (FUN_0019d1d4) until there is
+    // no more to hand over, reads the count (FUN_00102104, three
+    // instructions) and goes round again until 375 lines have gone by, of
+    // the 525 to a frame of the movie. A turn of that is two calls and a
+    // dozen instructions, and a million of them are taken in a second of a
+    // movie. A turn costs the host what it costs a console, a microsecond,
+    // and little of that is the game's own work: each call goes through the
+    // runtime, which looks at its timers and at the IOP, and the loop is
+    // generated in two pieces that go back to the scheduler between them.
+    // So in a movie the EE thread was busy all the time, the opening movie
+    // ran at 0.9 of its speed unpaced, and at the game's own pace it could
+    // not keep up.
+    //
+    // The count is read for that loop by a hook that lets the time pass
+    // first, 512 cycles at a go, until the count is there or something else
+    // is due (a checkpoint: an interrupt, another thread). The loop then goes
+    // round as it did, so the decoder is still fed whenever anything has
+    // happened, and the wait ends within 512 cycles of where it did: the
+    // first 56 seconds from boot give the same pictures and the same sound,
+    // to the byte.
+    constexpr uint32_t kTimerCount = 0x00102104u;
+    constexpr uint32_t kMovieWaitReturn = 0x0019CA04u;
+    constexpr uint32_t kMovieWaitLines = 375u;
+    constexpr uint32_t kMovieWaitStep = 512u;
+    constexpr uint32_t kTimer1Count = 0x10000800u;
+    PS2Runtime::RecompiledFunction g_timerCount = nullptr;
+
+    void timerCount(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kTimerCount && GPR_U32(ctx, 31) == kMovieWaitReturn)
+        {
+            EeScheduler &scheduler = runtime->eeScheduler();
+            PS2Memory &memory = runtime->memory();
+            while ((memory.readIORegister(kTimer1Count) & 0xFFFFu) < kMovieWaitLines &&
+                   !scheduler.checkpointDue(kMovieWaitStep))
+            {
+            }
+        }
+        g_timerCount(rdram, ctx, runtime);
+    }
+
+    void installMovieWait(PS2Runtime &runtime)
+    {
+        if (!runtime.hasFunction(kTimerCount))
+            return;
+        g_timerCount = runtime.lookupFunction(kTimerCount);
+        runtime.registerFunction(kTimerCount, &timerCount);
+    }
+
     // ---- The view ---------------------------------------------------------
     // The game builds every projection with libvu0's sceVu0ViewScreenMatrix
     // (0x382BE8 here): matrix in a0, then in the float registers the
@@ -1012,7 +1067,10 @@ namespace
     {
         installView(runtime);
         if (!std::getenv("DRAKENGARD2_SPIN"))
+        {
             installJobWait(runtime);
+            installMovieWait(runtime);
+        }
         if (std::getenv("DRAKENGARD2_STRIPS"))
             installStripsLog(runtime);
         if (const char *dumps = std::getenv("DRAKENGARD2_RAMDUMP"))
