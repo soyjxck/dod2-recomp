@@ -21,6 +21,12 @@
 // With no scene (a menu, a results screen, GAME OVER's "Continue?") it taps
 // Cross every second and a half once three seconds have passed, and lets
 // the pad go in between. DRAKENGARD2_BOT_MENUS=0 leaves those to a script.
+// DRAKENGARD2_BOT_THEN="cross@3,triangle@6.5,down@8,...": the buttons to
+// tap instead each time a scene has ended, in seconds from then (a pad
+// script cannot know when the bot will be done with a mission): cross,
+// circle, triangle, square, start, select, up, down, left, right, l1, r1,
+// l2, r2. A semicolon begins the list for the next time a scene ends; the
+// last list serves all the times after it.
 // tools/scripts/bot_start.pad gets a run from boot to the first scene.
 //
 // What it knows of the game:
@@ -57,6 +63,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <string>
 #include <vector>
 
 namespace ps2_stubs
@@ -194,6 +201,61 @@ namespace
         int64_t since = 0, leftUntil = 0;
     };
 
+    // DRAKENGARD2_BOT_THEN: for each ending of a scene, the buttons to tap
+    // and how many vertical blanks after it.
+    struct Tap
+    {
+        int64_t ticks;
+        uint16_t button;
+    };
+    std::vector<std::vector<Tap>> g_then;
+    size_t g_endings = 0;
+
+    void readThen()
+    {
+        const char *text = std::getenv("DRAKENGARD2_BOT_THEN");
+        if (text == nullptr)
+            return;
+        constexpr struct
+        {
+            const char *name;
+            uint16_t button;
+        } kNames[] = {{"cross", 1u << 14}, {"circle", 1u << 13}, {"triangle", 1u << 12}, {"square", 1u << 15},
+                      {"start", 1u << 3}, {"select", 1u << 0}, {"up", 1u << 4}, {"right", 1u << 5},
+                      {"down", 1u << 6}, {"left", 1u << 7}, {"l1", 1u << 10}, {"r1", 1u << 11},
+                      {"l2", 1u << 8}, {"r2", 1u << 9}};
+        g_then.emplace_back();
+        std::string word;
+        auto take = [&]
+        {
+            const size_t at = word.find('@');
+            if (at != std::string::npos)
+            {
+                for (const auto &one : kNames)
+                {
+                    if (word.compare(0, at, one.name) == 0)
+                        g_then.back().push_back({static_cast<int64_t>(std::atof(word.c_str() + at + 1) * 59.94), one.button});
+                }
+            }
+            word.clear();
+        };
+        for (const char *c = text;; ++c)
+        {
+            if (*c == ',' || *c == ';' || *c == 0)
+            {
+                take();
+                if (*c == ';')
+                    g_then.emplace_back();
+                if (*c == 0)
+                    break;
+            }
+            else if (*c != ' ')
+            {
+                word += *c;
+            }
+        }
+    }
+
     bool g_holding = false, g_everHeld = false;
     int64_t g_sceneEnded = 0, g_lastReport = 0, g_lastScan = -1000;
     std::vector<Thing> g_things;
@@ -290,11 +352,31 @@ void drakengard2::botTick(uint8_t *rdram, PS2Runtime *, int64_t tick, bool scene
         return;
     if (!scene || word(rdram, kPlayer + kThingTable) != kPlayerTable)
     {
+        static const bool read = (readThen(), true);
+        (void)read;
         if (g_holding)
         {
             g_holding = false;
             g_sceneEnded = tick;
-            std::fprintf(stderr, "[bot] t=%.2fs no scene (health %.0f)\n", seconds(tick), real(rdram, kHealth));
+            ++g_endings;
+            std::fprintf(stderr, "[bot] t=%.2fs no scene, for the %zu. time (health %.0f)\n", seconds(tick), g_endings,
+                         real(rdram, kHealth));
+        }
+        if (!g_then.empty() && g_everHeld)
+        {
+            // What was asked for, each for a tenth of a second.
+            const std::vector<Tap> &taps = g_then[std::min(g_endings, g_then.size()) - 1u];
+            uint16_t pressed = 0;
+            for (const Tap &tap : taps)
+            {
+                if (tick - g_sceneEnded >= tap.ticks && tick - g_sceneEnded < tap.ticks + 6)
+                    pressed |= tap.button;
+            }
+            if (pressed != 0u)
+                ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~pressed), 0x80u, 0x80u, 0x80u, 0x80u);
+            else
+                ps2_stubs::clearPadOverrideState();
+            return;
         }
         // A menu, a results screen, "Continue?": Cross now and then.
         static const bool menus = []
