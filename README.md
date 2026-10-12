@@ -351,12 +351,18 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     the wider picture's before the game reads it, and everything follows.
     The number is changed, and not what `FUN_002a10a4` builds from it,
     because two more routines read it for themselves (`FUN_0028f0e0`,
-    `FUN_0028f348`). The scenery is cut off at the picture's edges by a
-    second block, the view (`0x560E80`), whose angle across
-    `FUN_002d2b3c` works out from 640 over 480: that one is made wider
-    after the routine returns. With `widescreen = off`, or a 4:3 picture,
-    nothing of the game's is touched, and frames are the same to the pixel
-    as before any of this.
+    `FUN_0028f348`). What is drawn goes through a second block, the view
+    (`0x560E80`), which keeps the picture's width and height in pixels,
+    640 and 480, and `FUN_002d2b3c` works its angle across out from them;
+    the width goes on to the camera things are drawn with (`0x532080`),
+    which decides by it what is in view at all. So that width is changed
+    the same way, to 853.3 for 16:9. A first version corrected only the
+    angle: the tutorial's rooms were whole, but walls were missing at the
+    sides of the first scene's hall at 21:9 (taken then, wrongly, for
+    rooms built no wider than a 4:3 picture needs) and the royal duel's
+    arena lost squares of its ground at both sides. With `widescreen =
+    off`, or a 4:3 picture, nothing of the game's is touched, and frames
+    are the same to the pixel as before any of this.
   - *What stays 4:3.* The movies, the menus, the title and the chapter
     cards are drawn for 4:3 and shown 4:3, with bars at the sides. A
     scene is on while `FUN_002d2b3c` is being called, which the game does
@@ -374,17 +380,17 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     any of the text, and they were left where they were when the line
     closed up; the fork's flat layer has a rule for that now
     (`FlatLayer::pictures`).
-  - *Checked* from the first scene to two minutes into the tutorial, at
-    16:9 and 21:9, on the card and in software, and in the window with
-    `settings.ini` as it comes. Not checked: anything later (other
-    missions, flight, the screens between missions), and changing the
-    lines in the F2 menu while a scene is up.
+  - *Checked* at 16:9 and 21:9, on the card and in software: the first
+    scene, the tutorial, and (16:9, the card) the scene and the fight of
+    the royal duel that follow it; and in the window with `settings.ini`
+    as it comes. The results, equipment, save and load screens and GAME
+    OVER are shown 4:3. Not checked: flight, later chapters, and changing
+    the lines in the F2 menu while a scene is up.
 - **Known issues.**
-  - With the wider picture, the rooms the story's scenes are played in
-    stop where a 4:3 picture would have: in some shots of the first scene
-    a wall ends or an opening has nothing behind it at the very edge (a
-    sliver at 16:9, plain at 21:9). The rooms are built that way: culling
-    for a picture twice as wide again draws nothing more.
+  - With the wider picture, a scene that the game holds still as it ends
+    (the moment of a defeat, before GAME OVER) is shown 4:3 for a second
+    or two, squeezed: its view is no longer being set up, which is how
+    the override tells a scene from a menu.
   - With `renderer = software` the 3D scenes run at about real time and
     no faster (see Speed). The card has been checked against software up
     to the tutorial only.
@@ -407,9 +413,11 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
   - Two test runs in a row ended in an exception, one of them "bad
     allocation", while other builds were using the machine; neither has
     happened again in the same runs since.
-  - Saving has not been tried: no test run reaches a point where the
-    game saves. LOAD GAME with an empty card reads the card and reports
-    that it has no Drakengard 2 data, as it should.
+  - Saving and loading work as far as they have been tried: the bot
+    (see Testing) saves after Chapter 1, Verse 1 and the card then holds
+    `BASLUS-21373` with its three files and its icon; LOAD GAME shows the
+    save (chapter, level, money, play time, the portrait) and loads it
+    into the next verse. One save, one load, of the first file only.
   - `DRAKENGARD2_THREADDUMP` together with `PS2X_SKIP_DRAW_UNTIL` ended a
     run early once; without the latter it works.
 
@@ -491,6 +499,38 @@ and `rup`...
 On Windows keep the game's window on screen during a test run: minimised, the
 window library stops presenting, and frame dumps and `PS2X_EXIT_AT` wait with
 it.
+
+### The bot, and a save to start from
+
+`DRAKENGARD2_BOT=1` has `src/bot.cpp` play wherever a scene is being drawn
+(its first comment says how, and what it knows of the game). With
+`bot_start.pad` for the menus before the first scene it plays Chapter 1,
+Verse 1 through: the training course, the fight with the knight, the
+lesson on spheres; the verse ends at 506 emulated seconds, on arm64 as on
+x64. `DRAKENGARD2_BOT_THEN` gives it the buttons for the screens after a
+scene has ended, a list for each ending, in seconds from then. This run goes
+on through the results and the equipment menu and saves to the first file:
+
+```sh
+PAD=tools/scripts/bot_start.pad tools/run_test.sh 545 DRAKENGARD2_BOT=1 \
+    "DRAKENGARD2_BOT_THEN=cross@99;cross@1,cross@3.5,cross@5.5,triangle@10,cross@16,up@19.5,cross@20.5"
+cp -R work/mc_test work/saves/c1v1_done
+```
+
+(The first list is for the load between the first scene and the mission,
+which needs nothing. After the mission: Cross for the results' Confirm
+and Exit and for "The Knights of the Seal have restocked your items",
+Triangle to leave the equipment menu, Cross on Data 1, Up to Yes, where
+"Do you want to save?" opens on No, and Cross.) From then on a run can
+begin at the next verse, 48 seconds after boot:
+
+```sh
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 150 DRAKENGARD2_BOT=1
+```
+
+That is the royal duel against General Gismor, which the bot does not
+win: it is a fighter of the plainest kind, and loses its health there in a
+minute.
 
 ## Debugging
 

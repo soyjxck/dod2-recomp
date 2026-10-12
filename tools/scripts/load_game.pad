@@ -1,0 +1,8 @@
+# Boot and load the first file of the memory card (emulated seconds since
+# boot): Start skips the opening movie and passes the title; with a save on
+# the card the title's menu opens on LOAD GAME, so Cross; Cross on the
+# first file; and Cross again, "Do you want to load Data 1?" having Yes
+# selected. The game is loaded by 48 s. Run it with a card that has a save:
+#   MC=work/saves/<name> PAD=tools/scripts/load_game.pad tools/run_test.sh ...
+start@26, start@32
+cross@36, cross@42, cross@45

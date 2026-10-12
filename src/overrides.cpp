@@ -755,19 +755,21 @@ namespace
     // aspects it works out again (+0x108, +0x10C), and FUN_0028f348 makes a
     // matrix from one over them.
     //
-    // The rooms the story's scenes are played in are built for a 4:3
-    // picture and no wider: in some shots a wider one shows where a wall
-    // stops or an opening has nothing behind it.
-    //
     // What is drawn goes through a second block, the view (0x560E80), which
-    // takes the camera's matrices and keeps angles of its own for cutting
-    // polygons off at the picture's edges: FUN_002d2b3c is given the angle
-    // up (to +0x108) and makes the one across (+0x104) from it and the
-    // picture's width over its height (+0x114 over +0x118, 640 over 480).
-    // That one is made for the wider picture too, or the scenery stops
-    // where a 4:3 picture would have. FUN_002e20d0 calls it for every frame
-    // a scene is drawn in, and nothing calls it for a menu, a movie or a
-    // screen of text.
+    // takes the camera's matrices and keeps numbers of its own: the
+    // picture's width and height in pixels (+0x114, +0x118: 640, 480) and
+    // the distance to the screen in the same pixels (+0x11C, 710.4).
+    // FUN_002d2b3c is given the angle up (to +0x108) and makes the one
+    // across (+0x104) from it and the width over the height: the angles
+    // polygons are cut off by at the picture's edges. The width, height and
+    // distance go on to the camera things are drawn with (0x532080, +0x240
+    // on), which decides by them what of an open place's ground is in view
+    // at all. So the width is the number that is changed, to as many times
+    // 640 as the picture is wider, before FUN_002d2b3c reads it: with only
+    // the angle across corrected, the rooms of the tutorial were whole and
+    // the royal duel's arena lost squares of its ground at both sides.
+    // FUN_002e20d0 calls FUN_002d2b3c for every frame a scene is drawn in,
+    // and nothing calls it for a menu, a movie or a screen of text.
     constexpr uint32_t kViewScreenMatrix = 0x00382BE8u;
     constexpr uint32_t kSceneCamera = 0x002A10A4u;
     constexpr uint32_t kViewAngles = 0x002D2B3Cu;
@@ -845,10 +847,7 @@ namespace
 
     void viewAngles(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const bool entered = ctx->pc == kViewAngles;
-        const uint32_t view = GPR_U32(ctx, 4);
-        const uint32_t back = GPR_U32(ctx, 31);
-        if (entered)
+        if (ctx->pc == kViewAngles)
         {
             // (One call by itself is no scene: the game makes one as it starts.)
             static int64_t last = -100000;
@@ -856,21 +855,33 @@ namespace
             if (now - last <= kSceneLingers)
                 g_sceneTick.store(now, std::memory_order_relaxed);
             last = now;
+
+            // The view's picture is made as wide as the camera's screen
+            // was, the same way: the game's own width (0 for one that is
+            // not 4:3, which is left alone) and the one put in its place.
+            const uint32_t view = GPR_U32(ctx, 4);
+            float width = 0.0f, height = 0.0f;
+            std::memcpy(&width, rdram + ((view + 0x114u) & PS2_RAM_MASK), sizeof(width));
+            std::memcpy(&height, rdram + ((view + 0x118u) & PS2_RAM_MASK), sizeof(height));
+            static float own = 0.0f, put = 0.0f;
+            const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
+            if (height > 0.0f && std::isfinite(width) && std::isfinite(height))
+            {
+                if (!(put > 0.0f && width == put))
+                {
+                    put = 0.0f;
+                    own = std::fabs(width / height - 4.0f / 3.0f) < 0.01f ? width : 0.0f;
+                }
+                if (own > 0.0f)
+                {
+                    const float wanted = wideAspect > 0.0f ? own * wideAspect * 0.75f : own;
+                    if (wanted != width)
+                        std::memcpy(rdram + ((view + 0x114u) & PS2_RAM_MASK), &wanted, sizeof(wanted));
+                    put = wideAspect > 0.0f ? wanted : 0.0f;
+                }
+            }
         }
         g_viewAngles(rdram, ctx, runtime);
-        const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
-        // (Not through yet if something else had to run first: it will
-        // come back by another door, and that once the angle stays 4:3.)
-        if (!entered || wideAspect <= 0.0f || ctx->pc != back)
-            return;
-        float up = 0.0f, width = 0.0f, height = 0.0f;
-        std::memcpy(&up, rdram + ((view + 0x108u) & PS2_RAM_MASK), sizeof(up));
-        std::memcpy(&width, rdram + ((view + 0x114u) & PS2_RAM_MASK), sizeof(width));
-        std::memcpy(&height, rdram + ((view + 0x118u) & PS2_RAM_MASK), sizeof(height));
-        if (!(up > 0.01f && up < 3.0f && width > 0.0f && height > 0.0f))
-            return;
-        const float across = 2.0f * std::atan(width / height * wideAspect / (4.0f / 3.0f) * std::tan(up * 0.5f));
-        std::memcpy(rdram + ((view + 0x104u) & PS2_RAM_MASK), &across, sizeof(across));
     }
 
     // With a wider view only the scenes are drawn for the wider picture:
