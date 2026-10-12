@@ -49,6 +49,15 @@ the tools here), else to the terminal that started it, else to
 again. Its icon is `src/res/app.ico`, an original drawing made by
 `tools/make_icon.py`; `src/res/app.rc` carries it and the version block.
 
+Tried on Windows and, by the arm64 session, on macOS: `--install` from the
+`.iso` and from a folder of the disc's files (on the Mac the result is the
+same, file for file, as what `tools/extract_iso.sh` makes), every page of
+the setup window driven by `DRAKENGARD2_SETUP_AUTO`, `_ADD` and `_GRAB`
+(on a retina display too), Start Game handing over to the game, and in a
+Mac bundle the install under Application Support with nothing written
+inside the bundle. Not tried on either: the file pickers and dropping a
+file on the window, which need a person.
+
 The code is `src/main.cpp` (the entry point, in front of the runtime's),
 `src/install/` (the disc reader and the install) and `src/ui/` (the window:
 Dear ImGui in a raylib window, the libraries of the runtime's debug panel).
@@ -176,6 +185,15 @@ the build was configured with, so make them first (above). Unzipped anywhere,
 clang-cl's VU blocks in it: a package of 62 MB, from whose folder
 `drakengard2.exe --install` took the game from a folder of the disc's
 files and the game then started to its title.
+
+There is no script for a Mac package yet. What one has to see to, from the
+arm64 session's run of the game in a bundle: `settings.ini` is not put in
+the Application Support folder the game runs from, so it starts with the
+runtime's defaults (a 4:3 window of 960 by 720) and not the 16:9, card
+and 3x this file ships; the executable links Homebrew's FFmpeg by absolute
+path (five libav and libsw dylibs), which the package has to carry; and
+the runtime leaves `imgui.ini` and empty `mc0`, `mc1` folders beside
+`game/`.
 
 ## Runtime fork
 

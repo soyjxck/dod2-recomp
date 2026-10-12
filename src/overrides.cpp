@@ -1066,7 +1066,9 @@ namespace
     void apply(PS2Runtime &runtime)
     {
         installView(runtime);
-        if (!std::getenv("DRAKENGARD2_SPIN"))
+        // (DRAKENGARD2_SPIN=0 is the same as not set.)
+        const char *spin = std::getenv("DRAKENGARD2_SPIN");
+        if (!spin || !*spin || *spin == '0')
         {
             installJobWait(runtime);
             installMovieWait(runtime);
