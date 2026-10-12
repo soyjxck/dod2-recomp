@@ -175,7 +175,8 @@ there, never patched around in this repo, and a fix made for one game has to
 leave the other's test runs as they were.
 
 The commits made for this game (see the status log: boot path, libpad2,
-the MPEG callback, VF0 on a thread the game starts) are on the fork's
+the MPEG callback, VF0 on a thread the game starts, the flat layer for a
+HUD, the scheduler's visit for events) are on the fork's
 `main`, and the submodule follows it. Each was run against Drakengard by
 dod-recomp's own session before it went there. The fix for a movie's
 ADPCM sound reached `main` from the Xenosaga session, which needed the
@@ -184,7 +185,7 @@ the Xenosaga session's commits (overlays and names kept as guest code in
 the recompiler, a disc image, calls between the IOP and the EE, VCALLMSR
 and more) and dod-recomp's Windows session's cut of compiled VU pairs for
 MSVC, after each of the three games had been run on the candidate; for
-this game that regenerate changes one file. The fork's suite passes 521
+this game that regenerate changes one file. The fork's suite passes 528
 tests on x64. The fork's `dod2` branch and its `dod2-pin-*` tags only
 hold the commits that earlier states of this repository pin.
 
