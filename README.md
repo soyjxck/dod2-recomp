@@ -468,7 +468,19 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     tutorial 1.6x at the game's own resolution, and 1.3-1.5x at three
     times it; software at the game's own does 0.6-1.2x. On an M1 Pro the
     card does the tutorial at 1.7-2.5x. Its picture differs from
-    software's by a few hundred pixels a frame, along edges.
+    software's by a few hundred pixels a frame, along edges. A fourth
+    repair came later, found on the Mac: the white trail of the sword's
+    swing was missing on the card (120 s of `mission1_play.pad`), its
+    palette taken from VRAM where it was stale; the fork's 97ac721 takes
+    a palette's place from its own texels, and the card draws the trail
+    as software does.
+  - *The same pixels on both machines.* Software frames from the arm64
+    Mac build and from this x64 MSVC build are identical since the fork's
+    d604d60, which stops Clang and GCC making one fused operation of a
+    product and a sum: eleven frames of `to_mission1.pad` to 94 s
+    (`PS2X_FRAME_DUMP_EVERY=3`) have the same SHA-256 on both. A
+    software reference frame taken on one serves the other, on the same
+    fork commit.
 - **A wider picture.** `aspect = 16:9` (or 16:10, 21:9) with `widescreen
   = on`, as `settings.ini` comes, shows more of a scene to the sides
   instead of stretching the 4:3 picture.
