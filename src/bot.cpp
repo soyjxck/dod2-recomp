@@ -45,7 +45,9 @@
 //     in play.
 //   - In a scene of the story the player stands at 0, 0.
 //   - The player's health as the gauge shows it, 100 when full, is the
-//     float at 0x57521C.
+//     float at 0x57521C. The health itself is the integer at +0x2F0 of
+//     the player: the gauge is made at 0x32AC4C from it and from the most
+//     it can be, which the player's method at +0xE8 of its table gives.
 //   - A crystal of the tutorial (CActorSw) has 1 at +0x14C while it is
 //     the one to strike, and 0 once it has been struck the way the lesson
 //     asks. Struck another way it lights, the lesson is said again and it
@@ -83,6 +85,7 @@ namespace
     constexpr uint32_t kView = 0x00560E80u;
     constexpr uint32_t kHeld = 0x004C37A0u;
     constexpr uint32_t kHealth = 0x0057521Cu;
+    constexpr uint32_t kHitPoints = 0x2F0u;
     constexpr uint32_t kHeapFrom = 0x00700000u, kHeapTo = 0x01F00000u;
     constexpr uint32_t kOne = 0x3F800000u;
     constexpr uint32_t kSwitch = 0x00598188u; // CActorSw
@@ -279,6 +282,8 @@ namespace
     // The health it last saw, and when it last fell.
     float g_health = 0.0f;
     int64_t g_hurtTick = -100000;
+    // The most health the player has had in this scene (DRAKENGARD2_BOT_HEALTH).
+    int32_t g_mostHealth = 0;
 
     // What in the heap begins as a thing of the game does: a known class's
     // table, behind a matrix and three vectors ending in 1.0.
@@ -396,7 +401,25 @@ void drakengard2::botTick(uint8_t *rdram, PS2Runtime *, int64_t tick, bool scene
         g_goal = ~0ull;
         g_exploring = false;
         g_health = real(rdram, kHealth);
+        g_mostHealth = 0;
         std::fprintf(stderr, "[bot] t=%.2fs a scene\n", seconds(tick));
+    }
+
+    // DRAKENGARD2_BOT_HEALTH=1: the player's health is put back every frame
+    // to the most it has been in this scene, for the fights the bot would
+    // lose and for what lies past them.
+    static const bool unhurt = []
+    {
+        const char *value = std::getenv("DRAKENGARD2_BOT_HEALTH");
+        return value != nullptr && value[0] != '\0' && value[0] != '0';
+    }();
+    if (unhurt)
+    {
+        const int32_t points = static_cast<int32_t>(word(rdram, kPlayer + kHitPoints));
+        if (points > g_mostHealth)
+            g_mostHealth = points;
+        else if (points < g_mostHealth)
+            std::memcpy(rdram + ((kPlayer + kHitPoints) & PS2_RAM_MASK), &g_mostHealth, sizeof(g_mostHealth));
     }
     if (tick - g_lastScan >= 30)
     {

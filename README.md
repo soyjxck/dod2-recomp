@@ -636,7 +636,9 @@ MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 150 DR
 
 That is the royal duel against General Gismor, which the bot does not
 win: it is a fighter of the plainest kind, and loses its health there in a
-minute.
+minute. `DRAKENGARD2_BOT_HEALTH=1` gets it past such a fight: the player's
+health (the integer at +0x2F0 of the player, which the gauge is made from)
+is put back every frame to the most it has been in the scene.
 
 ## Debugging
 
