@@ -123,6 +123,14 @@ AMD from Zen); on an older processor `drakengard2.exe` says so and exits.
 `-DPS2X_X86_AVX2=OFF` at configure time builds for those, at a large cost
 in speed.
 
+Install clang-cl as well: Visual Studio's "C++ Clang tools for Windows"
+component, or LLVM's own installer. Where the build finds it, the recorded
+VU blocks (and nothing else) are compiled by it and linked with what MSVC
+makes of the rest, and a fight takes a third less of the game thread than
+with MSVC's blocks (Speed in the status log). The configure step says which it
+is: "VU AOT sources: compiled with ...clang-cl.exe", or that clang-cl was
+not found. `-DPS2X_VU_AOT_CLANG_CL=OFF` leaves them to MSVC.
+
 ```sh
 source tools/msvc_env.sh
 powershell -File tools/extract_iso.ps1 "X:\path\Drakengard 2 (USA).iso"   # -> game/
@@ -176,7 +184,8 @@ leave the other's test runs as they were.
 
 The commits made for this game (see the status log: boot path, libpad2,
 the MPEG callback, VF0 on a thread the game starts, the flat layer for a
-HUD, the scheduler's visit for events) are on the fork's
+HUD, the scheduler's visit for events, the VU blocks by clang-cl in an
+MSVC build) are on the fork's
 `main`, and the submodule follows it. Each was run against Drakengard by
 dod-recomp's own session before it went there. The fix for a movie's
 ADPCM sound reached `main` from the Xenosaga session, which needed the
@@ -385,6 +394,29 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     unpaced, and the first 50 seconds from boot take 6 seconds of the
     host's time where they took 22.
     `DRAKENGARD2_SPIN=1` turns this off as well.
+  - *Fights.* The game skins every character with VU0: for each one
+    `FUN_001b4e50` goes round its parts, sends them to VU0's memory by
+    VIF0 and calls the microprogram at 0 over and over (`FUN_001aea74`,
+    `FUN_001af040`), 35 million instruction pairs in a second of the
+    royal duel and more with two dozen knights. In that duel 70% of the
+    game thread was `executeVU0Microprogram`, all of it in blocks already
+    compiled (99.8% of pairs), and the fight ran at 0.7-0.8x unpaced with
+    nothing drawn: too slow to play. Two things were wrong with it, both
+    Windows':
+    - MSVC's blocks call the general executors for every pair (see
+      *Without rasterising* above; `VU1Interpreter::execUpper` alone was
+      15% of the thread). The fork's build now has clang-cl compile the
+      blocks when it is installed, as clang does on a Mac, and links
+      them with MSVC's code: 0.82-0.88 s of the game thread for an
+      emulated second where it was 1.23-1.38.
+    - A tenth of the thread went on copying each DMA chain into a
+      buffer made for it; the Xenosaga session's changes to the fork
+      (a kept buffer, a GIF packet straight to the GS) took that to
+      0.65-0.67.
+    The duel now runs at 1.4-1.5x unpaced with nothing drawn and at 1.0x
+    with every frame drawn in software. Fourteen frames of it and the
+    bot's position and health at the end are the same with either
+    compiler's blocks.
   - *With every frame rasterised* the tutorial runs at 0.6-1.2x depending
     on the view, and at its own pace it holds 1.0x only some of the time
     (0.74-1.24x over five-second windows). `PS2X_GS_STATS=2` counts about
@@ -460,8 +492,13 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     scene, the tutorial, and (16:9, the card) the scene and the fight of
     the royal duel that follow it; and in the window with `settings.ini`
     as it comes. The results, equipment, save and load screens and GAME
-    OVER are shown 4:3. Not checked: flight, later chapters, and changing
-    the lines in the F2 menu while a scene is up.
+    OVER are shown 4:3. Also at 16:9 on the card, from the save after
+    Verse 2: the fight with two dozen knights that ends that verse (the
+    ground is whole to the picture's edges, and the gauge over each
+    soldier stays over him), the scene on the dragon's back and the
+    first lesson of the flight in Verse 3 (the sight is round, the map
+    in its corner). Not checked: the rest of the flight, later chapters,
+    and changing the lines in the F2 menu while a scene is up.
 - **Button prompts.** The pictures of buttons the game shows follow the
   device in use (`src/prompts.cpp`; `[input] prompts`,
   `DRAKENGARD2_PROMPTS`, and a line in the F2 menu): the game's own for a
@@ -639,7 +676,23 @@ That is the royal duel against General Gismor, which the bot does not
 win: it is a fighter of the plainest kind, and loses its health there in a
 minute. `DRAKENGARD2_BOT_HEALTH=1` gets it past such a fight: the player's
 health (the integer at +0x2F0 of the player, which the gauge is made from)
-is put back every frame to the most it has been in the scene.
+is put back every frame to the most it has been in the scene. With it the
+bot wins the duel in 200 seconds and the fight with the knights after it,
+the verse ends at 502 s, two scenes of the story follow, and the same
+buttons as before answer the save's questions:
+
+```sh
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 600 DRAKENGARD2_BOT=1 \
+    DRAKENGARD2_BOT_HEALTH=1 "DRAKENGARD2_BOT_THEN=cross@99;cross@1,cross@3.5,cross@5.5,triangle@10,cross@16,up@19.5,cross@20.5"
+cp -R work/mc_test work/saves/c1v2_done
+```
+
+A run from that card (`MC=work/saves/c1v2_done`, `load_game.pad`) opens
+on the movie before Verse 3 (55 s to 125 s), then the scene on the
+dragon's back, whose speech the bot skips, and the flight: from 135 s
+with the bot, from 215 s without. The bot does not fly: it takes a
+mission in the air for a scene of the story, and its Start opens the
+pause menu there.
 
 ## Debugging
 
@@ -657,7 +710,8 @@ is put back every frame to the most it has been in the scene.
   `--stacks 16` it also walks the game thread's stack at every sample
   (`--stack-thread` for another) and adds what each function costs with
   all it calls, and the commonest chains of callers: that is how to tell
-  whose a lock or an allocation is.
+  whose a lock or an allocation is. `--pid` picks the process when two
+  copies of the game are running.
 - `tools/compare_frames.py <dir-a> <dir-b>` compares the frame dumps of two
   test runs.
 - `tools/guest_disasm.py <start> <end>` prints guest instructions for an

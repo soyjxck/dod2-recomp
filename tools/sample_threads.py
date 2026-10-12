@@ -9,7 +9,7 @@ what each symbol costs with everything it calls, and the commonest chains of
 callers: who it is that takes a lock or the heap so often.
 
 usage: tools/sample_threads.py [--secs 10] [--interval 0.002] [--pdb-dir build-prof] [--top 25]
-                               [--stacks 0] [--stack-thread GameThread] [drakengard2.exe]
+                               [--stacks 0] [--stack-thread GameThread] [--pid N] [drakengard2.exe]
 """
 import argparse
 import ctypes
@@ -115,10 +115,11 @@ def main():
     ap.add_argument("--top", type=int, default=25)
     ap.add_argument("--stacks", type=int, default=0, help="frames to walk up on the --stack-thread")
     ap.add_argument("--stack-thread", default="GameThread")
+    ap.add_argument("--pid", type=int, default=0, help="the process, where more than one of the name is running")
     ap.add_argument("exe", nargs="?", default="drakengard2.exe")
     args = ap.parse_args()
 
-    pid = find_process(args.exe)
+    pid = args.pid or find_process(args.exe)
     if not pid:
         sys.exit(f"{args.exe} is not running")
     k32.OpenProcess.restype = wt.HANDLE
