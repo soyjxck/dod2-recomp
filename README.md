@@ -172,7 +172,10 @@ The package is `drakengard2.exe`, the FFmpeg DLLs it loads, the Visual C++
 runtime, `settings.ini`, the player's guide and the licences. It holds no
 game data; the executable is the recompiled game with whatever VU recordings
 the build was configured with, so make them first (above). Unzipped anywhere,
-`drakengard2.exe` opens the setup.
+`drakengard2.exe` opens the setup. Tried once, with a build that has
+clang-cl's VU blocks in it: a package of 62 MB, from whose folder
+`drakengard2.exe --install` took the game from a folder of the disc's
+files and the game then started to its title.
 
 ## Runtime fork
 
@@ -496,9 +499,11 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     Verse 2: the fight with two dozen knights that ends that verse (the
     ground is whole to the picture's edges, and the gauge over each
     soldier stays over him), the scene on the dragon's back and the
-    first lesson of the flight in Verse 3 (the sight is round, the map
-    in its corner). Not checked: the rest of the flight, later chapters,
-    and changing the lines in the F2 menu while a scene is up.
+    first minute and a half of the flight in Verse 3 (the mountains
+    reach the picture's edges, the sight is round and on the dragon, the
+    rings and gauges on two enemies are on them, the map and the gauges
+    keep their corners). Not checked: later chapters, and changing the
+    lines in the F2 menu while a scene is up.
 - **Button prompts.** The pictures of buttons the game shows follow the
   device in use (`src/prompts.cpp`; `[input] prompts`,
   `DRAKENGARD2_PROMPTS`, and a line in the F2 menu): the game's own for a
