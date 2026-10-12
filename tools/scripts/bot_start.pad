@@ -1,0 +1,13 @@
+# For runs with DRAKENGARD2_BOT=1: from boot through the title and NEW
+# GAME's prompts, and Start for the movie that tells the story so far
+# (two minutes from 58 s if left to play). No further: the bot has the pad
+# from the first scene (about 66 s), and what a script presses is added to
+# what the bot does, so nothing here may come later than that. A Start in
+# play opens the pause menu.
+start@26, start@32
+cross@36, cross@40, cross@44
+up@49, cross@50.5
+up@54.0, cross@54.5
+up@56.0, cross@56.5
+up@58.0, cross@58.5, start@59.0
+start@61.0

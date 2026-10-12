@@ -11,6 +11,7 @@
 #include "ps2_runtime.h"
 #include "game_overrides.h"
 #include "game_settings.h"
+#include "bot.h"
 #include "runtime/ps2_memory.h"
 #include "runtime/ee_scheduler.h"
 #include "runtime/gs/gs_frontend.h"
@@ -956,6 +957,7 @@ namespace
             {
                 last = tick;
                 wideJob(tick);
+                drakengard2::botTick(rdram, runtime, tick, tick - g_sceneTick.load(std::memory_order_relaxed) <= kSceneLingers);
             }
         }
         g_vblankHandler(rdram, ctx, runtime);
