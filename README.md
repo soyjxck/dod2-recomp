@@ -473,7 +473,21 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     swing was missing on the card (120 s of `mission1_play.pad`), its
     palette taken from VRAM where it was stale; the fork's 97ac721 takes
     a palette's place from its own texels, and the card draws the trail
-    as software does.
+    as software does. And a fifth, found here: the picture the card
+    hands the window was read before the card had finished drawing it.
+    The renderer's thread drew into a texture, flushed, and said it was
+    ready; the window's thread, in its own context, read the texture at
+    once and on an idle Windows machine always got what it held before,
+    the picture of two presentations earlier (on a busy machine it read
+    later and got the right one). In play that is a picture shown late;
+    in a test run the card's saved frame was a game frame behind
+    software's, or level with it, by the machine's load. The fork's
+    25ae348 has the window wait on a fence the renderer leaves with the
+    picture: with it the card's frames are the same in quiet runs and
+    under 32 busy processes, they differ from software's at the same
+    moment by 0.4-0.8 levels a channel where a frame behind differed by
+    3 to 17, and the duel on the card at three times the resolution
+    runs as fast as before (1.70-1.73x against 1.67-1.76x).
   - *The same pixels on both machines.* Software frames from the arm64
     Mac build and from this x64 MSVC build are identical since the fork's
     d604d60, which stops Clang and GCC making one fused operation of a
