@@ -216,8 +216,9 @@ the recompiler, a disc image, calls between the IOP and the EE, VCALLMSR
 and more) and dod-recomp's Windows session's cut of compiled VU pairs for
 MSVC, after each of the three games had been run on the candidate; for
 this game that regenerate changes one file. The fork's suite passes 528
-tests on x64. The fork's `dod2` branch and its `dod2-pin-*` tags only
-hold the commits that earlier states of this repository pin.
+tests on x64. The fork has one branch, `main`, and all work on it goes there; its
+`dod2-pin-*` tags only hold the commits that earlier states of this
+repository pin, where a rebase left them off `main`.
 
 ```sh
 cd PS2Recomp
