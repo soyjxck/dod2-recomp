@@ -19,4 +19,9 @@ namespace drakengard2
     // with a wider view) or stretch.
     bool hudFit();
     void setHudFit(bool fit);
+
+    // [display] fov: how much of the scene is seen across and up, in percent
+    // of the game's own (100); 50 to 200.
+    float fieldOfView();
+    void setFieldOfView(float percent);
 }

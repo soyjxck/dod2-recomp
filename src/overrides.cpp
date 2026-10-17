@@ -825,6 +825,13 @@ namespace
     // the royal duel's arena lost squares of its ground at both sides.
     // FUN_002e20d0 calls FUN_002d2b3c for every frame a scene is drawn in,
     // and nothing calls it for a menu, a movie or a screen of text.
+    //
+    // A wider field of view ("fov" in [display], in percent, or
+    // DRAKENGARD2_FOV) is the same done in both directions: the camera's
+    // screen made that many times as wide and as high, so that a fifth more
+    // is seen across and up at 120, with the view's picture made as much
+    // larger for what is culled. Only a camera whose screen is the game's
+    // own 4:3 is changed, as for the wider view.
     constexpr uint32_t kViewScreenMatrix = 0x00382BE8u;
     constexpr uint32_t kSceneCamera = 0x002A10A4u;
     constexpr uint32_t kViewAngles = 0x002D2B3Cu;
@@ -838,6 +845,10 @@ namespace
     // goes by what it was built for.)
     std::atomic<float> g_wideAspect{0.0f};
     std::atomic<float> g_sceneAspect{0.0f};
+    // How many times the game's view across and up: 1 is its own. What the
+    // camera was last built for goes to the view, as the aspect does.
+    std::atomic<float> g_fov{1.0f};
+    std::atomic<float> g_sceneFov{1.0f};
     // The vertical blank in which a scene was last set up for drawing.
     std::atomic<int64_t> g_sceneTick{-100000};
     constexpr int64_t kSceneLingers = 12; // vertical blanks without a scene before the picture is 4:3 again
@@ -864,38 +875,64 @@ namespace
         g_viewScreenMatrix(rdram, ctx, runtime);
     }
 
+    // A screen's size as the game made it and as it was changed here, to
+    // tell the game's own numbers from what was put in their place: the
+    // width (0 for a screen that is not 4:3, which is left alone) and the
+    // height, and what replaced them (0 while the game's are there). Kept
+    // for each block, so that two cameras built in turn do not take each
+    // other's numbers for their own.
+    struct ScreenKept
+    {
+        float own = 0.0f, ownHeight = 0.0f;
+        float put = 0.0f, putHeight = 0.0f;
+    };
+
+    // Makes the screen whose width and height are the floats at these
+    // addresses `across` times as wide and `up` times as high as the game
+    // made it, when that is 4:3. Returns whether it is.
+    bool widenScreen(uint8_t *rdram, uint32_t widthAt, uint32_t heightAt, ScreenKept &kept, float across, float up)
+    {
+        float width = 0.0f, height = 0.0f;
+        std::memcpy(&width, rdram + (widthAt & PS2_RAM_MASK), sizeof(width));
+        std::memcpy(&height, rdram + (heightAt & PS2_RAM_MASK), sizeof(height));
+        if (!(height > 0.0f) || !std::isfinite(width) || !std::isfinite(height))
+            return false;
+        if (!(kept.putHeight > 0.0f && height == kept.putHeight))
+        {
+            kept.putHeight = 0.0f;
+            kept.ownHeight = height;
+        }
+        if (!(kept.put > 0.0f && width == kept.put))
+        {
+            kept.put = 0.0f;
+            kept.own = std::fabs(width / kept.ownHeight - 4.0f / 3.0f) < 0.01f ? width : 0.0f;
+        }
+        if (kept.own <= 0.0f)
+            return false;
+        // (With nothing to change, the game's numbers are not touched, or
+        // are put back to the bit.)
+        const float wanted = kept.own * across, wantedHeight = kept.ownHeight * up;
+        if (wanted != width)
+            std::memcpy(rdram + (widthAt & PS2_RAM_MASK), &wanted, sizeof(wanted));
+        if (wantedHeight != height)
+            std::memcpy(rdram + (heightAt & PS2_RAM_MASK), &wantedHeight, sizeof(wantedHeight));
+        kept.put = wanted != kept.own ? wanted : 0.0f;
+        kept.putHeight = wantedHeight != kept.ownHeight ? wantedHeight : 0.0f;
+        return true;
+    }
+
     void sceneCamera(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         if (ctx->pc == kSceneCamera)
         {
             const uint32_t camera = GPR_U32(ctx, 4);
-            float width = 0.0f, height = 0.0f;
-            std::memcpy(&width, rdram + ((camera + 0x58u) & PS2_RAM_MASK), sizeof(width));
-            std::memcpy(&height, rdram + ((camera + 0x5Cu) & PS2_RAM_MASK), sizeof(height));
-            // The game's own width (0 for one that is not 4:3, which is left
-            // alone) and the one put in its place (0 while the game's is there).
-            static float own = 0.0f, put = 0.0f;
+            static std::map<uint32_t, ScreenKept> kept;
             const float wideAspect = g_wideAspect.load(std::memory_order_relaxed);
-            float built = 0.0f;
-            if (height > 0.0f && std::isfinite(width) && std::isfinite(height))
-            {
-                if (!(put > 0.0f && width == put))
-                {
-                    put = 0.0f;
-                    own = std::fabs(width / height - 4.0f / 3.0f) < 0.01f ? width : 0.0f;
-                }
-                if (own > 0.0f)
-                {
-                    // (With the wider view off the game's number is not
-                    // touched, or put back to the bit.)
-                    const float wanted = wideAspect > 0.0f ? own * wideAspect * 0.75f : own;
-                    if (wanted != width)
-                        std::memcpy(rdram + ((camera + 0x58u) & PS2_RAM_MASK), &wanted, sizeof(wanted));
-                    put = wideAspect > 0.0f ? wanted : 0.0f;
-                    built = wideAspect > 0.0f ? wideAspect : 0.0f;
-                }
-            }
-            g_sceneAspect.store(built, std::memory_order_relaxed);
+            const float fov = g_fov.load(std::memory_order_relaxed);
+            const float across = (wideAspect > 0.0f ? wideAspect * 0.75f : 1.0f) * fov;
+            const bool built = widenScreen(rdram, camera + 0x58u, camera + 0x5Cu, kept[camera], across, fov);
+            g_sceneAspect.store(built && wideAspect > 0.0f ? wideAspect : 0.0f, std::memory_order_relaxed);
+            g_sceneFov.store(built ? fov : 1.0f, std::memory_order_relaxed);
         }
         g_sceneCamera(rdram, ctx, runtime);
     }
@@ -911,28 +948,28 @@ namespace
                 g_sceneTick.store(now, std::memory_order_relaxed);
             last = now;
 
-            // The view's picture is made as wide as the camera's screen
-            // was, the same way: the game's own width (0 for one that is
-            // not 4:3, which is left alone) and the one put in its place.
+            // The view's picture is made as wide (and with a wider field
+            // of view as high) as the camera's screen was, the same way.
             const uint32_t view = GPR_U32(ctx, 4);
-            float width = 0.0f, height = 0.0f;
-            std::memcpy(&width, rdram + ((view + 0x114u) & PS2_RAM_MASK), sizeof(width));
-            std::memcpy(&height, rdram + ((view + 0x118u) & PS2_RAM_MASK), sizeof(height));
-            static float own = 0.0f, put = 0.0f;
+            static std::map<uint32_t, ScreenKept> kept;
             const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
-            if (height > 0.0f && std::isfinite(width) && std::isfinite(height))
+            const float fov = g_sceneFov.load(std::memory_order_relaxed);
+            widenScreen(rdram, view + 0x114u, view + 0x118u, kept[view], (wideAspect > 0.0f ? wideAspect * 0.75f : 1.0f) * fov,
+                        fov);
+            static const bool log = std::getenv("DRAKENGARD2_VIEW_LOG") != nullptr;
+            if (log)
             {
-                if (!(put > 0.0f && width == put))
+                static std::array<uint32_t, 4> last{};
+                std::array<uint32_t, 4> now{};
+                std::memcpy(now.data(), rdram + ((view + 0x114u) & PS2_RAM_MASK), 12u);
+                std::memcpy(&now[3], &ctx->f[12], sizeof(uint32_t));
+                if (now != last)
                 {
-                    put = 0.0f;
-                    own = std::fabs(width / height - 4.0f / 3.0f) < 0.01f ? width : 0.0f;
-                }
-                if (own > 0.0f)
-                {
-                    const float wanted = wideAspect > 0.0f ? own * wideAspect * 0.75f : own;
-                    if (wanted != width)
-                        std::memcpy(rdram + ((view + 0x114u) & PS2_RAM_MASK), &wanted, sizeof(wanted));
-                    put = wideAspect > 0.0f ? wanted : 0.0f;
+                    last = now;
+                    float f[4];
+                    std::memcpy(f, now.data(), sizeof(f));
+                    std::fprintf(stderr, "[view] t=%.2fs view %08x: %g by %g at %g, angle up %g\n",
+                                 static_cast<double>(runtime->eeScheduler().currentVSyncTick()) / 59.94, view, f[0], f[1], f[2], f[3]);
                 }
             }
         }
@@ -1049,6 +1086,8 @@ namespace
         }
         if (const char *hud = ps2x::setting("DRAKENGARD2_HUD", "display.hud"))
             g_hudNarrow = std::strcmp(hud, "stretch") != 0;
+        if (const char *fov = ps2x::setting("DRAKENGARD2_FOV", "display.fov"))
+            drakengard2::setFieldOfView(static_cast<float>(std::atof(fov)));
 
         if (!runtime.hasFunction(kViewScreenMatrix) || !runtime.hasFunction(kSceneCamera) ||
             !runtime.hasFunction(kViewAngles) || !runtime.hasFunction(kVblankHandler))
@@ -1102,4 +1141,10 @@ namespace drakengard2
     }
     bool hudFit() { return g_hudNarrow.load(std::memory_order_relaxed); }
     void setHudFit(bool fit) { g_hudNarrow.store(fit, std::memory_order_relaxed); }
+    float fieldOfView() { return g_fov.load(std::memory_order_relaxed) * 100.0f; }
+    void setFieldOfView(float percent)
+    {
+        g_fov.store(std::isfinite(percent) && percent > 0.0f ? std::clamp(percent, 50.0f, 200.0f) / 100.0f : 1.0f,
+                    std::memory_order_relaxed);
+    }
 }

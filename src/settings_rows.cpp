@@ -11,6 +11,7 @@
 #include "runtime/ps2_settings.h"
 #include "runtime/ps2_settings_menu.h"
 
+#include <cstdlib>
 #include <string>
 
 namespace
@@ -80,9 +81,23 @@ namespace
         {
             ps2x::SettingRow row;
             row.page = "Graphics";
+            row.key = "display.fov";
+            row.environment = "DRAKENGARD2_FOV";
+            row.after = "display.hud";
+            row.label = "Field of View";
+            row.description = "How much of the scene is seen across and up: 120% is a fifth more than the game's own.";
+            row.choices = {{"100", "Original"}, {"110", "110%"}, {"120", "120%"}, {"130", "130%"}, {"140", "140%"},
+                           {"150", "150%"}};
+            row.apply = [](const std::string &value)
+            { drakengard2::setFieldOfView(static_cast<float>(std::atof(value.c_str()))); };
+            ps2x::addSettingRow(std::move(row));
+        }
+        {
+            ps2x::SettingRow row;
+            row.page = "Graphics";
             row.key = "display.renderer";
             row.environment = "PS2X_GS_RENDERER";
-            row.after = "display.hud";
+            row.after = "display.fov";
             row.label = "Renderer";
             row.description = "What draws the picture: the graphics card, or the processor alone.";
             row.choices = {{"gpu", "Graphics Card"}, {"software", "Software"}};

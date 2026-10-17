@@ -622,6 +622,7 @@ starts:
 aspect = 16:9        ; 4:3, 16:10, 21:9; or native
 widescreen = on      ; wider than 4:3 shows more of the scene; off stretches the 4:3 picture
 hud = fit            ; with the wider scene: gauges and text the shape they were made; or stretch
+fov = 100            ; field of view, percent of the game's own (50 to 200)
 fields = whole       ; or double
 renderer = gpu       ; or software
 resolution = 3       ; 1 is the game's own; 2 to 4 that many times as large
@@ -634,10 +635,11 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
 `PS2X_FILTER`, `PS2X_GS_RENDERER`; `PS2X_SETTINGS` names another file), and
 F2 opens the runtime's settings menu over the picture. These are the runtime's,
-for any game; see dod-recomp's README for what each does. `widescreen` and
-`hud` are this game's (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio,
-and `DRAKENGARD2_HUD`; A wider picture in the status log has how they
-work), and the menu has a line for each. The file's `[input]` has the keys
+for any game; see dod-recomp's README for what each does. `widescreen`,
+`hud` and `fov` are this game's (`DRAKENGARD2_WIDESCREEN`, which also takes
+a ratio, `DRAKENGARD2_HUD` and `DRAKENGARD2_FOV`; A wider picture in the
+status log has how they work), and the menu has a line for each. The
+file's `[input]` has the keys
 bound to each button, the mouse, and `prompts` (auto, playstation, xbox,
 keyboard; `DRAKENGARD2_PROMPTS`), which is this game's as well; `[audio]`
 has the volume. Test runs (`tools/run_test.sh`) do
