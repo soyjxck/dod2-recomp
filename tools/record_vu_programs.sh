@@ -15,5 +15,8 @@ LOG=work/vu_record.log FRAMES=work/vu_record_frames PAD="${PAD:-tools/scripts/to
     tools/run_test.sh "$EXIT_AT" PS2X_FF_KEEP_VU1=1 PS2_VU_PROGRAM_PROFILE="$ROOT/work/vu_profile" "$@"
 
 echo "recorded: $(wc -l < work/vu_profile/entries.txt | tr -d ' ') entry points in $(ls work/vu_profile/*.code | wc -l | tr -d ' ') code images"
-cmake -S . -B build -DPS2X_VU_PROGRAM_PROFILES="$ROOT/work/vu_profile" > /dev/null
+# The programs found in the executable depend on what is recorded; the build
+# takes both (CMakeLists.txt).
+python3 tools/find_vu_programs.py
+cmake -S . -B build > /dev/null
 cmake --build build -j "${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}" 2>&1 | grep -E "compile_vu_programs|error|Linking CXX executable drakengard2" || true

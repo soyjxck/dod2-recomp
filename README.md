@@ -110,6 +110,14 @@ and `PS2_VU_AOT_PROFILE=$PWD/work/vu_blocks.new.txt` set and then run
 `tools/record_vu_blocks.sh 0`. Recordings are game code and stay in
 `work/`.
 
+VU1's programs do not all wait for a recording. The game keeps every one
+of them in its executable, and `tools/find_vu_programs.py` (run by the
+first recording step, or by hand at any time) writes those no recording
+holds to `work/vu_profile_found`; the build compiles them with the
+recorded ones. A found program is entered where the recorded programs
+of its kind are, so it helps most once the first recording is made.
+VU0's blocks are still only recorded.
+
 Optional, only when the function map needs refreshing:
 
 ```sh
@@ -439,6 +447,25 @@ tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/funct
     with every frame drawn in software. Fourteen frames of it and the
     bot's position and health at the end are the same with either
     compiler's blocks.
+  - *Scenes nobody recorded.* A scene whose VU1 programs no recording
+    holds runs them on the interpreter: the fight with the knights after
+    the royal duel ran at half speed and the flight of Verse 3 at a fifth
+    until they were recorded, and the sound broke up with them. The
+    executable has every VU1 program as a DMA packet that uploads it (41
+    of them: 34 behind ref tags, 7 inline), and every pair in micro
+    memory in the scenes played so far comes from one of them.
+    `tools/find_vu_programs.py` writes the 31 that no recording holds
+    for the build to compile, entered where the recorded ones of their
+    kind are (24 at 0x1000, 5 at 0) or at the branches of their jump
+    table (2), and adds 8 jump table entries no run took: 58 routines
+    where there were 25. Checked by putting each found program into
+    program starts captured from the knights' fight
+    (`PS2_VU_CAPTURE_DIR`) and replaying them compiled and interpreted
+    in the fork's tests: 500 starts, none differ. The regression sets
+    and the knights' fight draw the same frames as before and take the
+    same time. Whether a later chapter enters one of them somewhere else
+    is not known until it is played; such an entry runs on the
+    interpreter as before, and VU0's blocks are still only recorded.
   - *With every frame rasterised* the tutorial runs at 0.6-1.2x depending
     on the view, and at its own pace it holds 1.0x only some of the time
     (0.74-1.24x over five-second windows). `PS2X_GS_STATS=2` counts about

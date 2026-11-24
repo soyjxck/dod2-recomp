@@ -17,9 +17,21 @@ set(PS2X_BUILD_STUDIO   OFF CACHE BOOL "" FORCE)
 set(PS2X_ENABLE_AGRESSIVE_LOGS OFF CACHE BOOL "Enable very verbose/agressive PS2 runtime logs")
 # VU1 microprograms recorded from the game (tools/record_vu_programs.sh) are
 # compiled into the runtime; without a recording VU1 runs on the interpreter,
-# several times slower. The recording is game code and stays in work/.
-if(NOT PS2X_VU_PROGRAM_PROFILES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile/entries.txt")
-    set(PS2X_VU_PROGRAM_PROFILES "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile" CACHE STRING "" FORCE)
+# several times slower. tools/find_vu_programs.py adds the ones no recording
+# holds from the game's executable. Both are game code and stay in work/.
+set(DOD2_VU_RECORDED "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile")
+set(DOD2_VU_FOUND "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile_found")
+set(DOD2_VU_PROFILES)
+foreach(PROFILE "${DOD2_VU_RECORDED}" "${DOD2_VU_FOUND}")
+    if(EXISTS "${PROFILE}/entries.txt")
+        list(APPEND DOD2_VU_PROFILES "${PROFILE}")
+    endif()
+endforeach()
+# Kept up to date unless set to something else by hand.
+if(NOT PS2X_VU_PROGRAM_PROFILES OR PS2X_VU_PROGRAM_PROFILES STREQUAL "${DOD2_VU_RECORDED}"
+   OR PS2X_VU_PROGRAM_PROFILES STREQUAL "${DOD2_VU_FOUND}"
+   OR PS2X_VU_PROGRAM_PROFILES STREQUAL "${DOD2_VU_RECORDED};${DOD2_VU_FOUND}")
+    set(PS2X_VU_PROGRAM_PROFILES "${DOD2_VU_PROFILES}" CACHE STRING "" FORCE)
 endif()
 # The VU0 microprograms (the game skins every character with them) are
 # compiled a block of instruction pairs at a time from the blocks a run
