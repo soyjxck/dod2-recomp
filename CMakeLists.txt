@@ -17,8 +17,9 @@ set(PS2X_BUILD_STUDIO   OFF CACHE BOOL "" FORCE)
 set(PS2X_ENABLE_AGRESSIVE_LOGS OFF CACHE BOOL "Enable very verbose/agressive PS2 runtime logs")
 # VU1 microprograms recorded from the game (tools/record_vu_programs.sh) are
 # compiled into the runtime; without a recording VU1 runs on the interpreter,
-# several times slower. tools/find_vu_programs.py adds the ones no recording
-# holds from the game's executable. Both are game code and stay in work/.
+# several times slower. The fork's tools/find_vu_programs.py adds the ones no
+# recording holds from the game's executable. Both are game code and stay in
+# work/.
 set(DOD2_VU_RECORDED "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile")
 set(DOD2_VU_FOUND "${CMAKE_CURRENT_SOURCE_DIR}/work/vu_profile_found")
 set(DOD2_VU_PROFILES)
