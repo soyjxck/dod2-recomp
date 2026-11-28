@@ -7,17 +7,21 @@
 **A native port of the PlayStation 2 game Drakengard 2.**
 
 [![Latest release](https://img.shields.io/github/v/release/soyjxck/dod2-recomp?include_prereleases&label=release)](https://github.com/soyjxck/dod2-recomp/releases)
+[![Downloads](https://img.shields.io/github/downloads/soyjxck/dod2-recomp/total?label=downloads)](https://github.com/soyjxck/dod2-recomp/releases)
+[![Stars](https://img.shields.io/github/stars/soyjxck/dod2-recomp?style=flat)](https://github.com/soyjxck/dod2-recomp/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/soyjxck/dod2-recomp?label=last%20commit)](https://github.com/soyjxck/dod2-recomp/commits/main)
 [![Open issues](https://img.shields.io/github/issues/soyjxck/dod2-recomp?label=issues)](https://github.com/soyjxck/dod2-recomp/issues)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/soyjack)
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D6)
 ![macOS arm64](https://img.shields.io/badge/macOS-arm64-000000?logo=apple&logoColor=white)
+
 ![OpenGL 3.3](https://img.shields.io/badge/OpenGL-3.3-5586A4?logo=opengl&logoColor=white)
 
 ### [Download](https://github.com/soyjxck/dod2-recomp/releases) · [Installing](#installing) · [Playing guide](docs/PLAYING.md)
 
-[Report an issue](https://github.com/soyjxck/dod2-recomp/issues) · [Build from source](#building) · [Technical notes](docs/TECHNICAL.md)
+[Report an issue](https://github.com/soyjxck/dod2-recomp/issues) · [Build from source](#building) · [Technical notes](docs/TECHNICAL.md) · [Ko-fi](https://ko-fi.com/soyjack)
 
 </div>
 
@@ -80,6 +84,8 @@ behind the launcher is a frame of the opening movie, read from your installed
 copy as it opens.) What a release does carry of the game is its program code,
 as the translation described above; the repository carries not even that
 (`recompiled/` is made from your disc when you build).
+
+If this helped you, consider [buying me a coffee](https://ko-fi.com/soyjack)
 
 ## Installing
 
