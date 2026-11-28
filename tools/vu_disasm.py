@@ -4,8 +4,9 @@
 usage: tools/vu_disasm.py <file> [start-address] [end-address]
 
 Addresses are byte offsets into micro memory, as MSCAL and the VU1 trace print
-them. Each line is one instruction pair: upper | lower. Get a dump with
-PS2X_VU1_DUMP_CODE=<file> PS2X_VU1_TRACE=<secs>.
+them. Each line is one instruction pair: upper | lower. Get dumps with
+PS2X_VU1_DUMP_CODE=<prefix> PS2X_VU1_TRACE=<secs>: the runtime writes
+<prefix>.<n>.bin for each different program it runs.
 """
 import struct
 import sys

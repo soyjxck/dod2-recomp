@@ -30,7 +30,11 @@ LOG="${LOG:-run.log}"
 WALL_LIMIT="${WALL_LIMIT:-600}"
 rm -rf "$FRAMES"; mkdir -p "$FRAMES"
 rm -rf work/mc_test
-if [ -n "${MC:-}" ]; then cp -R "$MC" work/mc_test; else mkdir -p work/mc_test; fi
+if [ -n "${MC:-}" ]; then
+    cp -R "$MC" work/mc_test || { echo "run_test: cannot copy the memory card $MC" >&2; exit 1; }
+else
+    mkdir -p work/mc_test
+fi
 export PS2X_MC_ROOT="$ROOT/work/mc_test"
 # Nor do they read the player's settings.ini (SETTINGS=<file> to try one):
 # a test is the game as it comes, whatever the player has set.
@@ -43,7 +47,7 @@ if [ -n "${PAD:-}" ]; then
 fi
 
 START=$(date +%s)
-env PS2X_TURBO=1 PS2X_DEBUG_PANEL=0 PS2X_PERF_LOG=10 PS2X_DRAW_NEAR_DUMPS="${FAST:-1}" \
+env PS2X_TURBO=1 PS2X_PERF_LOG=10 PS2X_DRAW_NEAR_DUMPS="${FAST:-1}" \
     PS2X_FRAME_DUMP_DIR="$FRAMES" PS2X_EXIT_AT="$EXIT_AT" \
     ${EXTRA[@]+"${EXTRA[@]}"} "$@" \
     "${BIN:-build/drakengard2}" game/SLUS_213.73 > "$LOG" 2>&1 &
@@ -68,7 +72,11 @@ END=$(date +%s)
 
 echo "exit=$RC wall=$((END - START))s emulated-target=${EXIT_AT}s frames=$(ls "$FRAMES" | wc -l | tr -d ' ') log=$LOG"
 grep -E "^\[perf\]" "$LOG" | tail -3
-grep -E "^\[run\] PS2X_EXIT_AT" "$LOG" || echo "did NOT reach PS2X_EXIT_AT (hung, crashed or hit WALL_LIMIT)"
+# A run that ended before its time is a failed one, however the game left.
+if ! grep -E "^\[run\] PS2X_EXIT_AT" "$LOG"; then
+    echo "did NOT reach PS2X_EXIT_AT (hung, crashed or hit WALL_LIMIT)"
+    [ "$RC" != 0 ] || RC=1
+fi
 # Callers under set -e get the game's status, not the last grep's.
 grep -i -E "missing-target|No exact recompiled|fatal exception|terminate" "$LOG" | head -3 | cut -c1-200 || true
 exit "$RC"

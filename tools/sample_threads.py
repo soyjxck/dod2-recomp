@@ -83,14 +83,17 @@ class STACKFRAME64(ctypes.Structure):
 
 
 def find_process(name):
+    """The process of that name; of several, the one using the most memory (a
+    game started from its launcher has the launcher's process waiting beside it)."""
     import subprocess
     out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {name}", "/FO", "CSV", "/NH"],
                          capture_output=True, text=True).stdout
+    found = []
     for line in out.splitlines():
         parts = [p.strip('"') for p in line.split('","')]
-        if len(parts) > 1 and parts[0].lower() == name.lower():
-            return int(parts[1])
-    return None
+        if len(parts) > 4 and parts[0].lower() == name.lower():
+            found.append((int("".join(c for c in parts[4] if c.isdigit()) or 0), int(parts[1])))
+    return max(found)[1] if found else None
 
 
 def thread_ids(pid):
@@ -123,6 +126,7 @@ def main():
     if not pid:
         sys.exit(f"{args.exe} is not running")
     k32.OpenProcess.restype = wt.HANDLE
+    k32.SuspendThread.restype = wt.DWORD # (DWORD)-1 when it fails
     k32.OpenThread.restype = wt.HANDLE
     process = k32.OpenProcess(PROCESS_ALL_ACCESS, False, pid)
     handles = {tid: k32.OpenThread(THREAD_ALL_ACCESS, False, tid) for tid in thread_ids(pid)}

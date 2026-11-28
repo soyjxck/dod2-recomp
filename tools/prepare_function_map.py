@@ -3,8 +3,8 @@
 
 1. ExportPS2Functions.java writes End = body.getMaxAddress() + 1, which for
    functions with non-contiguous bodies (tail-call chunks) spans everything up
-   to the far chunk -- FUN_003129f8 (28 bytes) claimed 0x3129F8-0x31C278 and
-   shadowed ~6k function-table slots, including the syscall stubs. Each
+   to the far chunk -- a function of 28 bytes can claim tens of kilobytes
+   and shadow thousands of function-table slots, the syscall stubs among them. Each
    function is clamped to the next function start; the fixed map is written to
    work/functions.csv.
 

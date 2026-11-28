@@ -1,9 +1,9 @@
 # Screenshot just the running game window on Windows (works while it is in the
 # background, as long as it is not minimised). Counterpart of capture_window.sh.
-# usage: powershell -File tools/capture_window.ps1 out.png [-Screen]
+# usage: powershell -File tools/capture_window.ps1 out.png [-Screen] [-Name <process>]
 #   -Screen  copy the window's screen rectangle instead of PrintWindow (use if
 #            PrintWindow returns a black frame for the GL window).
-param([string]$Out = "frame.png", [switch]$Screen)
+param([string]$Out = "frame.png", [switch]$Screen, [string]$Name = "drakengard2")
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -17,8 +17,9 @@ public static class CapWin {
 }
 "@
 [CapWin]::SetProcessDPIAware() | Out-Null   # otherwise GetWindowRect is scaled on HiDPI displays
-$proc = Get-Process drakengard2 -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowTitle -like "PS2-Recomp*" } | Select-Object -First 1
+# (A game started from its launcher has the launcher's process beside it, with no window.)
+$proc = Get-Process $Name -ErrorAction SilentlyContinue |
+    Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
 if (-not $proc) { Write-Error "game window not found"; exit 1 }
 $hwnd = $proc.MainWindowHandle
 $rect = New-Object CapWin+RECT

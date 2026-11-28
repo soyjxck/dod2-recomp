@@ -16,7 +16,7 @@ if command -v brew >/dev/null; then
     GHIDRA_HOME="${GHIDRA_HOME:-$(brew --prefix ghidra)/libexec}"
     export JAVA_HOME="${JAVA_HOME:-$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home}"
 elif command -v cygpath >/dev/null; then
-    GHIDRA_HOME="${GHIDRA_HOME:-$(ls -d /c/ghidra/ghidra_* 2>/dev/null | tail -1)}"
+    GHIDRA_HOME="${GHIDRA_HOME:-$(ls -d /c/ghidra/ghidra_* 2>/dev/null | tail -1 || true)}"
     HEADLESS=analyzeHeadless.bat
     native() { cygpath -m "$1"; }   # the batch file wants C:/ paths
 fi

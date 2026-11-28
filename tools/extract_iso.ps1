@@ -20,4 +20,9 @@ try {
 attrib -R "$dest\*" /S /D
 $expected = "17B982EE72C7FF7D922D05576555C5C0DD0AEBB6"
 $actual = (Get-FileHash -LiteralPath (Join-Path $dest "SLUS_213.73") -Algorithm SHA1).Hash
-if ($actual -eq $expected) { "SLUS_213.73 OK" } else { "WARNING: SLUS_213.73 sha1 $actual != $expected (different build?)" }
+if ($actual -eq $expected) { "SLUS_213.73 OK" }
+else {
+    # The port is made for one release: another one's code is not what config/ maps.
+    Write-Error "SLUS_213.73 sha1 $actual is not $expected: this is not the US release the port is made for"
+    exit 1
+}

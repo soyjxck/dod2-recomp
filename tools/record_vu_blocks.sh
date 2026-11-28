@@ -31,7 +31,7 @@ BEFORE=0
 {
     echo "VU-BLOCKS 1"
     { [ -f work/vu_blocks.txt ] && cat work/vu_blocks.txt; cat "$NEW"; } |
-        { grep -v '^VU-BLOCKS' || true; } | sort -u
+        { grep -v '^VU-BLOCKS' || true; } | LC_ALL=C sort -u
 } > work/vu_blocks.merged.txt
 mv work/vu_blocks.merged.txt work/vu_blocks.txt
 AFTER=$(grep -vc '^VU-BLOCKS' work/vu_blocks.txt || true)
@@ -39,4 +39,6 @@ echo "blocks: $BEFORE -> $AFTER"
 [ "$AFTER" = "$BEFORE" ] && { echo "nothing new; not rebuilding"; exit 0; }
 
 cmake -S . -B build -DPS2X_VU_AOT_IMAGES="$ROOT/work/vu_blocks.txt" > /dev/null
-cmake --build build -j "${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}" 2>&1 | grep -E "compile_vu_blocks|error|Linking CXX executable drakengard2" || true
+# (A build that fails ends the script with its status: the filter may find nothing.)
+cmake --build build -j "${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}" 2>&1 |
+    { grep -E "compile_vu_blocks|error|Linking CXX executable drakengard2" || true; }

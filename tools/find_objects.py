@@ -7,7 +7,7 @@ For every class tools/class_tables.py knows a virtual table of, the words of
 the dump (DRAKENGARD2_RAMDUMP) that hold the table's address: each is the
 table word of a live object, or of one that was freed and not written over.
 Prints the address of the word; where in its object that is depends on the
-class (the game's actors keep it at +0x00).
+class (the game's actors keep it at +0x64).
 """
 import struct
 import sys
