@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 // Drakengard 2's own settings that can change while the game runs, for a
 // settings menu. Any thread may call these; what they set is read by the
 // game's thread within a frame. Nothing here reads or writes the settings
@@ -24,4 +26,12 @@ namespace drakengard2
     // of the game's own (100); 50 to 200.
     float fieldOfView();
     void setFieldOfView(float percent);
+
+    // [input] prompts: whose buttons the game shows. auto (by the device in
+    // use), playstation, xbox or keyboard.
+    void setButtonPrompts(const std::string &asked);
+
+    // The game's own lines for the settings menu (ps2x::addSettingRow), added
+    // once: by the launcher before it opens, else as the game starts.
+    void addSettingRows();
 }

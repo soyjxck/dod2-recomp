@@ -20,7 +20,8 @@
 //                the keyboard and mouse
 //   playstation  always the game's own
 //   xbox, keyboard
-// The settings menu changes it while the game runs.
+// The settings menu changes it while the game runs (src/settings_rows.cpp has
+// its line, drakengard2::setButtonPrompts is what the line calls).
 //
 // Nothing of the game's art is in here: the icons are found by a hash of
 // their pixels, the originals are kept from memory to put back, and the
@@ -32,11 +33,11 @@
 // between the words, and nearly every line of this game shows the button's
 // picture and not its name.
 
-#include "ps2_runtime.h"
+#include "game.h"
 #include "game_overrides.h"
+#include "game_settings.h"
 #include "runtime/ps2_input.h"
 #include "runtime/ps2_settings.h"
-#include "runtime/ps2_settings_menu.h"
 
 #include <algorithm>
 #include <array>
@@ -51,7 +52,6 @@
 
 namespace
 {
-    constexpr uint32_t kEntryPoint = 0x00100008u;
     constexpr uint32_t kPadRead = 0x0037FF30u; // scePad2Read: once a frame, on the game's thread
     constexpr uint32_t kRamSize = 0x02000000u;
     constexpr uint32_t kPaletteBytes = 64u;
@@ -799,23 +799,15 @@ namespace
     void apply(PS2Runtime &runtime)
     {
         const char *value = ps2x::setting("DRAKENGARD2_PROMPTS", "input.prompts");
-        g_asked.store(askedBy(value ? value : "auto"), std::memory_order_relaxed);
-
-        ps2x::SettingRow row;
-        row.page = "Controls";
-        row.key = "input.prompts";
-        row.environment = "DRAKENGARD2_PROMPTS";
-        row.label = "Button Prompts";
-        row.description = "The buttons the game shows. Automatic follows the controller or the keyboard in use.";
-        row.choices = {{"auto", "Automatic"}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
-                       {"keyboard", "Keyboard and Mouse"}};
-        row.apply = [](const std::string &asked) { g_asked.store(askedBy(asked), std::memory_order_relaxed); };
-        ps2x::addSettingRow(std::move(row));
-
-        g_padRead = runtime.lookupFunction(kPadRead);
-        if (g_padRead)
-            runtime.registerFunction(kPadRead, &padRead);
+        drakengard2::setButtonPrompts(value ? value : "auto");
+        if (const auto original = drakengard2::hook(runtime, kPadRead, &padRead))
+            g_padRead = original;
     }
 }
 
-PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA): button prompts", "SLUS_213.73", kEntryPoint, 0u, apply)
+void drakengard2::setButtonPrompts(const std::string &asked)
+{
+    g_asked.store(askedBy(asked), std::memory_order_relaxed);
+}
+
+PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA): button prompts", "SLUS_213.73", drakengard2::kEntryPoint, 0u, apply)

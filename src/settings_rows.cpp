@@ -1,11 +1,13 @@
 // Drakengard 2 (SLUS-21373): the game's own lines in the settings menu
-// (runtime/ps2_settings_menu.h; F2, or L3 and R3 together). The other lines
-// for the picture, the sound and the mouse are the runtime's.
+// (runtime/ps2_settings_menu.h; F2, or L3 and R3 together), which the
+// launcher's Settings show as well. The other lines for the picture, the
+// sound and the mouse are the runtime's.
 //
 // What these change while the game runs goes through src/game_settings.h
-// (the wider view, the HUD) and the runtime's ps2x::setPresentationAspect.
+// (the wider view, the HUD, the buttons shown) and the runtime's
+// ps2x::setPresentationAspect.
 
-#include "ps2_runtime.h"
+#include "game.h"
 #include "game_overrides.h"
 #include "game_settings.h"
 #include "runtime/ps2_settings.h"
@@ -16,8 +18,6 @@
 
 namespace
 {
-    constexpr uint32_t kEntryPoint = 0x00100008u;
-
     // The picture's shape after the aspect or the wider view has changed.
     // By now ps2x::setting() gives what the menu has just set. With the
     // wider view on the shape is the game's: scenes in the aspect, the
@@ -40,71 +40,94 @@ namespace
 
     void apply(PS2Runtime &)
     {
-        {
-            // In the place of the runtime's line, which knows nothing of the wider view.
-            ps2x::SettingRow row;
-            row.page = "Graphics";
-            row.key = "display.aspect";
-            row.environment = "PS2X_ASPECT";
-            row.label = "Aspect Ratio";
-            row.description = "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies "
-                              "stay 4:3.";
-            row.choices = {{"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"}, {"21:9", "21:9"}};
-            row.apply = &shapeChanged;
-            ps2x::addSettingRow(std::move(row));
-        }
-        {
-            ps2x::SettingRow row;
-            row.page = "Graphics";
-            row.key = "display.widescreen";
-            row.environment = "DRAKENGARD2_WIDESCREEN";
-            row.after = "display.aspect";
-            row.label = "Widescreen";
-            row.description = "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched.";
-            row.choices = {{"on", "More of the Scene"}, {"off", "Stretched"}};
-            row.apply = &shapeChanged;
-            ps2x::addSettingRow(std::move(row));
-        }
-        {
-            ps2x::SettingRow row;
-            row.page = "Graphics";
-            row.key = "display.hud";
-            row.environment = "DRAKENGARD2_HUD";
-            row.after = "display.widescreen";
-            row.label = "HUD";
-            row.description = "With the wider scene, the gauges, the map and the text over it: in the shape they were "
-                              "made, or as wide as the picture.";
-            row.choices = {{"fit", "Original Shape"}, {"stretch", "Stretched"}};
-            row.apply = [](const std::string &value) { drakengard2::setHudFit(value != "stretch"); };
-            ps2x::addSettingRow(std::move(row));
-        }
-        {
-            ps2x::SettingRow row;
-            row.page = "Graphics";
-            row.key = "display.fov";
-            row.environment = "DRAKENGARD2_FOV";
-            row.after = "display.hud";
-            row.label = "Field of View";
-            row.description = "How much of the scene is seen across and up: 120% is a fifth more than the game's own.";
-            row.choices = {{"100", "Original"}, {"110", "110%"}, {"120", "120%"}, {"130", "130%"}, {"140", "140%"},
-                           {"150", "150%"}};
-            row.apply = [](const std::string &value)
-            { drakengard2::setFieldOfView(static_cast<float>(std::atof(value.c_str()))); };
-            ps2x::addSettingRow(std::move(row));
-        }
-        {
-            ps2x::SettingRow row;
-            row.page = "Graphics";
-            row.key = "display.renderer";
-            row.environment = "PS2X_GS_RENDERER";
-            row.after = "display.fov";
-            row.label = "Renderer";
-            row.description = "What draws the picture: the graphics card, or the processor alone.";
-            row.choices = {{"gpu", "Graphics Card"}, {"software", "Software"}};
-            row.otherwise = 1; // the runtime's own choice when nothing says
-            ps2x::addSettingRow(std::move(row));
-        }
+        drakengard2::addSettingRows();
     }
 }
 
-PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA): settings menu", "SLUS_213.73", kEntryPoint, 0u, apply)
+void drakengard2::addSettingRows()
+{
+    // The launcher adds them before it opens, and the game starts in that
+    // same process when it could start no other: once is enough.
+    static bool added = false;
+    if (added)
+        return;
+    added = true;
+    {
+        // In the place of the runtime's line, which knows nothing of the wider view.
+        ps2x::SettingRow row;
+        row.page = "Graphics";
+        row.key = "display.aspect";
+        row.environment = "PS2X_ASPECT";
+        row.label = "Aspect Ratio";
+        row.description = "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies "
+                          "stay 4:3.";
+        row.choices = {{"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"}, {"21:9", "21:9"}};
+        row.apply = &shapeChanged;
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        ps2x::SettingRow row;
+        row.page = "Graphics";
+        row.key = "display.widescreen";
+        row.environment = "DRAKENGARD2_WIDESCREEN";
+        row.after = "display.aspect";
+        row.label = "Widescreen";
+        row.description = "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched.";
+        row.choices = {{"on", "More of the Scene"}, {"off", "Stretched"}};
+        row.apply = &shapeChanged;
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        ps2x::SettingRow row;
+        row.page = "Graphics";
+        row.key = "display.hud";
+        row.environment = "DRAKENGARD2_HUD";
+        row.after = "display.widescreen";
+        row.label = "HUD";
+        row.description = "With the wider scene, the gauges, the map and the text over it: in the shape they were "
+                          "made, or as wide as the picture.";
+        row.choices = {{"fit", "Original Shape"}, {"stretch", "Stretched"}};
+        row.apply = [](const std::string &value) { drakengard2::setHudFit(value != "stretch"); };
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        ps2x::SettingRow row;
+        row.page = "Graphics";
+        row.key = "display.fov";
+        row.environment = "DRAKENGARD2_FOV";
+        row.after = "display.hud";
+        row.label = "Field of View";
+        row.description = "How much of the scene is seen across and up: 120% is a fifth more than the game's own.";
+        row.choices = {{"100", "Original"}, {"110", "110%"}, {"120", "120%"}, {"130", "130%"}, {"140", "140%"},
+                       {"150", "150%"}};
+        row.apply = [](const std::string &value)
+        { drakengard2::setFieldOfView(static_cast<float>(std::atof(value.c_str()))); };
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        ps2x::SettingRow row;
+        row.page = "Graphics";
+        row.key = "display.renderer";
+        row.environment = "PS2X_GS_RENDERER";
+        row.after = "display.fov";
+        row.label = "Renderer";
+        row.description = "What draws the picture: the graphics card, or the processor alone.";
+        row.choices = {{"gpu", "Graphics Card"}, {"software", "Software"}};
+        row.otherwise = 1; // the runtime's own choice when nothing says
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        ps2x::SettingRow row;
+        row.page = "Controls";
+        row.key = "input.prompts";
+        row.environment = "DRAKENGARD2_PROMPTS";
+        row.label = "Button Prompts";
+        row.description = "The buttons the game shows. Automatic follows the controller or the keyboard in use.";
+        row.choices = {{"auto", "Automatic"}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
+                       {"keyboard", "Keyboard and Mouse"}};
+        row.apply = &drakengard2::setButtonPrompts;
+        ps2x::addSettingRow(std::move(row));
+    }
+}
+
+PS2_REGISTER_GAME_OVERRIDE("Drakengard 2 (USA): settings menu", "SLUS_213.73", drakengard2::kEntryPoint, 0u, apply)
