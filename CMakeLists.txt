@@ -55,7 +55,8 @@ endif()
 file(GLOB DRAKENGARD2_RECOMPILED_SOURCES CONFIGURE_DEPENDS
     "${DRAKENGARD2_RECOMPILED_DIR}/*.cpp")
 file(GLOB DRAKENGARD2_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/debug/*.cpp")
 
 # The installer (src/install) and its setup window (src/ui): the game copied
 # from the player's own disc on first run. src/main.cpp starts it, then the
