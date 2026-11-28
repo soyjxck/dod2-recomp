@@ -1,0 +1,187 @@
+# How the port works
+
+What each part of the port is and where it lives. [HISTORY.md](HISTORY.md)
+has how each was found, with the numbers measured on the way;
+[BUILDING.md](BUILDING.md) the build, and [DEBUGGING.md](DEBUGGING.md) the
+test runs and the switches.
+
+## The program
+
+`drakengard2` is three things linked into one executable: the game's code as
+C++ (`recompiled/`, made from the disc's `SLUS_213.73`), the runtime that
+stands in for the console (`PS2Recomp/ps2xRuntime`), and what this
+repository adds in `src/`.
+
+Its entry point, `src/main.cpp`, only describes the game to the fork's
+launcher library (`PS2Recomp/ps2xLauncher`: its `Readme.md` has the whole of
+it), which does the rest:
+
+```sh
+drakengard2                      # the setup while the game is not installed, else the launcher, then the game
+drakengard2 --play               # the installed game at once
+drakengard2 --launcher           # the launcher, whatever the settings say
+drakengard2 --setup              # the setup again (install over a damaged copy)
+drakengard2 --install <disc>     # the same install from the command line
+drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the tools here do
+```
+
+- **The setup** takes the player's own disc, as an `.iso` (read natively,
+  ISO 9660, nothing is mounted) or as a folder of its files. It is accepted
+  only if `SYSTEM.CNF` boots `SLUS_213.73` and that file has the SHA-1 of the
+  release this was recompiled from. The files are copied into
+  `game/setup.partial` and moved into place once whole, the executable last.
+  The memory cards (`game/mc0`, `game/mc1`) are never touched.
+- **The launcher** opens at each start after that: Play, Settings (the lines
+  of the game's own settings menu, the keyboard's keys, and a page of its
+  own), Game Files (the setup) and, when the repository has a newer release,
+  Update, which replaces the program's files in place and never the installed
+  game or `settings.ini`. `[launcher] show = off` starts the game at once.
+- **The picture** behind both is a frame of the opening movie, decoded from
+  the player's `game/D_MOVIE.BIN` as the window opens (`keyArt` in
+  `src/main.cpp`). Nothing of the game ships with the port.
+- **The game** then runs in a process of its own (`drakengard2 --play`),
+  which the launcher's process waits for, so that the runtime opens the first
+  window of its process.
+
+The install goes to the folder of the executable (in a Mac `.app`, to
+`~/Library/Application Support/Drakengard 2 Recompiled`), or to
+`DRAKENGARD2_INSTALL_BASE`: `DRAKENGARD2_INSTALL_BASE=. build/drakengard2`
+runs a build on the `game/` and the `settings.ini` of this tree. Started this
+way the game runs with the install as its working directory, and with the
+defaults of `tools/game_env.sh`.
+
+On Windows `drakengard2.exe` is a windowed program, so a double click opens
+no console. What it prints goes where a parent redirects it (the logs of the
+tools here), else to the terminal that started it, else to `drakengard2.log`
+in the install, the run before it kept as `drakengard2.prev.log`; the game
+started by the launcher prints into the same place. `-DDRAKENGARD2_CONSOLE=ON`
+links a console program again. Its icon is `src/res/app.ico`, an original
+drawing made by `tools/make_icon.py`; `src/res/app.rc` carries it and the
+version block.
+
+## Settings
+
+`settings.ini`, in the directory the game is started from, is read when it
+starts:
+
+```ini
+[display]
+aspect = 16:9        ; 4:3, 16:10, 21:9; or native
+widescreen = on      ; wider than 4:3 shows more of the scene; off stretches the 4:3 picture
+hud = fit            ; with the wider scene: gauges and text the shape they were made; or stretch
+fov = 100            ; field of view, percent of the game's own (50 to 200)
+fields = whole       ; or double
+renderer = gpu       ; or software
+resolution = 3       ; 1 is the game's own; 2 to 8 that many times as large (6 for 4K on a strong card)
+window = 1280x720
+fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
+filter = linear      ; or nearest
+
+[input]              ; the keys bound to each button, the mouse, and
+prompts = auto       ; whose buttons the game shows: playstation, xbox, keyboard
+
+[audio]
+volume = 100
+
+[launcher]
+show = on            ; off starts the game at once
+updates = on         ; off never asks GitHub for a newer release
+```
+
+Each has an environment variable that wins over the file (`PS2X_ASPECT`,
+`PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
+`PS2X_FILTER`, `PS2X_GS_RENDERER`, `PS2X_VOLUME`; `PS2X_SETTINGS` names
+another file). Most are the runtime's, for any game. `widescreen`, `hud`,
+`fov` and `prompts` are this game's (`DRAKENGARD2_WIDESCREEN`, which also
+takes a ratio, `DRAKENGARD2_HUD`, `DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`),
+and `[launcher]` is the launcher's (`DRAKENGARD2_LAUNCHER`,
+`DRAKENGARD2_UPDATE_CHECK`).
+
+Three things show and change them, from one table: F2 in the game (the
+runtime's settings menu, over the picture), the launcher's Settings, and the
+file itself. The game's own lines are `src/settings_rows.cpp`; what they
+change while the game runs is `src/game_settings.h`. A change is written to
+the key's own line, with every comment and every other line left as it was.
+Restore Defaults goes back to the values of the `settings.ini` the build was
+made with (the committed one), which is in the program for that.
+
+Test runs (`tools/run_test.sh`) do not read the file, so they are 4:3 unless
+told: `SETTINGS=settings.ini` to try it in one, or
+`DRAKENGARD2_WIDESCREEN=16:9`.
+
+## What the port adds to the game
+
+Each is a file of `src/`, put into the game by `src/overrides.cpp` when it
+starts. The comment at the head of each file is the full account; this is
+the short one.
+
+- **A wider picture, the field of view, the HUD** (`src/view.cpp`). The
+  game's scene camera keeps the size of its screen at one distance; made
+  wider before the game builds the view from it, more is seen to the sides,
+  and the game culls by the wider view by itself. The picture comes out
+  squeezed into the game's 640 pixels and is shown stretched back out. What
+  the game draws flat over a scene (gauges, map, text) is laid out for 4:3,
+  so the GS draws that layer narrower by as much, each cluster about its own
+  place (the runtime's flat layer). Movies, menus and screens of text are
+  left 4:3: a scene is on while the game sets up its view for the frame.
+  The field of view is the same done in both directions.
+- **The two waits** (`src/waits.cpp`). The game waits in two places by going
+  round a loop: a job thread with nothing to do, and the movie player
+  watching a timer. Each turn cost the host what real work costs, so the
+  loops let emulated time pass in larger steps while there is nothing for
+  them to see. The opening movie went from 0.9 of its speed to several times
+  it, with the same pictures and sound to the byte.
+- **Button prompts** (`src/prompts.cpp`). The game uploads each button's
+  picture afresh every time it draws it, from a copy in memory. The copies
+  are found by a hash of their pixels and overwritten with pictures drawn
+  here for an Xbox pad or for the keys bound, by the device in use. None of
+  the game's art is in the port.
+- **The settings' lines** (`src/settings_rows.cpp`), above.
+- **A bot** (`src/bot.cpp`): a player for test runs, off unless
+  `DRAKENGARD2_BOT=1`. [DEBUGGING.md](DEBUGGING.md) has what it can do.
+
+## The vector units' microcode
+
+The game's models are transformed by microcode on the PS2's two vector
+units. Interpreted, it is several times too slow, so it is compiled ahead of
+time, and what to compile comes from two places:
+
+- **Recordings.** `tools/record_vu_programs.sh` and
+  `tools/record_vu_blocks.sh` run the game unattended into the first mission
+  and record the VU1 programs and the VU0 blocks it ran; the build compiles
+  them into the runtime.
+- **The executable.** The game keeps every VU1 program in its executable, as
+  the packets that upload them (41 of them, one program twice: 34 behind ref
+  tags, 7 inline). The fork's `tools/find_vu_programs.py` writes the 31 no
+  recording holds, and the build compiles those too, so a scene nobody
+  recorded still runs compiled VU1 code. VU0's blocks are only recorded.
+
+Recordings are game code and stay in `work/`. A scene that runs microcode
+that was neither recorded nor found falls back to the interpreter and is
+slower until a recording that includes it is made.
+
+## What the two games share
+
+Both are cavia's engine, linked against the same SDK (the library idents in
+both ELFs say 2.8), and a good deal of what was worked out for Drakengard
+has a twin here at another address.
+
+| | Drakengard (`SLUS_207.32`) | Drakengard 2 (`SLUS_213.73`) |
+|---|---|---|
+| `.text` | 2.0 MB at `0x120000` | 3.1 MB at `0x100000` |
+| Functions / labels (Ghidra) | 6,923 / 32,180 | 9,257 / 42,618 |
+| Class names | in the names of `.gnu.linkonce` sections | RTTI strings only |
+| Pad | libpad (`padman.irx`) | libpad2, libvib and libdbc (`dbcman.irx`, `ds2o.irx`) |
+| Disc | `IMAGE`, `FACE`, `MOVIE0/1`, `SNDIMG`, `VOICE` `.BIN` | `D_IMAGE`, `D_MOVIE`, `D_BGM`, `D_VOICE` `.BIN` |
+
+`tools/match_functions.py <other ELF> <its functions.csv>` finds the
+functions of one ELF in the other: two match when their instructions are
+equal once everything the linker fills in is masked. Against Drakengard it
+finds 1,103 of its 6,923 functions here (the SDK's, and the parts of the
+engine that were not touched), which is how the SDK routines Drakengard
+binds by hand were found for `config/drakengard2.toml`:
+
+```sh
+tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/functions.csv          # -> work/matches.csv
+tools/match_functions.py ../dod-recomp/game/SLUS_207.32 ../dod-recomp/work/functions.csv 2FCFD0   # one address
+```

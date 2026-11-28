@@ -5,12 +5,20 @@ game/
 recompiled/
 build/
 build-*/
+dist/
 work/
 *.log
 mc0/
+mc1/
+# Dear ImGui keeps its windows' places here
+imgui.ini
 .DS_Store
 config/ghidra.toml
 ps2_log.txt
 .cache/
-dist/
 __pycache__/
+# Notes and editor folders
+*.local.md
+.vscode/
+.idea/
+.vs/

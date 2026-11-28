@@ -1,0 +1,142 @@
+# Building
+
+You need your own disc of Drakengard 2, US release (`SLUS-21373`): the build
+translates its executable, and nothing of the game is in the repository.
+
+## macOS (Apple Silicon)
+
+Requirements: CMake ≥ 3.21, Ninja, Xcode clang, Python ≥ 3.11 (with Pillow
+for the tools that make pictures), and FFmpeg with pkg-config (Homebrew's
+`ffmpeg` and `pkgconf`): the runtime plays the game's movies with it. For regenerating the function
+map: Ghidra 11.3 or newer with [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded)
+and `openjdk@21`.
+
+```sh
+git clone --recurse-submodules https://github.com/soyjxck/dod2-recomp.git
+tools/extract_iso.sh "/path/to/Drakengard 2 (USA).iso" # -> game/
+tools/build_tools.sh                                   # ps2_recomp -> build-tools/
+tools/identify_sdk.py                                  # SDK signature scan -> config/sdk_stubs.toml
+tools/recompile.sh                                     # game/SLUS_213.73 -> recompiled/
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target drakengard2
+tools/record_vu_programs.sh                            # record VU1 microcode, rebuild with it compiled in
+tools/record_vu_blocks.sh                              # the same for VU0
+tools/play.sh                                          # or: build/drakengard2 game/SLUS_213.73
+```
+
+Each of the two recording steps runs the game
+unattended into the tutorial of the first mission, records the microcode
+it used (`work/vu_profile` for VU1's programs, `work/vu_blocks.txt` for
+VU0's) and rebuilds the runtime with it compiled. Parts of the game that
+run other microcode fall back to the interpreter until a recording that
+includes them is made: run the scripts again with a longer time or
+another pad script, or play with `PS2_VU_PROGRAM_PROFILE=$PWD/work/vu_profile`
+and `PS2_VU_AOT_PROFILE=$PWD/work/vu_blocks.new.txt` set and then run
+`tools/record_vu_programs.sh 0` and `tools/record_vu_blocks.sh 0`, which take
+in what was recorded and rebuild. Recordings are game code and stay in
+`work/`.
+
+VU1's programs do not all wait for a recording. The game keeps every one
+of them in its executable, and the fork's `tools/find_vu_programs.py`
+(run by the first recording step, or by hand as that step runs it)
+writes those no recording holds to `work/vu_profile_found`; the build
+compiles them with the recorded ones. A found program is entered where
+the recorded programs of its kind are, so it helps most once the first
+recording is made. VU0's blocks are still only recorded.
+
+Optional, only when the function map needs refreshing:
+
+```sh
+tools/ghidra_export.sh        # headless Ghidra -> config/ghidra.toml + config/functions.csv
+```
+
+`config/drakengard2.toml` is derived from `config/ghidra.toml` with
+repo-relative paths; edit the former by hand (stubs/patches) and keep it in
+git.
+
+## Windows (x64)
+
+Requirements: Visual Studio 2022 or newer with the C++ workload, CMake ≥ 3.21,
+Ninja, Python ≥ 3.11 and Git for Windows; the scripts run from Git Bash, where
+`python3` must resolve to a real Python (disable the Microsoft Store
+app-execution alias or add a shim). Source `tools/msvc_env.sh` once per shell
+to import the MSVC x64 environment; the steps are then the same as on macOS.
+The runtime is compiled for AVX2 and FMA (any Intel CPU from Haswell, any
+AMD from Zen); on an older processor `drakengard2.exe` says so and exits.
+`-DPS2X_X86_AVX2=OFF` at configure time builds for those, at a large cost
+in speed.
+
+Install clang-cl as well: Visual Studio's "C++ Clang tools for Windows"
+component, or LLVM's own installer. Where the build finds it, the recorded
+VU blocks (and nothing else) are compiled by it and linked with what MSVC
+makes of the rest, and a fight takes a third less of the game thread than
+with MSVC's blocks (Speed in [HISTORY.md](HISTORY.md)). The configure step says which it
+is: "VU AOT sources: compiled with ...clang-cl.exe", or that clang-cl was
+not found. `-DPS2X_VU_AOT_CLANG_CL=OFF` leaves them to MSVC.
+
+```sh
+source tools/msvc_env.sh
+powershell -File tools/extract_iso.ps1 "X:\path\Drakengard 2 (USA).iso"   # -> game/
+tools/build_tools.sh && tools/identify_sdk.py && tools/recompile.sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target drakengard2 -j 8
+JOBS=8 tools/record_vu_programs.sh && JOBS=8 tools/record_vu_blocks.sh
+build/drakengard2 game/SLUS_213.73
+```
+
+`recompile.sh` syncs the output with `tools/sync_tree.py` where rsync is
+missing. The runtime's FFmpeg DLLs are downloaded at build time and staged
+next to `drakengard2.exe`. Cap the jobs: MSVC already spreads each of the
+~840 batches of generated code over several cores, and a 32-way build
+exhausts 32 GB. `tools/ghidra_export.sh` runs from Git Bash too
+(`GHIDRA_HOME`, or a Ghidra under `C:\ghidra`).
+
+While a tree is being worked on, `-DDRAKENGARD2_EXE=drakengard2_dev` links the
+program under another name, beside the `drakengard2.exe` that is played from
+the same build folder.
+
+## The function map
+
+`tools/recompile.sh` runs `tools/prepare_function_map.py` before the recompiler:
+
+1. **Clamp non-contiguous functions.** `ExportPS2Functions.java` writes
+   `End = body.getMaxAddress() + 1`; for a function with a far tail-call
+   chunk this spans everything in between. Each function is clamped to the
+   next function start.
+2. **Seed missing entry points.** Ghidra only makes functions of what it
+   reaches through direct calls. Entry points are added for code pointers
+   in data (1,412 of them: virtual tables, and `.ctors`/`.dtors`, which in
+   this ELF sit in the executable segment after `.text` and `.vutext`),
+   `lui`/`addiu` pairs, J/JAL targets, orphan Ghidra labels and the first
+   instruction of every gap. PS2Recomp synthesizes a standalone function for
+   each (2,045 here).
+3. **Bind SDK functions.** The ELF is stripped, but `ps2_analyzer` matches
+   Sony SDK library code by signature. `tools/merge_config.py` binds the
+   ones the runtime has handlers for; list names in `[general] sdk_exclude`
+   to keep one recompiled.
+
+## Packaging (Windows)
+
+```sh
+source tools/msvc_env.sh
+cmake -S . -B build -DDRAKENGARD2_VERSION=v0.1.0-alpha   # the version the launcher shows
+cmake --build build --target drakengard2 -- -j8
+tools/package_win.sh v0.1.0-alpha                        # -> dist/dod2-recomp-v0.1.0-alpha-win64.zip
+```
+
+The package is `drakengard2.exe`, the FFmpeg DLLs it loads, the Visual C++
+runtime, `settings.ini` as the repository has it, the player's guide and the
+licences. It holds none of the game's data; the executable is the recompiled
+game with the VU recordings the build was configured with, so make them first
+(above): the script refuses a build without them, or one configured for
+another version. Unzipped anywhere, `drakengard2.exe` opens the setup.
+
+A release is the zip attached to a GitHub release whose tag is the version
+(`v0.1.0-alpha`), with a `-win64.zip` name: that is what the launcher of an
+installed copy looks for when it checks for updates, and GitHub's SHA-256 of
+the file is what it checks the download against.
+
+There is no script for a Mac package yet. What one has to see to: the
+executable links Homebrew's FFmpeg by absolute path (five libav and libsw
+dylibs), which the package has to carry, and the runtime leaves empty `mc0`
+and `mc1` folders beside `game/`.

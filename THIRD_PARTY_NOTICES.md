@@ -1,18 +1,25 @@
 Third-party software
 ====================
 
-A packaged build of dod2-recomp (tools/package_win.sh) contains the software
-below. The licence texts ship in the package's `licenses` folder.
+A packaged Windows build of Drakengard 2 Recompiled (tools/package_win.sh)
+contains the software below. The licence texts ship in the package's
+`licenses` folder. The port's own code is under the MIT licence
+(`LICENSE.txt` in the package); the program as a whole, which links the
+GPL-3.0 runtime, is distributed under the GNU General Public License
+version 3.
 
 Linked into the executable
 --------------------------
 
 | Software | Licence | Source |
 |---|---|---|
-| PS2Recomp runtime (ps2xRuntime, ps2xIOP), our fork | GPL-3.0 | https://github.com/soyjxck/PS2Recomp |
-| raylib 5.5, with the libraries it bundles (GLFW, stb, miniaudio and others, each under its own permissive licence) | zlib | https://github.com/raysan5/raylib |
-| Dear ImGui 1.92.7 | MIT | https://github.com/ocornut/imgui |
+| PS2Recomp runtime and launcher (ps2xRuntime, ps2xIOP, ps2xLauncher): our fork of ran-j/PS2Recomp | GPL-3.0 | https://github.com/soyjxck/PS2Recomp |
+| raylib 5.5, with the libraries it bundles (stb, miniaudio and others, each under its own permissive licence) | zlib | https://github.com/raysan5/raylib |
+| GLFW 3.4, as raylib bundles it | zlib | https://www.glfw.org |
+| Dear ImGui 1.92.7, with the ProggyClean font it embeds (Tristan Grimmer, MIT) | MIT | https://github.com/ocornut/imgui |
 | rlImGui | zlib | https://github.com/raylib-extras/rlImGui |
+| Font Awesome 6 Free (the Solid font), as rlImGui embeds it | SIL OFL 1.1 | https://fontawesome.com |
+| Inter 4.1 (four faces), the launcher's and the setup's typeface, built in by the runtime fork's ps2xLauncher | SIL OFL 1.1 | https://rsms.me/inter |
 
 Shipped beside it as DLLs
 -------------------------
@@ -26,11 +33,17 @@ separate DLLs and can be replaced by another build of the same version.
 | Software | Files | Licence | Source |
 |---|---|---|---|
 | FFmpeg 7.1 | avcodec-61.dll, avutil-59.dll, swresample-5.dll, swscale-8.dll | LGPL-2.1-or-later | https://ffmpeg.org |
+| libvpx 1.15.0 | inside avcodec-61.dll | BSD-3-Clause, with a patent grant | https://chromium.googlesource.com/webm/libvpx |
 | libwebp | libwebp.dll, libwebpmux.dll, libsharpyuv.dll | BSD-3-Clause | https://chromium.googlesource.com/webm/libwebp |
 | libjxl | jxl.dll, jxl_cms.dll, jxl_threads.dll | BSD-3-Clause | https://github.com/libjxl/libjxl |
+| Highway | inside the libjxl DLLs | Apache-2.0 or BSD-3-Clause | https://github.com/google/highway |
+| skcms | inside jxl_cms.dll | BSD-3-Clause | https://skia.googlesource.com/skcms |
 | Brotli | brotlicommon.dll, brotlidec.dll, brotlienc.dll | MIT | https://github.com/google/brotli |
 | zlib | zlib1.dll | zlib | https://zlib.net |
 | Microsoft Visual C++ runtime | msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll | Microsoft redistributable terms | https://visualstudio.microsoft.com |
+
+Built from source on macOS or Linux, the program uses the system's FFmpeg
+instead of these DLLs.
 
 The game
 --------

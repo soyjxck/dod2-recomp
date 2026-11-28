@@ -1,0 +1,214 @@
+# Test runs and debugging
+
+## Test runs
+
+Test runs are timed on the **emulated clock** (seconds since boot, counted in
+vblanks), so they give the same result at any host speed, and they run unpaced:
+
+```sh
+PAD=tools/scripts/to_mission1.pad tools/run_test.sh 90 PS2X_FRAME_DUMP_EVERY=3
+tools/contact_sheet.py            # work/frames/*.png -> work/sheet.png
+```
+
+`run_test.sh <exit-at>` returns when the game exits by itself and prints the
+emulated-vs-wall speed. The emulation stops at a tick whose frame is to be
+saved until it has been, so a dump is the same picture on every run. Knobs
+(all in the runtime fork):
+
+| Variable | Effect |
+|---|---|
+| `PS2X_PAD_SCRIPT="left@3,cross@3.5"` | tap buttons at emulated times (`PAD=file` reads a `.pad` script) |
+| `PS2X_FRAME_DUMP_EVERY=<s>`, `PS2X_FRAME_DUMP_AT=<t1,t2>` | save presented frames to `work/frames/` |
+| `PS2X_EXIT_AT=<s>` | save a last frame and exit (set by `run_test.sh`) |
+| `PS2X_TURBO=1` | no real-time pacing (set by `run_test.sh`) |
+| `PS2X_DRAW_NEAR_DUMPS=1` | only rasterise around saved frames (`FAST=0` turns it off) |
+| `PS2X_SKIP_DRAW_UNTIL=<s>` | no rasterising at all before that time |
+| `PS2X_GS_REFERENCE=1` | the original per-pixel rasteriser, for A/B comparison of frames |
+| `PS2X_GS_THREAD=0`, `PS2X_GS_THREADS=<n>`, `PS2X_VU_THREAD=0` | GS worker off; raster pool size (1 = draw on the GS thread); VU1 worker off |
+| `PS2X_GS_STATS=1` | GS thread load, batches and waits, uploads skipped, texture lookups |
+| `PS2X_PERF_LOG=<s>` | print emulated-vs-wall speed every so often |
+| `PS2X_MC_ROOT=<dir>` | keep the memory card there instead of `game/mc0` (set by `run_test.sh`) |
+| `PS2X_AUDIO_DUMP=<file.wav>` | write everything the SPU2 mixed (an unpaced run plays nothing, the dump has it all) |
+| `PS2X_AUDIO_STATS=1` | how the sound device kept up: seconds made, times it ran dry or skipped ahead |
+
+Timeline with `to_mission1.pad`: 2 s loading screen, 6 s Ubisoft, 10 s
+Square Enix, 14 s cavia, 18 s Project Dragonsphere, 22 s the opening movie
+(Start at 26 s skips it), 30 s title, 34 s main menu, 37-51 s the settings
+and difficulty prompts, 60 s the chapter card, 66 s the first scene, 76 s
+its dialogue, 84 s the tutorial of Chapter 1, Verse 1. `new_game.pad` is
+its first 51 seconds. `mission1_play.pad` carries on to 154 s: Cross for
+the tutorial's prompts, the left stick held forward with a turn now and
+then, and Square twice a second. With no script the opening movie plays
+from 22 s.
+
+A test run has its own memory card, `work/mc_test`, empty unless `MC=<dir>`
+names one to start from (it is copied); the player's card, `game/mc0`, is
+never touched. Sticks in a pad script are `lup`, `ldown`, `lleft`, `lright`
+and `rup`...
+
+On Windows keep the game's window on screen during a test run: minimised, the
+window library stops presenting, and frame dumps and `PS2X_EXIT_AT` wait with
+it.
+
+### The bot, and a save to start from
+
+`DRAKENGARD2_BOT=1` has `src/bot.cpp` play wherever a scene is being drawn
+(its first comment says how, and what it knows of the game), and tap Cross
+through the menus between scenes; `DRAKENGARD2_BOT_MENUS=0` leaves those to a
+pad script. With
+`bot_start.pad` for the menus before the first scene it plays Chapter 1,
+Verse 1 through: the training course, the fight with the knight, the
+lesson on spheres; the verse ends at 506 emulated seconds, on arm64 as on
+x64. `DRAKENGARD2_BOT_THEN` gives it the buttons for the screens after a
+scene has ended, a list for each ending, in seconds from then. This run goes
+on through the results and the equipment menu and saves to the first file:
+
+```sh
+PAD=tools/scripts/bot_start.pad tools/run_test.sh 545 DRAKENGARD2_BOT=1 \
+    "DRAKENGARD2_BOT_THEN=cross@99;cross@1,cross@3.5,cross@5.5,triangle@10,cross@16,up@19.5,cross@20.5"
+cp -R work/mc_test work/saves/c1v1_done
+```
+
+(The first list is for the load between the first scene and the mission,
+which needs nothing. After the mission: Cross for the results' Confirm
+and Exit and for "The Knights of the Seal have restocked your items",
+Triangle to leave the equipment menu, Cross on Data 1, Up to Yes, where
+"Do you want to save?" opens on No, and Cross.) From then on a run can
+begin at the next verse, 48 seconds after boot:
+
+```sh
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 150 DRAKENGARD2_BOT=1
+```
+
+That is the royal duel against General Gismor, which the bot does not
+win: it is a fighter of the plainest kind, and loses its health there in a
+minute. `DRAKENGARD2_BOT_HEALTH=1` gets it past such a fight: the player's
+health (the integer at +0x2F0 of the player, which the gauge is made from)
+is put back every frame to the most it has been in the scene. With it the
+bot wins the duel in 200 seconds and the fight with the knights after it,
+the verse ends at 502 s, two scenes of the story follow, and the same
+buttons as before answer the save's questions:
+
+```sh
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 600 DRAKENGARD2_BOT=1 \
+    DRAKENGARD2_BOT_HEALTH=1 "DRAKENGARD2_BOT_THEN=cross@99;cross@1,cross@3.5,cross@5.5,triangle@10,cross@16,up@19.5,cross@20.5"
+cp -R work/mc_test work/saves/c1v2_done
+```
+
+A run from that card (`MC=work/saves/c1v2_done`, `load_game.pad`) opens
+on the movie before Verse 3 (55 s to 125 s), then the scene on the
+dragon's back, whose speech the bot skips, and the flight: from 135 s
+with the bot, from 215 s without. The bot does not fly: it takes a
+mission in the air for a scene of the story, and its Start opens the
+pause menu there.
+
+## The launcher and the setup
+
+Both open hidden for a test, so that nothing appears on the screen, and save
+what they draw. The switches are the runtime fork's
+(`PS2Recomp/ps2xLauncher/Readme.md` has the whole list):
+
+```sh
+export DRAKENGARD2_INSTALL_BASE=$PWD/work/install   # a folder of its own: never the tree's game/ and settings.ini
+export DRAKENGARD2_WINDOW_HIDDEN=1 DRAKENGARD2_UPDATE_CHECK=0
+DRAKENGARD2_SETUP_ADD="$PWD/<your disc>.iso" DRAKENGARD2_SETUP_AUTO=3 DRAKENGARD2_SETUP_GRAB=$PWD/work/setup build/drakengard2
+DRAKENGARD2_LAUNCHER_OPEN=settings:0 DRAKENGARD2_LAUNCHER_GRAB=$PWD/work/launcher DRAKENGARD2_LAUNCHER_AUTO=quit build/drakengard2
+```
+
+The paths are whole ones: the program goes into the install's folder before
+it reads them. The first line installs from the disc image and stays on the
+Installed page (end it there), a PNG of each page in `work/setup_<n>.png`;
+the second opens the launcher's Settings and saves `work/launcher_0.png`.
+`DRAKENGARD2_LAUNCHER_KEYS=Down,Down,Right` presses keys in it, and
+`DRAKENGARD2_LAUNCHER_AUTO=play` presses Play: with `PS2X_EXIT_AT=<s>`,
+`PS2X_TURBO=1` and `PS2X_VOLUME=0` in the environment the game it starts runs
+that long, unpaced and silent, and the whole comes back with its exit status.
+
+## The runtime's own tests
+
+The fork's test suite builds and runs the same way as the game (keep the recompiler on,
+the tests include its headers, and leave `CMAKE_CXX_FLAGS` alone: overriding
+it drops MSVC's `/EHsc`, and the scheduler tests then fail because
+destructors do not run when its transfer exception unwinds):
+
+```sh
+cmake -S PS2Recomp -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_BUILD_TEST=ON -DPS2X_BUILD_STUDIO=OFF
+cmake --build build-tests --target ps2x_tests
+(cd PS2Recomp && ../build-tests/ps2xTest/ps2x_tests.exe)
+```
+
+`PS2X_TEST_FILTER=<part of a name>` runs only the tests whose suite or name
+has it.
+
+## Debugging
+
+- `tools/play.sh` runs the game normally; `tools/capture_window.sh out.png`
+  screenshots just the game window (`powershell -File tools/capture_window.ps1 out.png`
+  on Windows).
+- `tools/profile.sh [secs]` (macOS) samples the running game and prints self
+  time per symbol; `tools/profile_threads.py <report>` breaks the same report
+  down per thread. `tools/sample_threads.py --secs 12 --pdb-dir build-prof`
+  is the Windows sampler; it needs a second build tree with debug info
+  (`"-DCMAKE_CXX_FLAGS=-DWIN32 -D_WINDOWS -EHsc -Zi"
+  "-DCMAKE_EXE_LINKER_FLAGS=-machine:x64 -DEBUG"`, with dashes: Git Bash
+  turns `/DWIN32` into a path), run with `BIN=build-prof/drakengard2`.
+  `-DEBUG` at the link alone is enough for the names of functions. With
+  `--stacks 16` it also walks the game thread's stack at every sample
+  (`--stack-thread` for another) and adds what each function costs with
+  all it calls, and the commonest chains of callers: that is how to tell
+  whose a lock or an allocation is. `--pid` picks the process when two
+  copies of the game are running.
+- `tools/compare_frames.py <dir-a> <dir-b>` compares the frame dumps of two
+  test runs.
+- `tools/guest_disasm.py <start> <end>` prints guest instructions for an
+  address range (from the comments in `recompiled/`).
+- `tools/find_refs.py <address>...` lists the code that builds an address
+  with `lui`/`addiu` (who uses this string, table or global);
+  `tools/find_calls.py <address>...` lists the `jal`/`j` to a function.
+- Graphics, all on the emulated clock and all in the runtime:
+  `PS2X_GIF_TRACE=<secs>` (the GS packets from then), `PS2X_VU1_TRACE=<secs>`
+  (the VU1 programs started, with `PS2X_VU1_DUMP_CODE=<prefix>` their code
+  for `tools/vu_disasm.py`), `PS2X_GS_PROBE=<x>,<y>[:<s>[:<count>]]` (what is
+  drawn at one pixel), `PS2_VU_EXECUTION=interpreter` (no compiled microcode).
+- `tools/class_tables.py` lists the game's classes with their virtual tables
+  (from the executable's RTTI strings), and `tools/find_objects.py <ram dump>`
+  finds their objects in a dump of memory (`DRAKENGARD2_RAMDUMP`).
+- `PS2X_DEBUG_PANEL=0` starts with the runtime debugger hidden (F1 toggles).
+- `PS2X_WATCH=<hex address>[:bytes[:reports[:hex value]]]` reports guest
+  stores into a range with the pc that made them.
+- `PS2X_CALL_HISTORY=1` keeps the last few thousand calls, jumps and returns
+  and prints the last 400 when the guest ends up at an address that is not
+  code.
+- `DRAKENGARD2_SPIN=1` turns off the two hooks that change how the game
+  runs, the job thread's wait and the movie player's (`src/waits.cpp`; Speed in
+  [HISTORY.md](HISTORY.md)).
+- In `src/debug/` and `src/view.cpp`, all off unless set:
+  - `DRAKENGARD2_TRACE=1` logs calls to a table of SDK routines (CD, SIF
+    RPC, MPEG, memory card, DMA) with their arguments and results;
+    `DRAKENGARD2_TRACE_FROM=<secs>` keeps it silent until then and
+    `DRAKENGARD2_TRACE_AFTER=<secs>` resets the per-function caps once.
+    `DRAKENGARD2_DMADUMP_AFTER=<secs>` prints the next 24 DMA chains sent.
+  - `DRAKENGARD2_THREADDUMP=<s>`: every five emulated seconds from then,
+    the EE threads and what each waits on, the GS registers, draws by
+    primitive type and the draws that cover most of the screen, and the IOP's
+    counters. `DRAKENGARD2_PEEK=<addr>:<words>[,...]` adds words of guest
+    memory to it, and `DRAKENGARD2_GSLOG=1` writes the GS events it read
+    (a few frames of them, with gaps) to `work/gslog.txt`: every register
+    with the value written, every transfer, every presentation. That is
+    how to see which buffer a frame is drawn into and how it gets to the
+    one that is shown.
+  - `DRAKENGARD2_SCRIPT=<first>-<last>[,...]` logs calls to the functions
+    that start in those address ranges (`DRAKENGARD2_SCRIPT_ALL=<n>` every
+    call up to n lines, `DRAKENGARD2_SCRIPT_FROM=<s>` only from then).
+  - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
+    `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
+    <dump> <dump>... [--float]` lists the words that differ.
+  - `DRAKENGARD2_VIEW_LOG=1` prints each different set of numbers the
+    game hands to `sceVu0ViewScreenMatrix`, with who asked, and each change
+    of the picture's shape between the wider one and 4:3.
+  - `DRAKENGARD2_STRIPS=1` prints each different table of strips the game
+    hands to its two strip helpers (`FUN_00101c10`, `FUN_00101ccc`): who
+    asked, the texture, the blend, and the corners of the first and last
+    strip in pixels and texels and as the words sent. The copy of a frame
+    to the display buffer and the copy of a movie frame go through them.
+- Rebuild with `-DPS2X_ENABLE_AGRESSIVE_LOGS=ON` for per-function tracing.
