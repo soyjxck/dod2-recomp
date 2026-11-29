@@ -19,6 +19,8 @@ Linked into the executable
 | Dear ImGui 1.92.7, with the ProggyClean font it embeds (Tristan Grimmer, MIT) | MIT | https://github.com/ocornut/imgui |
 | rlImGui | zlib | https://github.com/raylib-extras/rlImGui |
 | Font Awesome 6 Free (the Solid font), as rlImGui embeds it | SIL OFL 1.1 | https://fontawesome.com |
+| Vulkan-Headers 1.4.341 | Apache-2.0 or MIT | https://github.com/KhronosGroup/Vulkan-Headers |
+| volk 1.4.341, which loads Vulkan's functions | MIT | https://github.com/zeux/volk |
 | Inter 4.1 (four faces), the launcher's and the setup's typeface, built in by the runtime fork's ps2xLauncher | SIL OFL 1.1 | https://rsms.me/inter |
 
 Shipped beside it as DLLs

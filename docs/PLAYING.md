@@ -55,11 +55,14 @@ opening movie, read from your installed copy.
   same.
 - Settings has everything settings.ini holds: the window and the full
   screen, the picture's shape, the wider view, the field of view and the
-  HUD, the renderer and the resolution, the volume, the mouse, the button
-  pictures and the keyboard's keys. A change is saved at once. Restore
-  Defaults puts a page back to what the package shipped. On the Controls
-  page, click a button's row and press the key or mouse button for it; Add
-  gives it one more key, Reset its own again.
+  HUD, the renderer, the graphics API (OpenGL, Direct3D 12 or Vulkan) and
+  the resolution, the volume, the mouse, the button pictures and the
+  keyboard's keys. A change is saved at once. Restore Defaults puts a page
+  back to what the package shipped. On the Controls page, click a button's
+  row and press the key or mouse button for it; Add gives it one more key,
+  Reset its own again. Graphics API is what the picture is drawn through:
+  each draws the same picture, so it is one to change only if the game has
+  trouble with your graphics card.
 - When a newer release is out, "Update to ..." appears at the bottom:
   Install Update downloads it and replaces the program's files. Your
   installed game, your saves and your settings are not touched. To find

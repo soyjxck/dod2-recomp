@@ -72,6 +72,7 @@ hud = fit            ; with the wider scene: gauges and text the shape they were
 fov = 100            ; field of view, percent of the game's own (50 to 200)
 fields = whole       ; or double
 renderer = gpu       ; or software
+api = opengl         ; or on Windows d3d12, vulkan: what the picture is drawn through
 resolution = 3       ; 1 is the game's own; 2 to 8 that many times as large (6 for 4K on a strong card)
 window = 1280x720
 fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
@@ -90,12 +91,22 @@ updates = on         ; off never asks GitHub for a newer release
 
 Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
-`PS2X_FILTER`, `PS2X_GS_RENDERER`, `PS2X_VOLUME`; `PS2X_SETTINGS` names
-another file). Most are the runtime's, for any game. `widescreen`, `hud`,
-`fov` and `prompts` are this game's (`DRAKENGARD2_WIDESCREEN`, which also
-takes a ratio, `DRAKENGARD2_HUD`, `DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`),
-and `[launcher]` is the launcher's (`DRAKENGARD2_LAUNCHER`,
-`DRAKENGARD2_UPDATE_CHECK`).
+`PS2X_FILTER`, `PS2X_GS_RENDERER`, `PS2X_GRAPHICS_API`, `PS2X_VOLUME`;
+`PS2X_SETTINGS` names another file). Most are the runtime's, for any game.
+`widescreen`, `hud`, `fov` and `prompts` are this game's
+(`DRAKENGARD2_WIDESCREEN`, which also takes a ratio, `DRAKENGARD2_HUD`,
+`DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and `[launcher]` is the
+launcher's (`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`).
+
+`api` is read when the window is made, so a change waits for the next start.
+OpenGL draws in raylib's window as it always did. Direct3D 12 and Vulkan
+cannot present into a window OpenGL has taken, so they draw into a child
+window laid over it that takes neither keys nor the mouse: input, the full
+screen and the window's size stay raylib's. The GS renderer decides what is
+drawn once, for all three (the runtime's `gs_gpu_renderer.cpp`), and each API
+has only the calls. Vulkan's frames are OpenGL's pixel for pixel in this
+game's test scenes; Direct3D 12's differ in a few pixels of a frame by 2 of
+255.
 
 Three things show and change them, from one table: F2 in the game (the
 runtime's settings menu, over the picture), the launcher's Settings, and the

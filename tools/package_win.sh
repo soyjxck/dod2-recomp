@@ -97,6 +97,10 @@ crlf PS2Recomp/LICENSE "$out/licenses/PS2Recomp-LICENSE.txt"
 crlf "$build/_deps/raylib-src/LICENSE" "$out/licenses/raylib-LICENSE.txt"
 crlf "$build/_deps/imgui-src/LICENSE.txt" "$out/licenses/imgui-LICENSE.txt"
 crlf "$build/_deps/rlimgui-src/LICENSE" "$out/licenses/rlImGui-LICENSE.txt"
+crlf "$build/_deps/vulkan_headers-src/LICENSE.md" "$out/licenses/Vulkan-Headers-LICENSE.txt"
+crlf "$build/_deps/vulkan_headers-src/LICENSES/Apache-2.0.txt" "$out/licenses/Vulkan-Headers-Apache-2.0.txt"
+crlf "$build/_deps/vulkan_headers-src/LICENSES/MIT.txt" "$out/licenses/Vulkan-Headers-MIT.txt"
+crlf "$build/_deps/volk-src/LICENSE.md" "$out/licenses/volk-LICENSE.txt"
 for file in licenses/*; do
     base=$(basename "$file")
     crlf "$file" "$out/licenses/${base%.md}$([ "${base%.md}" = "$base" ] || echo .txt)"

@@ -13,7 +13,7 @@ about: Something does not work
 - OS and version:
 - CPU and GPU:
 - Release version, or the commit you built:
-- Renderer (gpu / software) and resolution:
+- Renderer (gpu / software), graphics API (OpenGL / Direct3D 12 / Vulkan) and resolution:
 - Controller, or keyboard and mouse:
 
 **Settings** (settings.ini, or what you changed in the launcher or the game's F2 menu)

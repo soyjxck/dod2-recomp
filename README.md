@@ -18,6 +18,8 @@
 ![macOS arm64](https://img.shields.io/badge/macOS-arm64-000000?logo=apple&logoColor=white)
 
 ![OpenGL 3.3](https://img.shields.io/badge/OpenGL-3.3-5586A4?logo=opengl&logoColor=white)
+![Direct3D 12](https://img.shields.io/badge/Direct3D-12-0078D6)
+![Vulkan 1.3](https://img.shields.io/badge/Vulkan-1.3-AC162C?logo=vulkan&logoColor=white)
 
 ### [Download](https://github.com/soyjxck/dod2-recomp/releases) · [Installing](#installing) · [Playing guide](docs/PLAYING.md)
 
@@ -53,9 +55,9 @@ emulator does:
   side are the runtime's own implementations: our fork of PS2Recomp's, the
   `PS2Recomp/` submodule.
 - **The graphics.** The game still writes display lists for the PS2's
-  graphics chip, the GS. They are drawn by the graphics card through OpenGL,
-  at up to eight times the game's resolution, or by a software renderer that
-  draws what the console drew.
+  graphics chip, the GS. They are drawn by the graphics card, through OpenGL
+  or on Windows Direct3D 12 or Vulkan, at up to eight times the game's
+  resolution, or by a software renderer that draws what the console drew.
 - **The vector units.** The microcode the game runs on the PS2's two vector
   units is compiled ahead of time as well, from recordings of what it runs
   and from the programs found in its executable. What is not compiled goes
