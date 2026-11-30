@@ -102,6 +102,38 @@ with the bot, from 215 s without. The bot does not fly: it takes a
 mission in the air for a scene of the story, and its Start opens the
 pause menu there.
 
+### Starting elsewhere in the story
+
+A save holds where the story stands in one word of the game's state, at
+`0x005792b4` once it is loaded. Its top byte is a set of flags the game
+reads as it leaves the load screen: `0x11` (the first save, made after
+Verse 1) goes on to Verse 2, none goes on to the scene before Verse 3.
+Held at another value while the save is being read, it sends the game
+elsewhere, with no save from that place needed:
+
+```sh
+# Chapter 1, Verse 4: the scene after the first flight, then the dragon low
+# over the district ("Incinerate the rampaging monsters!").
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad tools/run_test.sh 150 \
+    DRAKENGARD2_POKE=005792b4=31020000@45.4-47.4 PS2X_FRAME_DUMP_EVERY=10
+
+# The Junction Screen of a free expedition, and its mission: the Grand
+# Shrine, on foot against the undead. The bot plays it.
+MC=work/saves/c1v1_done PAD=tools/scripts/junction_start.pad tools/run_test.sh 420 \
+    DRAKENGARD2_POKE=005792b4=21020000@45.4-47.4 DRAKENGARD2_BOT=1 DRAKENGARD2_BOT_HEALTH=1 \
+    PS2X_FRAME_DUMP_EVERY=20
+```
+
+Those three values are all that were found: every other top byte from
+`0x00` to `0xF3` either falls back to the scene before Verse 3 or leaves
+the screen black. The four words at `0x005792f8` (1, 1 and the verse's
+number twice) are what the load screen shows, and choose nothing: the
+scene that plays sets them. "Return to world map" on that Junction Screen
+is greyed out with a save this early, so the missions of later chapters
+still need a save from there. A save's file cannot be edited to make one:
+its body is enciphered in 8-byte blocks under a key of its own, with a
+hash over it, and the game calls a changed one corrupted.
+
 ## The launcher and the setup
 
 Both open hidden for a test, so that nothing appears on the screen, and save
@@ -203,6 +235,10 @@ has it.
   - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
     `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
     <dump> <dump>... [--float]` lists the words that differ.
+  - `DRAKENGARD2_POKE=<addr>=<value>@<s>[-<s>][,...]` writes a 32-bit word
+    (both hex) into the EE's memory at that time; with a second time it is
+    written again whenever the game changes it, until then. See "Starting
+    elsewhere in the story" below for what it is for.
   - `DRAKENGARD2_VIEW_LOG=1` prints each different set of numbers the
     game hands to `sceVu0ViewScreenMatrix`, with who asked, and each change
     of the picture's shape between the wider one and 4:3.

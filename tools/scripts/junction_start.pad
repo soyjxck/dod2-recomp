@@ -1,0 +1,11 @@
+# Boot, load the first file of the memory card as load_game.pad does, and
+# start the mission of the Junction Screen the game then opens on when it is
+# told to (DRAKENGARD2_POKE=005792b4=21020000@45.4-47.4: see "Starting
+# elsewhere in the story" in docs/DEBUGGING.md). Cross twice for the two
+# pages that explain the screen, Cross on "Start mission", and Down and
+# Cross for "Start the mission with the current settings". The mission's
+# first words are on screen from 66 s.
+start@26, start@32
+cross@36, cross@42, cross@45
+cross@53, cross@55
+cross@57, down@59, cross@60
