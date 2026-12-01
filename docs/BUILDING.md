@@ -36,6 +36,12 @@ and `PS2_VU_AOT_PROFILE=$PWD/work/vu_blocks.new.txt` set and then run
 in what was recorded and rebuild. Recordings are game code and stay in
 `work/`.
 
+One pass is not always all of it. Where a VU1 program is entered a second
+time shows only once its first entry runs compiled, so after the rebuild
+record the same scene again, and stop when a run records nothing. Chapter 1,
+Verse 4 took two passes: eight programs entered at 0x50, and then the same
+eight at 0x1000.
+
 VU1's programs do not all wait for a recording. The game keeps every one
 of them in its executable, and the fork's `tools/find_vu_programs.py`
 (run by the first recording step, or by hand as that step runs it)
