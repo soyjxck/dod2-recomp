@@ -159,7 +159,7 @@ loads either save unlocks nothing as it loads.
 | `DRAKENGARD2_ACHIEVEMENT_LOADS=0` | the save's loader is not hooked, to see that the rules' own guard keeps a load from unlocking anything |
 | `PS2X_ACHIEVEMENTS_ALL=1` | every entry of the list is on, those not yet seen to fire too |
 | `PS2X_ACHIEVEMENT_LIST=<file>` | that list in the place of the program's: `tools/make_achievements.py --proof <file>` writes one with every entry on and a few test entries, rules of the same kinds with numbers Chapter 1 reaches |
-| `PS2X_ACHIEVEMENT_PREVIEW=<id>[@<s>]` | the pop-up of that entry at that time, with nothing unlocked; with `PS2X_WINDOW_DUMP=1` and `PS2X_FRAME_DUMP_AT` a few seconds later it is in `w_<time>.png` |
+| `PS2X_ACHIEVEMENT_PREVIEW=<id>[c][@<s>]` | the pop-up of that entry at that time (with a `c` after the id, as a casual one), with nothing unlocked; with `PS2X_WINDOW_DUMP=1` and `PS2X_FRAME_DUMP_AT` a few seconds later it is in `w_<time>.png` |
 
 An entry is turned on in `tools/make_achievements.py` (`KINDS`) once a run
 has shown its kind of rule firing at the right moment, once, and a load of a

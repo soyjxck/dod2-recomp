@@ -1,8 +1,9 @@
 # Translating the launcher, the setup and the settings menu
 
-The launcher (Play, Settings, Game Files, Credits), the setup that installs
-the game, and the settings menu inside the game (F2) can speak any language
-that is written with Latin, Cyrillic or Greek letters. A translation is two
+The launcher (Play, Settings, Achievements, Game Files, Credits), the setup
+that installs the game, the settings menu inside the game (F2) and the note
+that slides in when an achievement is unlocked can speak any language that
+is written with Latin, Cyrillic or Greek letters. A translation is two
 text files, and you can try it with a release you have downloaded: nothing
 has to be built.
 
@@ -10,16 +11,16 @@ Russian, Spanish and French are in the repositories (`lang/ru.po`,
 `lang/es.po`, `lang/fr.po`, here and in the runtime's). They are first
 versions, and most of their text has not been read by a native speaker:
 
-- Of their 358 sentences, 154 are word for word sentences of
+- Of their 390 sentences, 168 are word for word sentences of
   [Drakengard 3 Recompiled](https://github.com/soyjxck/dod3-recomp)'s
   launcher, and their translations were taken from that port's catalogues.
   Of those, the Russian has been proofread by a native speaker,
   [ASODEX-Project](https://github.com/ASODEX-Project); the Spanish and the
   French have not.
-- The other 204 are new here, in all three languages: what is said about the
+- The other 222 are new here, in all three languages: what is said about the
   PlayStation 2 disc, this game's settings and the runtime's, the keys'
-  names, the menu in the game. They follow the first group's words, and
-  nobody whose language it is has checked them.
+  names, the menu in the game, the achievements' panel and note. They follow
+  the first group's words, and nobody whose language it is has checked them.
 
 A correction is as welcome as a new language, and is made the same way, by
 editing the file.
@@ -29,7 +30,8 @@ messages of the install (why a disc was refused, what went wrong) included,
 and what `drakengard2 --check`, `--install` and `--prepare` answer. What it
 does not: the game itself (its text and its menus are the disc's, in
 English), the few button names the game writes into its own lines, the
-release notes the Update panel shows, `--help`, and the log.
+achievements' own titles and descriptions (below), the release notes the
+Update panel shows, `--help`, and the log.
 
 ## The two lists
 
@@ -96,8 +98,18 @@ msgstr "Нужно {1}; на диске свободно {2}."
   (a size, a name, a key). Keep each one; put them where your language
   wants them, in any order.
 - An entry with `msgid_plural` depends on a count and has one `msgstr[n]`
-  per plural form of your language, in the order of its `Plural-Forms` rule.
-  (The lists have none at the moment.)
+  per plural form of your language, in the order of its `Plural-Forms` rule:
+
+  ```
+  msgid "{1} point"
+  msgid_plural "{1} points"
+  msgstr[0] "{1} очко"
+  msgstr[1] "{1} очка"
+  msgstr[2] "{1} очков"
+  ```
+
+  A note above such an entry says which number the form goes by where it
+  has two (`{1} of {2} points` goes by `{2}`).
 - `msgctxt` tells two uses of the same English apart: `Install` is a button,
   `Install` with the context `heading` is the name of a step and of a page.
 - The entry with the context `language` and the text `English`, in the
@@ -124,6 +136,27 @@ page, and in the game's menu the line of keys at its foot and the "(next
 start)" mark. What does not fit there is cut with "..." or drawn smaller, so
 keep those short, and look at each page once in the window at its smallest
 size, 1280x720.
+
+## The achievements' own text
+
+The Achievements panel of the launcher and the note in the game are
+translated: their headings, the counts and the points, Locked and Unlocked,
+the dates. The achievements themselves are not. Their 163 titles and
+descriptions, and the seven headings they are listed under, come from
+[`achievements/list.json`](../achievements/list.json), which
+`tools/make_achievements.py` writes, and that list has one language,
+English: it is shown as it is whatever the launcher speaks. So is the title
+that is written to `achievements.json` when one is unlocked.
+
+A translator could take them on later, and the same catalogues could carry
+them. The panel and the note would look a title up where they draw it, as
+every other sentence is looked up, and show the English where a catalogue
+has no line for it; `PS2Recomp/tools/lang.py --game` would read the titles,
+descriptions and headings out of `list.json` into `lang/drakengard2.pot`,
+some 330 entries beside the 46 that are there. Neither is built: the list is
+still growing (22 of its entries are not switched on yet), and it is nearly
+as much text as everything else here together. Open an issue first if you
+would do it.
 
 ## Sending it
 

@@ -133,7 +133,9 @@ Spanish and French. The first time the program opens it asks which, with
 the language your system is set to picked if it is one of the four.
 Interface Language, on the System page of the settings, changes it later,
 at once; Auto there follows the system's language. The game itself, its
-text, its menus and its voices, is as it is on the disc: in English.
+text, its menus and its voices, is as it is on the disc: in English. So are
+the achievements' titles and what each is for; the panel around them and
+the note that slides in are in your language.
 
 The translations are the files in the "lang" folder beside
 drakengard2.exe. They are first versions: only the Russian sentences that
