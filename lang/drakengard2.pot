@@ -79,6 +79,14 @@ msgid "Apache-2.0 or MIT; MIT."
 msgstr ""
 
 #: src/main.cpp
+msgid "The achievements' rules are checked with it."
+msgstr ""
+
+#: src/main.cpp
+msgid "© 2018 RetroAchievements.org. MIT."
+msgstr ""
+
+#: src/main.cpp
 msgid "The icons of the two links below."
 msgstr ""
 
