@@ -124,7 +124,12 @@ started again.
 With a picture wider than 4:3 the game shows more of a scene to the
 sides; its movies, menus and title stay 4:3, with bars at the sides.
 Widescreen and HUD in the settings turn that off or leave the gauges
-stretched.
+stretched. Aspect Ratio is the picture's shape: 4:3, 16:9, 16:10, 21:9
+or 32:9, or Automatic, which is the shape of the window, or of the
+screen in full screen, and follows it when it changes. A shape other than
+the window's is shown with bars. A scene is drawn in the same number of
+columns whatever its shape and stretched out, so on a 21:9 or 32:9
+screen raise Resolution to keep it sharp.
 
 F11 switches between a window and the whole screen. Display Mode in the
 settings has two kinds of whole screen: Borderless, a window without a

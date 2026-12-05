@@ -22,14 +22,22 @@ namespace
     // By now ps2x::setting() gives what the menu has just set. With the
     // wider view on the shape is the game's: scenes in the aspect, the
     // rest 4:3. With it off (or an aspect no wider than 4:3) the game leaves
-    // the shape to the runtime, which is told here.
+    // the shape to the runtime, which is told here. "auto" is the window's
+    // shape, which the game then follows by itself.
     void shapeChanged(const std::string &)
     {
+        const bool widerView = ps2x::settingOn("DRAKENGARD2_WIDESCREEN", "display.widescreen", true);
+        const char *asked = ps2x::setting("PS2X_ASPECT", "display.aspect");
+        if (asked != nullptr && ps2x::settings_detail::lowered(asked) == "auto")
+        {
+            drakengard2::setAspectOfWindow(widerView);
+            return;
+        }
         float across = 0.0f, up = 0.0f;
         if (!ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up))
-            return; // "native": the window's own shape, from the next start
+            return; // "native": the game's own pixels, from the next start
         const float aspect = across / up;
-        if (ps2x::settingOn("DRAKENGARD2_WIDESCREEN", "display.widescreen", true) && aspect > 4.0f / 3.0f + 0.01f)
+        if (widerView && aspect > 4.0f / 3.0f + 0.01f)
             drakengard2::setWideAspect(aspect);
         else
         {
@@ -59,9 +67,11 @@ void drakengard2::addSettingRows()
         row.key = "display.aspect";
         row.environment = "PS2X_ASPECT";
         row.label = "Aspect Ratio";
-        row.description = "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies "
-                          "stay 4:3.";
-        row.choices = {{"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"}, {"21:9", "21:9"}};
+        row.description = "The shape of the picture. Automatic is the shape of the window, or of the screen in "
+                          "full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3.";
+        row.choices = {{"auto", "Automatic"}, {"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"},
+                       {"21:9", "21:9"}, {"32:9", "32:9"}};
+        row.otherwise = 1; // 4:3, the runtime's own when nothing says
         row.apply = &shapeChanged;
         ps2x::addSettingRow(std::move(row));
     }

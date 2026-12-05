@@ -17,6 +17,13 @@ namespace drakengard2
     float wideAspect();
     void setWideAspect(float widthOverHeight);
 
+    // [display] aspect = auto: the picture takes the shape of the window (of
+    // the display, on the whole screen) and follows it as it changes. With
+    // `widerView` scenes are made for that shape, as setWideAspect makes
+    // them for one; without, the 4:3 picture is stretched to it. It is
+    // followed until setWideAspect is called again.
+    void setAspectOfWindow(bool widerView);
+
     // [display] hud: fit (true: the gauges, map and text keep their shape
     // with a wider view) or stretch.
     bool hudFit();

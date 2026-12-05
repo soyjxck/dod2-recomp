@@ -64,6 +64,13 @@
 // is seen across and up at 120, with the view's picture made as much
 // larger for what is culled. Only a camera whose screen is the game's
 // own 4:3 is changed, as for the wider view.
+//
+// "aspect = auto" is the shape of the window, or of the display when the
+// game has the whole screen, and follows it: the window's size is looked
+// at once a vertical blank, and what the scenes are made for (or, with
+// the wider view off, what the 4:3 picture is stretched to) changes with
+// it. No scene is made wider than 32:9, the widest shape the settings
+// offer, and a window no wider than 4:3 shows the game's own picture.
 
 #include "game.h"
 #include "game_settings.h"
@@ -78,6 +85,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <mutex>
+#include <string>
+
+// The window's size as the window library has it (raylib.h, which is not
+// included here): two integers it keeps, and the runtime fits the picture
+// into the same two.
+extern "C" int GetScreenWidth(void);
+extern "C" int GetScreenHeight(void);
 
 namespace
 {
@@ -98,6 +113,20 @@ namespace
     // camera was last built for goes to the view, as the aspect does.
     std::atomic<float> g_fov{1.0f};
     std::atomic<float> g_sceneFov{1.0f};
+    // [display] aspect = auto: whether the window's shape is followed.
+    //   0  no: the shape is the setting's own
+    //   1  with the wider view: scenes are made for the window's shape
+    //   2  without it: the 4:3 picture is stretched to the window's shape
+    // The settings' thread and the game's both write what is asked for
+    // (this and g_wideAspect), so they take turns.
+    std::mutex g_askedMutex;
+    int g_follow = 0;
+    // The shape the picture is shown in while no wider scene is, where the
+    // window is followed: 4:3 with the wider view, the window's own
+    // without. 0 where it is not followed, and the shape is the runtime's
+    // to show as [display] aspect says.
+    std::atomic<float> g_windowShape{0.0f};
+    constexpr float kWidestShape = 32.0f / 9.0f;
     // The vertical blank in which a scene was last set up for drawing.
     std::atomic<int64_t> g_sceneTick{-100000};
     constexpr int64_t kSceneLingers = 12; // vertical blanks without a scene before the picture is 4:3 again
@@ -239,6 +268,26 @@ namespace
     // leaves it as the game sends it.
     std::atomic<bool> g_hudNarrow{true};
 
+    // Once a vertical blank, where the window's shape is followed: what is
+    // asked for is brought up to the window as it is now.
+    void followWindow()
+    {
+        std::lock_guard<std::mutex> lock(g_askedMutex);
+        if (g_follow == 0)
+        {
+            g_windowShape.store(0.0f, std::memory_order_relaxed);
+            return;
+        }
+        const int width = GetScreenWidth(), height = GetScreenHeight();
+        if (width <= 0 || height <= 0)
+            return; // no window yet
+        const float shape =
+            std::clamp(static_cast<float>(width) / static_cast<float>(height), 4.0f / 3.0f, kWidestShape);
+        const bool wider = g_follow == 1 && shape > 4.0f / 3.0f + 0.01f;
+        g_wideAspect.store(wider ? shape : 0.0f, std::memory_order_relaxed);
+        g_windowShape.store(g_follow == 1 ? 4.0f / 3.0f : shape, std::memory_order_relaxed);
+    }
+
     void showShape(int64_t tick)
     {
         const float wideAspect = g_sceneAspect.load(std::memory_order_relaxed);
@@ -246,16 +295,22 @@ namespace
         static int shown = 0;
         static float shownAspect = 0.0f;
         static bool shownNarrow = false;
+        static float shownWindow = 0.0f;
         if (wideAspect <= 0.0f && g_wideAspect.load(std::memory_order_relaxed) <= 0.0f)
         {
-            if (shown != 0)
+            const float window = g_windowShape.load(std::memory_order_relaxed);
+            if (shown != 0 || window != shownWindow)
             {
-                // As [display] aspect has it.
+                // As [display] aspect has it: its numbers, or where it
+                // follows the window, the shape made of the window's.
                 float across = 0.0f, up = 0.0f;
-                const bool numbered = ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up);
-                ps2x::setPresentationAspect(numbered ? across / up : 0.0f);
-                ps2x::setFlatLayer(ps2x::FlatLayer{});
+                const bool numbered =
+                    window <= 0.0f && ps2x::settingPair("PS2X_ASPECT", "display.aspect", across, up);
+                ps2x::setPresentationAspect(window > 0.0f ? window : numbered ? across / up : 0.0f);
+                if (shown != 0)
+                    ps2x::setFlatLayer(ps2x::FlatLayer{});
                 shown = 0;
+                shownWindow = window;
             }
             return;
         }
@@ -297,13 +352,27 @@ namespace
 
 void drakengard2::installView(PS2Runtime &runtime)
 {
+    const char *aspect = ps2x::setting("PS2X_ASPECT", "display.aspect");
+    const bool ofWindow = aspect != nullptr && ps2x::settings_detail::lowered(aspect) == "auto";
     if (const char *wide = std::getenv("DRAKENGARD2_WIDESCREEN"))
     {
         float across = 16.0f, up = 9.0f;
-        if (std::sscanf(wide, "%f:%f", &across, &up) < 2)
+        const bool ratio = std::sscanf(wide, "%f:%f", &across, &up) == 2;
+        if (!ratio)
             across = 16.0f, up = 9.0f;
-        if (across > 0.0f && up > 0.0f && std::strcmp(wide, "0") != 0)
+        if (std::strcmp(wide, "0") == 0)
+        {
+            if (ofWindow)
+                setAspectOfWindow(false);
+        }
+        else if (ofWindow && !ratio)
+            setAspectOfWindow(true); // on, and no ratio of its own: the window's
+        else if (across > 0.0f && up > 0.0f)
             g_wideAspect = across / up;
+    }
+    else if (ofWindow)
+    {
+        setAspectOfWindow(ps2x::settingOn(nullptr, "display.widescreen", true));
     }
     else if (ps2x::settingOn(nullptr, "display.widescreen", true))
     {
@@ -327,6 +396,7 @@ void drakengard2::installView(PS2Runtime &runtime)
 
 void drakengard2::viewFrame(int64_t tick)
 {
+    followWindow();
     showShape(tick);
 }
 
@@ -339,7 +409,18 @@ bool drakengard2::sceneDrawn(int64_t tick)
 float drakengard2::wideAspect() { return g_wideAspect.load(std::memory_order_relaxed); }
 void drakengard2::setWideAspect(float widthOverHeight)
 {
+    std::lock_guard<std::mutex> lock(g_askedMutex);
+    g_follow = 0;
     g_wideAspect.store(widthOverHeight > 4.0f / 3.0f + 0.01f ? widthOverHeight : 0.0f, std::memory_order_relaxed);
+}
+void drakengard2::setAspectOfWindow(bool widerView)
+{
+    // (What the scenes are made for comes at the next vertical blank, from
+    // the window as it is then.)
+    std::lock_guard<std::mutex> lock(g_askedMutex);
+    g_follow = widerView ? 1 : 2;
+    if (!widerView)
+        g_wideAspect.store(0.0f, std::memory_order_relaxed);
 }
 bool drakengard2::hudFit() { return g_hudNarrow.load(std::memory_order_relaxed); }
 void drakengard2::setHudFit(bool fit) { g_hudNarrow.store(fit, std::memory_order_relaxed); }

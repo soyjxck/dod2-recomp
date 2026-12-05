@@ -66,7 +66,7 @@ starts:
 
 ```ini
 [display]
-aspect = 16:9        ; 4:3, 16:10, 21:9; or native
+aspect = 16:9        ; 4:3, 16:10, 21:9, 32:9; auto (the window's shape); or native
 widescreen = on      ; wider than 4:3 shows more of the scene; off stretches the 4:3 picture
 hud = fit            ; with the wider scene: gauges and text the shape they were made; or stretch
 fov = 100            ; field of view, percent of the game's own (50 to 200)
@@ -135,7 +135,9 @@ the short one.
   so the GS draws that layer narrower by as much, each cluster about its own
   place (the runtime's flat layer). Movies, menus and screens of text are
   left 4:3: a scene is on while the game sets up its view for the frame.
-  The field of view is the same done in both directions.
+  The field of view is the same done in both directions. `aspect = auto`
+  is the window's shape, looked at once a vertical blank: the scenes are
+  made for it as it changes, up to 32:9.
 - **The two waits** (`src/waits.cpp`). The game waits in two places by going
   round a loop: a job thread with nothing to do, and the movie player
   watching a timer. Each turn cost the host what real work costs, so the

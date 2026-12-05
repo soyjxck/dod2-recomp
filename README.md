@@ -67,8 +67,9 @@ What the port adds to the game:
 
 - a setup that installs it from your own disc, and a launcher it opens on:
   Play, every setting, the keyboard's keys, and updates installed in place;
-- a picture wider than 4:3 that shows more of the scene (16:9, 16:10, 21:9),
-  with the gauges, the map and the text kept in their shape;
+- a picture wider than 4:3 that shows more of the scene (16:9, 16:10, 21:9,
+  32:9, or the shape of the window as it is), with the gauges, the map and
+  the text kept in their shape;
 - a field of view setting;
 - whole frames where the console showed interlaced fields, at up to eight
   times the game's resolution;
