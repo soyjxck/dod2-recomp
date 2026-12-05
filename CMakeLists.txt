@@ -195,6 +195,21 @@ target_include_directories(drakengard2 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(drakengard2 PRIVATE ps2_runtime ps2_launcher)
 
+# The translations of the launcher, the setup and the settings menu
+# (docs/TRANSLATING.md) beside the built program, as a package has them:
+# lang/ps2x from the library's catalogues, lang/drakengard2 from the game's
+# own. A build played from its folder then has the languages a release has.
+# They are copied each time the program is linked; the tools' runs read the
+# two trees' folders themselves (tools/game_env.sh).
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/PS2Recomp/lang" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lang")
+    add_custom_command(TARGET drakengard2 POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/PS2Recomp/lang" "$<TARGET_FILE_DIR:drakengard2>/lang/ps2x"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/lang" "$<TARGET_FILE_DIR:drakengard2>/lang/drakengard2"
+        VERBATIM)
+endif()
+
 # PS2Recomp maps SSE onto NEON via sse2neon on ARM, but only for targets under
 # its own directory; mirror that for ours.
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64|ARM64|^arm")
