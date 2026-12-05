@@ -48,6 +48,15 @@ there; "start /wait" in front makes the prompt wait for it):
 Game Files in the launcher (or "drakengard2.exe --setup") opens the setup
 again, to install over a damaged copy. Your saves and settings are kept.
 
+To find out whether an .iso or a folder is the disc the setup takes,
+without installing anything:
+
+    drakengard2.exe --check "D:\path\Drakengard 2 (USA).iso"
+
+It answers in one line, with the game's name and what an install would
+take, or with what is wrong with the disc, and returns 0 or 1 to a script
+that asks.
+
 
 RecompLauncher and Quiver Launcher
 ----------------------------------

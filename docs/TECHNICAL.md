@@ -28,9 +28,10 @@ drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the 
 - **The setup** takes the player's own disc, as an `.iso` (read natively,
   ISO 9660, nothing is mounted) or as a folder of its files. It is accepted
   only if `SYSTEM.CNF` boots `SLUS_213.73` and that file has the SHA-1 of the
-  release this was recompiled from. The files are copied into
-  `game/setup.partial` and moved into place once whole, the executable last.
-  The memory cards (`game/mc0`, `game/mc1`) are never touched.
+  release this was recompiled from (`drakengard2 --check <disc>` says what
+  that check makes of a disc, and installs nothing). The files are copied
+  into `game/setup.partial` and moved into place once whole, the executable
+  last. The memory cards (`game/mc0`, `game/mc1`) are never touched.
 - **The launcher** opens at each start after that: Play, Settings (the lines
   of the game's own settings menu, the keyboard's keys, and a page of its
   own), Game Files (the setup) and, when the repository has a newer release,
