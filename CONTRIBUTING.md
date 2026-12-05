@@ -31,6 +31,8 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `src/view.cpp` | the wider picture, the field of view, the HUD over a wider scene |
 | `src/waits.cpp` | the two loops the game waits in, so that waiting costs little |
 | `src/prompts.cpp` | button pictures for the device in use |
+| `src/intro.cpp` | Skip Intro: past the logos and the opening movie to the title screen |
+| `src/cheats.cpp` | the cheats of the settings' Cheats page |
 | `src/settings_rows.cpp`, `src/game_settings.h` | the game's own lines of the settings menu, and what they set |
 | `src/bot.cpp` | a player for test runs (`DRAKENGARD2_BOT`) |
 | `src/debug/` | one file for each `DRAKENGARD2_*` debugging tool |
