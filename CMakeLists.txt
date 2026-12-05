@@ -62,9 +62,21 @@ file(GLOB DRAKENGARD2_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/debug/*.cpp")
 
+# Hand-written bodies for the game's hottest functions (src/native.h) are the
+# game's own code written again, and are not in this repository: a folder
+# beside it (src/*.cpp there), taken into the program when it is there. The
+# program builds as before when it is not.
+set(DRAKENGARD2_DECOMP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../dod2-decomp" CACHE PATH
+    "Folder of native bodies for the game's functions, if any (its src/*.cpp)")
+set(DRAKENGARD2_DECOMP_SOURCES)
+if(EXISTS "${DRAKENGARD2_DECOMP_DIR}/src")
+    file(GLOB DRAKENGARD2_DECOMP_SOURCES CONFIGURE_DEPENDS "${DRAKENGARD2_DECOMP_DIR}/src/*.cpp")
+endif()
+
 add_executable(drakengard2
     ${DRAKENGARD2_RECOMPILED_SOURCES}
     ${DRAKENGARD2_SOURCES}
+    ${DRAKENGARD2_DECOMP_SOURCES}
     "${PS2X_RUNTIME_DIR}/src/main.cpp"
 )
 
@@ -77,6 +89,17 @@ set_target_properties(drakengard2 PROPERTIES OUTPUT_NAME "${DRAKENGARD2_EXE}")
 # Hand-written sources stay out of the unity batches of generated code.
 set_source_files_properties(${DRAKENGARD2_SOURCES} "${PS2X_RUNTIME_DIR}/src/main.cpp"
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+# The native bodies do the arithmetic of the runtime's VU0, which is built
+# for processors with FMA: they are compiled for the same, each by itself.
+if(DRAKENGARD2_DECOMP_SOURCES)
+    set_source_files_properties(${DRAKENGARD2_DECOMP_SOURCES} PROPERTIES
+        SKIP_UNITY_BUILD_INCLUSION ON SKIP_PRECOMPILE_HEADERS ON)
+    if(MSVC)
+        set_source_files_properties(${DRAKENGARD2_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
+        set_source_files_properties(${DRAKENGARD2_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma")
+    endif()
+endif()
 # src/main.cpp describes the game to the launcher library, which starts the
 # runtime by its entry point, compiled under another name for that. Neither
 # takes the precompiled header; and the library's header and the generated

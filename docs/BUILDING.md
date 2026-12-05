@@ -101,6 +101,13 @@ While a tree is being worked on, `-DDRAKENGARD2_EXE=drakengard2_dev` links the
 program under another name, beside the `drakengard2.exe` that is played from
 the same build folder.
 
+`-DDRAKENGARD2_DECOMP_DIR=<folder>` (by default `../dod2-decomp`, beside this
+repository) names a folder of native bodies for the game's functions
+(`src/native.h`): its `src/*.cpp` are compiled into the program when the
+folder is there, and the program builds as ever when it is not. A body does
+nothing until `DRAKENGARD2_NATIVE` asks for it
+([DEBUGGING.md](DEBUGGING.md)).
+
 ## The function map
 
 `tools/recompile.sh` runs `tools/prepare_function_map.py` before the recompiler:

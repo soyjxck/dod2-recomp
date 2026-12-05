@@ -150,6 +150,19 @@ the short one.
 - **The settings' lines** (`src/settings_rows.cpp`), above.
 - **A bot** (`src/bot.cpp`): a player for test runs, off unless
   `DRAKENGARD2_BOT=1`. [DEBUGGING.md](DEBUGGING.md) has what it can do.
+- **Native bodies** (`src/native.cpp`, `src/native.h`). The generated code
+  is the game's instructions one by one, and where the game drives hardware
+  (VU0 microcode, DMA transfers) every step goes through the runtime's
+  model of it. A native body is that function written by hand as what it
+  comes to, leaving the same bits behind: the results, every register, the
+  hardware's state, and the same emulated time, so that the game after it
+  is the same game. The harness puts bodies in over the generated functions
+  when the game starts, checks each against the original while the game
+  runs, times both and records calls for tests. The bodies are the game's
+  own code written again and are not in this repository: the build takes
+  them from a folder beside it when there is one
+  ([BUILDING.md](BUILDING.md)), and `DRAKENGARD2_NATIVE` says whether they
+  run ([DEBUGGING.md](DEBUGGING.md)). Off, nothing is put in.
 
 ## The vector units' microcode
 

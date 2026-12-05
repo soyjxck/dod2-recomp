@@ -172,6 +172,69 @@ cmake --build build-tests --target ps2x_tests
 `PS2X_TEST_FILTER=<part of a name>` runs only the tests whose suite or name
 has it.
 
+## Native bodies
+
+`src/native.cpp` puts hand-written code in the place of generated functions,
+and is how such code is proved: [TECHNICAL.md](TECHNICAL.md) says what it is
+for and where the bodies are. Its switches, all read when the game starts:
+
+- `DRAKENGARD2_NATIVE=off|on|check|time`. `off` (as shipped) puts nothing
+  in. `on` runs the bodies. `time` runs the originals and times them as `on`
+  times the bodies, for comparing two runs. `check` runs each call twice:
+  the body first with emulated time standing still, then, from the same
+  start, the original for real; what the two leave is compared (the whole
+  context, the parts of main memory the function says it writes, the
+  scratchpad, VU0's code and data memory, the VIF0 and I/O registers, the
+  cycles let go by). The game goes on from what the original did, so a
+  `check` run is the run without it, frame for frame.
+- `DRAKENGARD2_NATIVE_SKIP=<addr>[,<addr>...]` (hex) leaves those functions
+  to their originals.
+- `DRAKENGARD2_NATIVE_CHECK_EVERY=<n>` checks every nth call of a function
+  (1), and `DRAKENGARD2_NATIVE_DEEP=<n>` has every nth checked call compare
+  all of main memory, which finds a write outside what the function says it
+  writes, by the body or by the original (32 MB copied and compared: keep n
+  in the hundreds).
+- `DRAKENGARD2_NATIVE_YIELD=<n>`: every nth checked call, the body is also
+  made to leave at one of its checkpoints, chosen by chance, and the original
+  goes on from there; the end has to be what the original alone came to.
+  The original's second run lets its cycles go by a second time, so a run
+  with this is not the run without it.
+- `DRAKENGARD2_NATIVE_RECORD=<folder>` writes calls out for tests that run
+  a body without the game: the machine before the call and after the
+  original ran. Main memory goes as one image (`base_<n>.bin`, 32 MB) and,
+  for each call, the pages that differ from it, so calls are taken a few
+  frames at a time: `DRAKENGARD2_NATIVE_RECORD_CALLS` of each function (6)
+  every `DRAKENGARD2_NATIVE_RECORD_EVERY` emulated seconds (20) from
+  `DRAKENGARD2_NATIVE_RECORD_FROM` on, at most
+  `DRAKENGARD2_NATIVE_RECORD_BURSTS` times (8).
+  `DRAKENGARD2_NATIVE_RECORD_ADDR=<addr>[,...]` records functions that have
+  no body yet. A call that is recorded runs the original. With a folder
+  given, a mismatch found by `check` is written there too
+  (`<address>_mismatch<n>.rec`). Recordings are game data and stay in
+  `work/`.
+- `DRAKENGARD2_NATIVE_REPORT=<secs>` prints the counts below every so many
+  emulated seconds; they are printed in any case half a second before
+  `PS2X_EXIT_AT`, and when the program exits by itself.
+
+The lines, all starting `[native]`: one a function with its calls, the
+host time spent in the body and in the original (calls, milliseconds,
+nanoseconds a call; in `check` both are timed on the same calls), and in
+`check` the calls compared whole, the calls the original left at a
+checkpoint (compared there: the body is run again and made to leave at the
+same one), the leave tests, the deep checks and the mismatches. `declined`
+counts calls a body gave back to the original untouched, with its reasons
+on the lines after; `left at a checkpoint` counts calls a body handed over
+to the original in the middle because the scheduler wanted the thread. The
+first four mismatches of a function are printed in full: what differs, the
+body's value and the original's.
+
+```sh
+# The knights' fight with every body checked, and all of memory every 1,000th call.
+SECS=421 TIMES=270,300,330,360,400 EXTRA="DRAKENGARD2_NATIVE=check DRAKENGARD2_NATIVE_DEEP=1000" \
+    bash work/vutests/story_sweep.sh kn:005792b4=11020000
+grep -a '\[native\]' work/sweep/kn.log
+```
+
 ## Debugging
 
 - `tools/play.sh` runs the game normally; `tools/capture_window.sh out.png`

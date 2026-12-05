@@ -6,6 +6,8 @@
 //   src/prompts.cpp        the pictures of buttons, for the device in use
 //   src/settings_rows.cpp  the game's lines in the settings menu
 //   src/bot.cpp            a player for test runs
+//   src/native.cpp         hand-written bodies in place of generated functions
+//                          (src/native.h): nothing of the game's is in it
 //   src/debug/             aids for following what the game does
 //
 // The last three and the prompts put themselves in; the rest are put in here.
@@ -13,6 +15,7 @@
 #include "game.h"
 #include "bot.h"
 #include "game_overrides.h"
+#include "native.h"
 #include "runtime/ee_scheduler.h"
 
 namespace
@@ -33,6 +36,7 @@ namespace
                 last = tick;
                 drakengard2::viewFrame(tick);
                 drakengard2::botTick(rdram, runtime, tick, drakengard2::sceneDrawn(tick));
+                ps2x::native::frame(tick);
             }
         }
         g_vblankHandler(rdram, ctx, runtime);
@@ -45,6 +49,9 @@ namespace
         if (const auto original = hook(runtime, kVblankHandler, &vblankHandler))
             g_vblankHandler = original;
         installWaits(runtime);
+        // Native bodies, where the build has any: off unless DRAKENGARD2_NATIVE
+        // or DRAKENGARD2_NATIVE_RECORD is set (docs/DEBUGGING.md).
+        ps2x::native::install(runtime, "DRAKENGARD2_NATIVE");
         installStripsLog(runtime);
         installRamDumps(runtime);
         installScriptTrace(runtime);
