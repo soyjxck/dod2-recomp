@@ -168,7 +168,20 @@ settings over the picture. Up and down pick a line, left and right change
 it, L1 and R1 (Q and E) turn the page, and circle, START or F2 closes. The
 game waits while the menu is open. What you change is saved to
 settings.ini; a line marked "next start" takes effect when the game is
-started again.
+started again. The last line of every page is Quit to Desktop, which asks
+before it closes the game.
+
+Four lines of the settings that are about the program more than the game:
+
+    V-Sync               each picture waits for the screen's refresh, so
+    (Graphics)           that it is never torn. Off to begin with.
+    Performance Overlay  the frames shown each second and the game's speed,
+    (Graphics)           small, in the window's top left corner.
+    Stick Dead Zone      how far a stick is pushed before it counts, for a
+    (Controls)           worn controller whose sticks drift. Off to begin with.
+    When Unfocused       what the game does while another window is in front:
+    (System)             it keeps running, plays on without sound, or waits,
+                         silent, until its window is in front again.
 
 With a picture wider than 4:3 the game shows more of a scene to the
 sides; its movies, menus and title stay 4:3, with bars at the sides.
