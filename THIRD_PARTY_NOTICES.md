@@ -47,6 +47,13 @@ separate DLLs and can be replaced by another build of the same version.
 Built from source on macOS or Linux, the program uses the system's FFmpeg
 instead of these DLLs.
 
+Shipped beside it as data
+-------------------------
+
+| Software | Files | Licence | Source |
+|---|---|---|---|
+| SDL_GameControllerDB (revision f510b744, the copy Drakengard 3 Recompiled ships), the community's mappings for controllers the window library has no layout of its own for; in the repository as `third_party/gamecontrollerdb` | gamecontrollerdb.txt | zlib, © Sam Lantinga | https://github.com/mdqinc/SDL_GameControllerDB |
+
 The game
 --------
 

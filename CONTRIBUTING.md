@@ -38,10 +38,11 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `config/drakengard2.toml` | the recompiler's configuration: stubs, patches, the map of functions |
 | `config/functions.csv` | function boundaries as Ghidra exports them |
 | `config/entry_points.toml`, `config/sdk_stubs.toml` | made by `tools/recompile.sh` and `tools/identify_sdk.py`, kept in git so a build does not need Ghidra |
-| `settings.ini` | the settings file a release ships; the build also puts it into the program, for Restore Defaults |
+| `settings.ini` | the settings a release starts with: the build puts it into the program, which writes it where a player has none and goes back to it for Restore Defaults; a package carries it as `settings.default.ini` |
 | `tools/` | build, record, package, test and debugging scripts; `tools/scripts/*.pad` are button scripts for test runs |
 | `docs/` | the player's guide, building, technical notes, debugging, history |
 | `licenses/`, `THIRD_PARTY_NOTICES.md` | what a package has to carry for the software it contains |
+| `third_party/gamecontrollerdb/` | the community's controller mappings (SDL_GameControllerDB) and their licence: a package ships the list beside the program |
 | `game/`, `recompiled/`, `work/`, `build*/` | your disc's files, the generated code, recordings and test output, build trees: not in git |
 
 A new part of the port gets a file of its own, an installer declared in

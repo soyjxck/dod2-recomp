@@ -70,7 +70,7 @@ to import the MSVC x64 environment; the steps are then the same as on macOS.
 The runtime is compiled for AVX2 and FMA (any Intel CPU from Haswell, any
 AMD from Zen); on an older processor `drakengard2.exe` says so and exits.
 `-DPS2X_X86_AVX2=OFF` at configure time builds for those, at a large cost
-in speed.
+in speed (Packaging, below, has that build made beside the usual one).
 
 Install clang-cl as well: Visual Studio's "C++ Clang tools for Windows"
 component, or LLVM's own installer. Where the build finds it, the recorded
@@ -138,16 +138,47 @@ tools/package_win.sh v0.1.0-alpha                        # -> dist/dod2-recomp-v
 ```
 
 The package is `drakengard2.exe`, the FFmpeg DLLs it loads, the Visual C++
-runtime, `settings.ini` as the repository has it, the player's guide and the
-licences. It holds none of the game's data; the executable is the recompiled
-game with the VU recordings the build was configured with, so make them first
-(above): the script refuses a build without them, or one configured for
-another version. Unzipped anywhere, `drakengard2.exe` opens the setup.
+runtime, the settings as the repository has them (`settings.default.ini`),
+the controller mappings (`gamecontrollerdb.txt`, kept in
+`third_party/gamecontrollerdb`), the player's guide and the licences. It
+holds none of the game's data; the executable is the recompiled game with
+the VU recordings the build was configured with, so make them first (above):
+the script refuses a build without them, or one configured for another
+version. Unzipped anywhere, `drakengard2.exe` opens the setup.
+
+There is no `settings.ini` in it, so that a release unzipped over an older
+one leaves the player's own alone. The program writes the file where there
+is none, from the copy of the committed `settings.ini` the build holds
+(`CMakeLists.txt` puts it in at configure time), and the script refuses a
+build that holds another. `settings.default.ini` is the same text for a
+player to read; nothing reads it.
+
+### For processors without AVX2
+
+The runtime is compiled for AVX2 and FMA unless told otherwise, and a
+release can carry a second zip for the processors that have neither:
+
+```sh
+source tools/msvc_env.sh
+cmake -S . -B build-noavx2 -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_X86_AVX2=OFF \
+    -DDRAKENGARD2_VERSION=v0.1.0-alpha
+cmake --build build-noavx2 --target drakengard2 -- -j8
+tools/package_win.sh v0.1.0-alpha build-noavx2   # -> dist/dod2-recomp-v0.1.0-alpha-win64-NoAVX2.zip
+```
+
+It is a build folder of its own beside `build`, and a whole build in it;
+the VU recordings in `work/` serve both. The script reads `PS2X_X86_AVX2`
+from the folder's `CMakeCache.txt` and names the package by it. The program
+of such a build shows "(NoAVX2)" after its version and does not look for
+updates (`src/main.cpp`): the launcher's update takes the `-win64.zip`,
+which holds a program that processor cannot run. It is much slower: the
+vector units' fast paths need FMA.
 
 A release is the zip attached to a GitHub release whose tag is the version
 (`v0.1.0-alpha`), with a `-win64.zip` name: that is what the launcher of an
 installed copy looks for when it checks for updates, and GitHub's SHA-256 of
-the file is what it checks the download against.
+the file is what it checks the download against. A `-win64-NoAVX2.zip`
+beside it does not end that way, and is never taken for it.
 
 There is no script for a Mac package yet. What one has to see to: the
 executable links Homebrew's FFmpeg by absolute path (five libav and libsw

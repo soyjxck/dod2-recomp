@@ -49,6 +49,14 @@ int main(int argc, char *argv[])
     game.keyArt = &keyArt;
     game.defaultSettings = kDefaultSettings;
     game.repository = "soyjxck/dod2-recomp";
+#if defined(DRAKENGARD2_NOAVX2)
+    // The build for processors without AVX2 (CMakeLists.txt). A release has
+    // it as another zip than the one the launcher's update looks for, and
+    // that one holds a program this processor cannot run: so this one says
+    // what it is, and has no release to look for.
+    game.version = DRAKENGARD2_VERSION_STRING " (NoAVX2)";
+    game.repository = "";
+#endif
     // What tools/game_env.sh sets for a game started from a source tree.
     game.environmentDefaults = {{"PS2X_DEBUG_PANEL", "0"}};
     game.runtimeMain = &ps2x_runtime_main;

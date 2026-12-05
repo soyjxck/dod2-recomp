@@ -111,6 +111,14 @@ set_source_files_properties("${PS2X_RUNTIME_DIR}/src/main.cpp" PROPERTIES
     COMPILE_DEFINITIONS "PS2X_RUNTIME_MAIN=ps2x_runtime_main")
 set_property(SOURCE "${DRAKENGARD2_MAIN}" APPEND PROPERTY INCLUDE_DIRECTORIES
     "${PS2X_LAUNCHER_INCLUDE_DIR}" "${CMAKE_BINARY_DIR}/gen")
+# A build for processors without AVX2 (-DPS2X_X86_AVX2=OFF, the fork's option)
+# is released as another zip than the one the launcher's update asks for
+# (tools/package_win.sh names it). src/main.cpp is told, and that source
+# alone, so that such a program says what it is and does not update itself
+# into the other.
+if(DEFINED PS2X_X86_AVX2 AND NOT PS2X_X86_AVX2)
+    set_property(SOURCE "${DRAKENGARD2_MAIN}" APPEND PROPERTY COMPILE_DEFINITIONS DRAKENGARD2_NOAVX2=1)
+endif()
 
 # The version the launcher and the setup show: -DDRAKENGARD2_VERSION=v0.1.0
 # for a release, else what git calls this tree.

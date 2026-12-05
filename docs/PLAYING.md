@@ -15,7 +15,11 @@ What you need
 
 - Windows 10 or 11 (64-bit).
 - A CPU with AVX2: any Intel processor from Haswell (2013), any AMD from Zen
-  (2017). On an older one the program says so and exits.
+  (2017). On an older one the program says so and exits. Where a release
+  has a second download, ...-win64-NoAVX2.zip, that one is the same program
+  for older processors, and a good deal slower. Its version in the launcher
+  ends in "(NoAVX2)", and it does not update itself: unzip the next NoAVX2
+  download over its folder.
 - A graphics card with OpenGL 3.3.
 - About 3.5 GB of free disk space.
 - Your Drakengard 2 disc, US release (SLUS-21373), as an .iso image made from
@@ -82,9 +86,11 @@ Playing
 
 Any controller Windows knows as a gamepad works (Xbox, DualShock 4,
 DualSense, Switch Pro and most others), with nothing to set up; with more
-than one connected, the one you touched last plays. For a controller that
-is not recognised, put a gamecontrollerdb.txt (the community's SDL list)
-beside drakengard2.exe.
+than one connected, the one you touched last plays. Controllers the
+program has no layout of its own for are read through the community's
+list of mappings, gamecontrollerdb.txt beside drakengard2.exe: replace it
+with a newer one from github.com/mdqinc/SDL_GameControllerDB if your
+controller is too new for it.
 
 Or the keyboard and mouse, which take over as soon as you press one of
 these and give way again when a controller is touched:
@@ -153,18 +159,21 @@ Settings, saves and the log
 ---------------------------
 
 - settings.ini, beside drakengard2.exe, has the picture's shape (4:3, 16:9 and
-  wider), the internal resolution, the window's size and more. It is read
-  when the game starts; each setting is explained there, and the launcher
-  and the F2 menu write to it. Delete it and the program writes the
-  package's own again.
+  wider), the internal resolution, the window's size and more. The program
+  writes it the first time it starts. It is read when the game starts; each
+  setting is explained there, and the launcher and the F2 menu write to it.
+  Delete it and the program writes the package's own again.
+  settings.default.ini is those same settings as the package has them, to
+  read or to copy a line from: the program does not read it, and a newer
+  release brings a newer one, with any setting that is new in it.
 - Saves are the memory cards in game\mc0 and game\mc1. Copy those folders to
   keep or move your saves.
 - When the game is started by a double click, what it would print goes to
   drakengard2.log beside drakengard2.exe, and the run before it is kept as
   drakengard2.prev.log. Those files help with a bug report.
 - To update by hand instead of from the launcher, unzip a newer release
-  over this folder, but keep your own settings.ini: the zip's is the
-  package's.
+  over this folder. Your settings.ini, your saves and the installed game
+  are not in the zip, so they stay as they are.
 
 To remove the game, delete this folder.
 

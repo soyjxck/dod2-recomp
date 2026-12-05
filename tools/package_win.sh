@@ -1,14 +1,28 @@
 #!/usr/bin/env bash
-# Package a Windows release: dist/dod2-recomp-<version>-win64.zip
+# Package a Windows release: dist/dod2-recomp-<version>-win64.zip, or
+# dist/dod2-recomp-<version>-win64-NoAVX2.zip from a build for processors
+# without AVX2
 #
 #   source tools/msvc_env.sh && tools/package_win.sh v0.1.0-alpha [build folder]
 #
 # Contents: drakengard2.exe; of the FFmpeg DLLs the build stages beside it,
 # those it loads (found by following imports); the Visual C++ runtime,
-# app-local, as Microsoft's redistribution terms allow; settings.ini as the
-# repository has it (not the working copy, which the settings menu rewrites);
-# the player guide as README.txt; the licences. Nothing of the game's data:
-# players install it from their own disc with drakengard2.exe's setup.
+# app-local, as Microsoft's redistribution terms allow; the settings as the
+# repository has them, as settings.default.ini; the controller mappings
+# (gamecontrollerdb.txt); the player guide as README.txt; the licences.
+# Nothing of the game's data: players install it from their own disc with
+# drakengard2.exe's setup.
+#
+# There is no settings.ini in it, so that a release unzipped over an older
+# one, by hand or by the launcher's update, leaves the player's own alone.
+# drakengard2.exe writes the file where there is none, from the copy the
+# build put into it (CMakeLists.txt), which is the committed one: not the
+# working copy, which the settings menu rewrites. settings.default.ini is
+# that same text, to read and to copy from; the program does not read it.
+#
+# The kind of build is read from the build folder's CMakeCache.txt: one
+# configured with -DPS2X_X86_AVX2=OFF is for processors without AVX2 and FMA,
+# and its package is named so (docs/BUILDING.md has how to make it).
 #
 # Build first, with the version the program is to show:
 #   cmake -S . -B build -DDRAKENGARD2_VERSION=v0.1.0-alpha && cmake --build build --target drakengard2
@@ -21,13 +35,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ver=${1:?usage: package_win.sh <version> [build folder]}
 build=${2:-build}
-name=dod2-recomp-$ver-win64
-out=dist/$name
 command -v dumpbin > /dev/null || { echo "package_win: dumpbin not found; source tools/msvc_env.sh first"; exit 1; }
 [ -f "$build/drakengard2.exe" ] || { echo "package_win: $build/drakengard2.exe is not built"; exit 1; }
 
 # What the build was configured with.
 cached() { sed -n "s/^$1:[A-Z]*=//p" "$build/CMakeCache.txt" | tr -d '\r'; }
+kind=
+case "$(cached PS2X_X86_AVX2 | tr a-z A-Z)" in
+    OFF | 0 | NO | FALSE | N)
+        kind=-NoAVX2
+        echo "package_win: a build for processors without AVX2 (PS2X_X86_AVX2=$(cached PS2X_X86_AVX2))"
+        ;;
+esac
+name=dod2-recomp-$ver-win64$kind
+out=dist/$name
 if [ "${ANY_BUILD:-0}" != 1 ]; then
     [ -n "$(cached PS2X_VU_PROGRAM_PROFILES)" ] && [ -n "$(cached PS2X_VU_AOT_IMAGES)" ] || {
         echo "package_win: $build has no VU recordings compiled in (tools/record_vu_programs.sh, tools/record_vu_blocks.sh): it would run several times slower"
@@ -58,6 +79,13 @@ if [ "${ANY_BUILD:-0}" != 1 ]; then
         git -C PS2Recomp status --porcelain --untracked-files=no
         exit 1
     }
+    # The settings.ini the program writes where a player has none is the copy
+    # the build holds, and the package says it is this commit's.
+    held=$(tr -d '\r' < "$build/gen/default_settings.h" 2> /dev/null | sed -n 's/^static const char kDefaultSettings\[\] = {\(.*\)0};$/\1/p' | sed 's/0x//g; s/,//g' || true)
+    [ -n "$held" ] && [ "$held" = "$(git show HEAD:settings.ini | od -An -v -tx1 | tr -d ' \n')" ] || {
+        echo "package_win: $build holds another settings.ini than this commit's (configure it again, and build)"
+        exit 1
+    }
 fi
 rm -rf "dist/${name:?}" "dist/${name:?}.zip"
 mkdir -p "$out/licenses"
@@ -85,7 +113,13 @@ for dll in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do cp "$crt/$dll" "
 
 # Windows line endings, for Notepad.
 crlf() { sed 's/\r$//; s/$/\r/' "$1" > "$2"; }
-git show HEAD:settings.ini | sed 's/\r$//; s/$/\r/' > "$out/settings.ini"
+# The settings as committed, to read and to copy from: the program writes its
+# own copy of them to settings.ini where the player has none (above).
+git show HEAD:settings.ini | sed 's/\r$//; s/$/\r/' > "$out/settings.default.ini"
+# The controller mappings the runtime reads from beside the program, for the
+# pads the window library has no layout of its own for.
+cp third_party/gamecontrollerdb/gamecontrollerdb.txt "$out/"
+crlf third_party/gamecontrollerdb/LICENSE.txt "$out/licenses/SDL_GameControllerDB-LICENSE.txt"
 crlf docs/PLAYING.md "$out/README.txt"
 crlf LICENSE "$out/LICENSE.txt"
 # The sources of this build, as the GPL of the runtime asks for them to be named.
@@ -106,8 +140,8 @@ for file in licenses/*; do
     crlf "$file" "$out/licenses/${base%.md}$([ "${base%.md}" = "$base" ] || echo .txt)"
 done
 
-# Nothing the player supplies, and no leftovers of a run.
-for bad in 'SLUS_213.73' 'SYSTEM.CNF' '*.BIN' '*.IRX' 'mc0' 'mc1' '*.iso' '*.log' 'imgui.ini'; do
+# Nothing the player supplies or has made their own, and no leftovers of a run.
+for bad in 'SLUS_213.73' 'SYSTEM.CNF' '*.BIN' '*.IRX' 'mc0' 'mc1' '*.iso' '*.log' 'imgui.ini' 'settings.ini'; do
     if find "$out" -iname "$bad" | grep -q .; then echo "package_win: $bad in the package"; exit 1; fi
 done
 
