@@ -10,7 +10,9 @@
 # app-local, as Microsoft's redistribution terms allow; the settings as the
 # repository has them, as settings.default.ini; the controller mappings
 # (gamecontrollerdb.txt); recomplauncher.json, which RecompLauncher and
-# Quiver Launcher read; the player guide as README.txt; the licences.
+# Quiver Launcher read; the translations of the launcher, the setup and the
+# settings menu, in lang (docs/TRANSLATING.md); the player guide as
+# README.txt; the licences.
 # Nothing of the game's data: players install it from their own disc with
 # drakengard2.exe's setup.
 #
@@ -88,6 +90,13 @@ if [ "${ANY_BUILD:-0}" != 1 ]; then
         echo "package_win: $build holds another settings.ini than this commit's (configure it again, and build)"
         exit 1
     }
+    # The translations are of the sentences this build says: the lists and
+    # the catalogues in step with the two trees' sources, and no translation
+    # with other parts than its English.
+    python3 PS2Recomp/tools/lang.py check > /dev/null && python3 PS2Recomp/tools/lang.py check --game . > /dev/null || {
+        echo "package_win: the translations are out of step with the sources (python3 PS2Recomp/tools/lang.py check, and the same with --game .)"
+        exit 1
+    }
 fi
 rm -rf "dist/${name:?}" "dist/${name:?}.zip"
 mkdir -p "$out/licenses"
@@ -125,6 +134,12 @@ crlf third_party/gamecontrollerdb/LICENSE.txt "$out/licenses/SDL_GameControllerD
 # RecompLauncher's (and Quiver Launcher's) description of the game: how it is
 # set up, started and configured. At the top of the zip, beside the program.
 git show HEAD:recomplauncher.json > "$out/recomplauncher.json"
+# The translations, where the program reads them from: the library's
+# catalogues in lang/ps2x and the game's own in lang/drakengard2. A language
+# is the two files of one name (docs/TRANSLATING.md).
+mkdir -p "$out/lang/ps2x" "$out/lang/drakengard2"
+cp PS2Recomp/lang/*.po "$out/lang/ps2x/"
+cp lang/*.po "$out/lang/drakengard2/"
 crlf docs/PLAYING.md "$out/README.txt"
 crlf LICENSE "$out/LICENSE.txt"
 # The sources of this build, as the GPL of the runtime asks for them to be named.
@@ -169,5 +184,5 @@ if [ -f "$build/drakengard2.map" ]; then
 else
     echo "package_win: $build has no drakengard2.map: a crash report of this build cannot be named"
 fi
-ls "$out" "$out/licenses"
+ls "$out" "$out/licenses" "$out/lang"/*
 (cd dist && sha256sum "$name.zip")
