@@ -169,6 +169,12 @@ is untested.
 | macOS arm64 | The game builds from source and plays. The launcher and the new setup have not been run there yet. |
 | Linux x64 | The runtime builds under GCC and Clang; the game itself is untested there. |
 
+The port has achievements: a list of its own, rules on the game's memory, a
+pop-up and a panel in the launcher. The entries whose kind of rule has been
+seen to fire in the game are on, the story's verses and the weapons' levels
+among them; the others wait for a run that tries them
+([docs/ACHIEVEMENTS.md](docs/ACHIEVEMENTS.md)).
+
 Known issues:
 
 - Only the US release is accepted.

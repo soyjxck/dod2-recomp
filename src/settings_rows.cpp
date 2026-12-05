@@ -16,6 +16,7 @@
 #include "game_overrides.h"
 #include "game_settings.h"
 #include "runtime/ps2_lang.h" // TR_NOOP
+#include "runtime/ps2_achievements.h"
 #include "runtime/ps2_settings.h"
 #include "runtime/ps2_settings_menu.h"
 
@@ -159,6 +160,8 @@ void drakengard2::addSettingRows()
         row.choices = {{"off", TR_NOOP("Off")}, {"on", TR_NOOP("On")}};
         ps2x::addSettingRow(std::move(row));
     }
+    // [achievements] popups: the runtime's line, for a game that has a list.
+    ps2x::achievements::addSettingRow();
     {
         // A page of their own, so that none is turned on by the way.
         ps2x::SettingRow row;

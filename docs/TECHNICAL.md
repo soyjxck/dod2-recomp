@@ -110,6 +110,9 @@ volume = 100
 [game]
 skip_intro = off     ; on starts at the title screen, past the logos and the opening movie
 
+[achievements]
+popups = on          ; off shows no note when an achievement is unlocked
+
 [launcher]
 show = on            ; off starts the game at once
 updates = on         ; off never asks GitHub for a newer release
@@ -129,7 +132,8 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 (`DRAKENGARD2_SKIP_INTRO`) and `[cheats]`
 (`DRAKENGARD2_CHEAT_HEALTH`); `[launcher]` is the launcher's
 (`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`, and `PS2X_UI_LANGUAGE`
-for `language`, which the settings menu in the game goes by as well).
+for `language`, which the settings menu in the game goes by as well), and
+`[achievements]` the runtime's (`PS2X_ACHIEVEMENT_POPUPS`).
 
 `api` is read when the window is made, so a change waits for the next start.
 OpenGL draws in raylib's window as it always did. Direct3D 12 and Vulkan
@@ -193,6 +197,27 @@ the short one.
   static object) back, once a vertical blank, to the most it has been in
   the scene. The player of the missions in the air is another object, not
   looked into yet.
+- **Achievements** (`src/achievements.cpp`). The list is
+  `achievements/list.json`, written by `tools/make_achievements.py` and put
+  into the program by the build, as `settings.ini` is; `src/main.cpp` gives
+  its text to the launcher, for its Achievements panel, and to the game.
+  Each entry has a rule on the game's memory in RetroAchievements' syntax,
+  and the runtime checks the rules once a vertical blank with rcheevos,
+  keeps what is unlocked in `achievements.json` beside `settings.ini` and
+  shows the pop-up (the fork's `runtime/ps2_achievements.h` and its Readme
+  have the whole of that). What the rules read is the game's own
+  bookkeeping: the story scripts' table of steps (a verse is done when its
+  route's step moves on), the party's block (levels, each weapon's record,
+  the kills), the name of the mission that runs. The game's side is the
+  call from its vertical blank, the load of a save, and the cheats. A save
+  goes into memory in one function, `FUN_0034b870`: the rules are not
+  checked while it runs and start over when it returns, and each rule
+  besides carries a guard on the play time, which a load moves in the same
+  call, so a loaded save unlocks nothing by either. An unlock made with a
+  cheat on, or in a run a test's switch drives, is kept as a casual one.
+  [ACHIEVEMENTS.md](ACHIEVEMENTS.md) is the list as a table, with which
+  entries are on: only those whose kind of rule has been seen to fire in
+  the running game.
 - **The settings' lines** (`src/settings_rows.cpp`), above.
 - **A bot** (`src/bot.cpp`): a player for test runs, off unless
   `DRAKENGARD2_BOT=1`. [DEBUGGING.md](DEBUGGING.md) has what it can do.

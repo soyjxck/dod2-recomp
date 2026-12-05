@@ -33,6 +33,7 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `src/prompts.cpp` | button pictures for the device in use |
 | `src/intro.cpp` | Skip Intro: past the logos and the opening movie to the title screen |
 | `src/cheats.cpp` | the cheats of the settings' Cheats page |
+| `src/achievements.cpp` | achievements: the list handed to the runtime, which checks its rules; a save's load and the cheats told to it |
 | `src/settings_rows.cpp`, `src/game_settings.h` | the game's own lines of the settings menu, and what they set |
 | `src/bot.cpp` | a player for test runs (`DRAKENGARD2_BOT`) |
 | `src/debug/` | one file for each `DRAKENGARD2_*` debugging tool |
@@ -41,6 +42,7 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `config/functions.csv` | function boundaries as Ghidra exports them |
 | `config/entry_points.toml`, `config/sdk_stubs.toml` | made by `tools/recompile.sh` and `tools/identify_sdk.py`, kept in git so a build does not need Ghidra |
 | `settings.ini` | the settings a release starts with: the build puts it into the program, which writes it where a player has none and goes back to it for Restore Defaults; a package carries it as `settings.default.ini` |
+| `achievements/list.json` | the list of achievements, written by `tools/make_achievements.py` (change that, not the list): the build puts it into the program; `docs/ACHIEVEMENTS.md` is the same list as a table |
 | `recomplauncher.json` | what RecompLauncher and Quiver Launcher read to set the port up, start it and change its settings; a package carries it |
 | `lang/` | the game's own text in the launcher, the setup and the settings menu, for translators: `drakengard2.pot`, the list of its strings (made by `PS2Recomp/tools/lang.py update --game .` from the `TR_NOOP` marks in `src/`), and a catalogue for each language. The library's own strings and catalogues are in `PS2Recomp/lang/`. A package carries both ([docs/TRANSLATING.md](docs/TRANSLATING.md)) |
 | `tools/` | build, record, package, test and debugging scripts; `tools/scripts/*.pad` are button scripts for test runs |

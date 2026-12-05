@@ -63,4 +63,5 @@ void drakengard2::cheatsFrame(uint8_t *rdram, bool scene)
 }
 
 // src/game_settings.h
+bool drakengard2::infiniteHealth() { return g_infiniteHealth.load(std::memory_order_relaxed); }
 void drakengard2::setInfiniteHealth(bool on) { g_infiniteHealth.store(on, std::memory_order_relaxed); }

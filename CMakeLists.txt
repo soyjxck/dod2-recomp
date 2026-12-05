@@ -168,6 +168,18 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/gen/default_settings.h" CONTENT
 "/* Generated from settings.ini by CMakeLists.txt. */
 static const char kDefaultSettings[] = {${DRAKENGARD2_DEFAULT_SETTINGS}0};
 " @ONLY)
+# The list of achievements (achievements/list.json, which
+# tools/make_achievements.py writes), as its text: src/main.cpp gives it to
+# the launcher, for its Achievements panel, and to the game's own side of them
+# (src/achievements.cpp).
+set(DRAKENGARD2_ACHIEVEMENT_LIST "${CMAKE_CURRENT_SOURCE_DIR}/achievements/list.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${DRAKENGARD2_ACHIEVEMENT_LIST}")
+file(READ "${DRAKENGARD2_ACHIEVEMENT_LIST}" DRAKENGARD2_ACHIEVEMENTS HEX)
+string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," DRAKENGARD2_ACHIEVEMENTS "${DRAKENGARD2_ACHIEVEMENTS}")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/gen/achievement_list.h" CONTENT
+"/* Generated from achievements/list.json by CMakeLists.txt. */
+static const char kAchievementList[] = {${DRAKENGARD2_ACHIEVEMENTS}0};
+" @ONLY)
 if(WIN32)
     # The icon (an original drawing, tools/make_icon.py) and the version block.
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/res/app.rc" PROPERTIES

@@ -134,6 +134,39 @@ still need a save from there. A save's file cannot be edited to make one:
 its body is enciphered in 8-byte blocks under a key of its own, with a
 hash over it, and the game calls a changed one corrupted.
 
+### Achievements
+
+A test run keeps no unlocks: its settings file is the null device, and the
+runtime then writes no `achievements.json` (`PS2X_ACHIEVEMENTS_FILE=<file>`
+names one to see what a run would write). Every run the bot, a pad script or
+a poke drives is a casual one. What happens is in the log:
+
+```
+[achievements] Drakengard 2 (USA, SLUS-21373): 141 rules checked, 0 of 141 entries unlocked before (0 of 835 points), 163 listed; unlocks are not kept in this run
+[achievements] unlocks are casual ones from here on: test
+[achievements] t=45.51s a save was loaded: the rules start over
+[achievements] t=513.03s unlocked 100 "Before the First Verse" (5 points), casual: test
+```
+
+The first run of "The bot, and a save to start from" unlocks 100 at 513 s,
+when the results screen of the opening mission has been left; the second
+unlocks 101 at 576 s, after the two scenes that close Verse 1; a run that
+loads either save unlocks nothing as it loads.
+
+| Variable | Effect |
+|---|---|
+| `DRAKENGARD2_ACHIEVEMENT_WATCH=1` | says each change of the words the rules read, as `[watch] t=<s> <what> <before> -> <after>`: the story's step table (`step[row][column]`), route words and chapter byte, the endings, the party, each character's level, each weapon's record, the kills, the mission that runs, a jump of the play time, each call of the save's loader. `=2` adds what changes all through a fight: the mission's kills, a fall of the health gauge, the mission's clock starting again |
+| `DRAKENGARD2_ACHIEVEMENT_LOADS=0` | the save's loader is not hooked, to see that the rules' own guard keeps a load from unlocking anything |
+| `PS2X_ACHIEVEMENTS_ALL=1` | every entry of the list is on, those not yet seen to fire too |
+| `PS2X_ACHIEVEMENT_LIST=<file>` | that list in the place of the program's: `tools/make_achievements.py --proof <file>` writes one with every entry on and a few test entries, rules of the same kinds with numbers Chapter 1 reaches |
+| `PS2X_ACHIEVEMENT_PREVIEW=<id>[@<s>]` | the pop-up of that entry at that time, with nothing unlocked; with `PS2X_WINDOW_DUMP=1` and `PS2X_FRAME_DUMP_AT` a few seconds later it is in `w_<time>.png` |
+
+An entry is turned on in `tools/make_achievements.py` (`KINDS`) once a run
+has shown its kind of rule firing at the right moment, once, and a load of a
+save past that moment unlocking nothing; [ACHIEVEMENTS.md](ACHIEVEMENTS.md)
+says which are. The launcher's panel opens for a test with
+`DRAKENGARD2_LAUNCHER_OPEN=achievements`.
+
 ## The launcher and the setup
 
 Both open hidden for a test, so that nothing appears on the screen, and save

@@ -57,6 +57,13 @@ namespace drakengard2
     // Once a vertical blank; `scene` as sceneDrawn says.
     void cheatsFrame(uint8_t *rdram, bool scene);
 
+    // src/achievements.cpp: the list of achievements handed to the runtime,
+    // which checks its rules (src/game_settings.h has where the list comes
+    // from), and the load of a save heard.
+    void installAchievements(PS2Runtime &runtime);
+    // Once a vertical blank, the game's menus and movies included.
+    void achievementsFrame(const uint8_t *rdram, int64_t tick);
+
     // src/debug: aids for following what the game does, each off unless its
     // environment variable is set (docs/DEBUGGING.md).
     void installStripsLog(PS2Runtime &runtime);  // DRAKENGARD2_STRIPS

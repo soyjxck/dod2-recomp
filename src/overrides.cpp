@@ -6,6 +6,7 @@
 //   src/prompts.cpp        the pictures of buttons, for the device in use
 //   src/intro.cpp          past the logos and the opening movie, if asked
 //   src/cheats.cpp         cheats, off unless the settings turn one on
+//   src/achievements.cpp   achievements: the list's rules, a save's load
 //   src/settings_rows.cpp  the game's lines in the settings menu
 //   src/bot.cpp            a player for test runs
 //   src/debug/             aids for following what the game does
@@ -39,6 +40,7 @@ namespace
                 drakengard2::botTick(rdram, runtime, tick, scene);
                 drakengard2::cheatsFrame(rdram, scene);
                 ps2x::native::frame(tick);
+                drakengard2::achievementsFrame(rdram, tick);
             }
         }
         g_vblankHandler(rdram, ctx, runtime);
@@ -58,6 +60,7 @@ namespace
         ps2x::native::install(runtime, "DRAKENGARD2_NATIVE", "on");
         installIntro(runtime);
         installCheats(runtime);
+        installAchievements(runtime);
         installStripsLog(runtime);
         installRamDumps(runtime);
         installScriptTrace(runtime);

@@ -79,7 +79,8 @@ recomplauncher.json, which comes with each release:
 - They bring each new release themselves, so our launcher does not check
   for updates while one of them started it (they set RECOMPLAUNCHER=1).
   Your game, your saves and your settings.ini stay as they are.
-- Their Saves page backs up the memory cards, game\mc0 and game\mc1.
+- Their Saves page backs up the memory cards, game\mc0 and game\mc1, and
+  achievements.json, what you have unlocked.
 
 "drakengard2.exe --prepare --game=<the .iso or the folder>" is that install
 from a command prompt: it prints its progress as "progress <0 to 1> <step>"
@@ -105,6 +106,9 @@ opening movie, read from your installed copy.
   Reset its own again. Graphics API is what the picture is drawn through:
   each draws the same picture, so it is one to change only if the game has
   trouble with your graphics card.
+- Achievements lists the port's achievements for the game, the ones you
+  have unlocked and when, and how far along you are (see Achievements,
+  below). Under the word is how many you have.
 - When a newer release is out, "Update to ..." appears at the bottom:
   Install Update downloads it and replaces the program's files. Your
   installed game, your saves and your settings are not touched. To find
@@ -228,6 +232,36 @@ takes effect at once. It does nothing yet in the missions flown on the
 dragon.
 
 
+Achievements
+------------
+
+The port has achievements for the game: one for each verse of the story,
+one for each weapon raised to its last level and a few for how many you
+have raised, for Nowe's level and for the enemies killed. More are
+written, for the chapters and the endings among others, and are turned on
+once each kind has been tried in the game: a newer release brings them.
+
+One is unlocked the moment you do what it asks, and a note slides in at the
+top right of the picture: a cup, its title, what it was for and its points.
+Achievement Pop-ups, on the System page of the settings, turns the note off;
+the achievement is unlocked all the same. Achievements, in the launcher's
+menu, has the whole list.
+
+An achievement is for something you do while the port is watching, so loading
+a save unlocks nothing, whatever the save holds: a game you began before this
+release earns the achievements from where it stands, not for what is behind
+it.
+
+With a cheat on (the Cheats page), what you unlock is kept as casual: the
+launcher lists it with that word, and the note says so. It stays that way for
+the rest of that run of the game, also once the cheat is turned off again. A
+casual achievement becomes a plain one the next time you do the same in a run
+with no cheat on.
+
+What you have unlocked is in achievements.json, beside drakengard2.exe. Copy
+that file to keep or move it; it is plain text, a line an achievement.
+
+
 Settings, saves and the log
 ---------------------------
 
@@ -244,14 +278,16 @@ Settings, saves and the log
   in it, under another name, is left alone.
 - Saves are the memory cards in game\mc0 and game\mc1. Copy those folders to
   keep or move your saves.
+- achievements.json, beside drakengard2.exe, is what you have unlocked
+  (Achievements, above). The program writes it at your first unlock.
 - When the game is started by a double click, what it would print goes to
   drakengard2.log beside drakengard2.exe, and the run before it is kept as
   drakengard2.prev.log. Those files help with a bug report. If the game
   closes by itself, the end of that file says why, in lines that begin
   with [crash].
 - To update by hand instead of from the launcher, unzip a newer release
-  over this folder. Your settings.ini, your saves and the installed game
-  are not in the zip, so they stay as they are.
+  over this folder. Your settings.ini, your saves, your achievements.json
+  and the installed game are not in the zip, so they stay as they are.
 
 To remove the game, delete this folder.
 

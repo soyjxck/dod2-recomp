@@ -10,6 +10,7 @@
 #include "ps2x_launcher.h"
 #include "runtime/ps2_lang.h" // TR_NOOP
 
+#include "achievement_list.h" // generated: kAchievementList, achievements/list.json
 #include "app_version.h"      // generated: DRAKENGARD2_VERSION_STRING
 #include "default_settings.h" // generated: kDefaultSettings, the settings.ini the port ships
 #include "game_settings.h"
@@ -54,6 +55,10 @@ int main(int argc, char *argv[])
     game.addSettingRows = &drakengard2::addSettingRows;
     game.keyArt = &keyArt;
     game.defaultSettings = kDefaultSettings;
+    // The list of achievements: the launcher's panel reads it, and the
+    // game's side of them is told here where it is (src/achievements.cpp).
+    game.achievements = kAchievementList;
+    drakengard2::setAchievementList(kAchievementList, DRAKENGARD2_VERSION_STRING);
     game.repository = "soyjxck/dod2-recomp";
 #if defined(DRAKENGARD2_NOAVX2)
     // The build for processors without AVX2 (CMakeLists.txt). A release has

@@ -39,7 +39,13 @@ namespace drakengard2
     void setButtonPrompts(const std::string &asked);
 
     // [cheats] infinite_health: the player's health is put back as it falls.
+    bool infiniteHealth();
     void setInfiniteHealth(bool on);
+
+    // The list of achievements (achievements/list.json, as its text) and
+    // the port's version, from src/main.cpp, which has both from the build:
+    // before the game starts. Both must stay where they are.
+    void setAchievementList(const char *json, const char *version);
 
     // The game's own lines for the settings menu (ps2x::addSettingRow), added
     // once: by the launcher before it opens, else as the game starts.
