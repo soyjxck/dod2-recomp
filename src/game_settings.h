@@ -35,7 +35,7 @@ namespace drakengard2
     void setFieldOfView(float percent);
 
     // [input] prompts: whose buttons the game shows. auto (by the device in
-    // use), playstation, xbox or keyboard.
+    // use), playstation, xbox, switch or keyboard.
     void setButtonPrompts(const std::string &asked);
 
     // [cheats] infinite_health: the player's health is put back as it falls.

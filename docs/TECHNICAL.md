@@ -79,7 +79,7 @@ fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
 filter = linear      ; or nearest
 
 [input]              ; the keys bound to each button, the mouse, and
-prompts = auto       ; whose buttons the game shows: playstation, xbox, keyboard
+prompts = auto       ; whose buttons the game shows: playstation, xbox, switch, keyboard
 
 [audio]
 volume = 100
@@ -155,8 +155,8 @@ the short one.
 - **Button prompts** (`src/prompts.cpp`). The game uploads each button's
   picture afresh every time it draws it, from a copy in memory. The copies
   are found by a hash of their pixels and overwritten with pictures drawn
-  here for an Xbox pad or for the keys bound, by the device in use. None of
-  the game's art is in the port.
+  here for an Xbox pad, a Switch pad or the keys bound, by the device in
+  use. None of the game's art is in the port.
 - **Skip Intro** (`src/intro.cpp`), if `[game] skip_intro` asks. The start
   of the game is three of its tasks in turn: the logos, the opening movie,
   the title. The logo task is sent to its own last step as soon as its

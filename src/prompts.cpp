@@ -16,10 +16,13 @@
 // [input] prompts in settings.ini (DRAKENGARD2_PROMPTS):
 //   auto         by the device in use (the default): the game's own for a
 //                PlayStation pad or one of no known make, A B X Y (and LB,
-//                RB, LT, RT, LS, RS) for an Xbox pad, the bound keys for
-//                the keyboard and mouse
+//                RB, LT, RT, LS, RS) for an Xbox pad, B A Y X (and L, R,
+//                ZL, ZR, + and -) for a Nintendo Switch pad, the bound keys
+//                for the keyboard and mouse
 //   playstation  always the game's own
-//   xbox, keyboard
+//   xbox, switch, keyboard
+// A Switch pad's letters go by where the buttons sit, as the pad is read:
+// B is the lower one, where the game has cross.
 // The settings menu changes it while the game runs (src/settings_rows.cpp has
 // its line, drakengard2::setButtonPrompts is what the line calls).
 //
@@ -56,7 +59,7 @@ namespace
     constexpr uint32_t kRamSize = 0x02000000u;
     constexpr uint32_t kPaletteBytes = 64u;
 
-    enum Style { PlayStation, Xbox, Keyboard, kStyles };
+    enum Style { PlayStation, Xbox, Switch, Keyboard, kStyles };
 
     // The PS2 pad's buttons as the runtime's input names them (active-high masks).
     constexpr uint16_t kCross = 0x4000u, kCircle = 0x2000u, kSquare = 0x8000u, kTriangle = 0x1000u;
@@ -232,7 +235,7 @@ namespace
                 halfThickness, colour);
     }
 
-    // Capital letters, digits and a sign as strokes on a grid four wide and
+    // Capital letters, digits and two signs as strokes on a grid four wide and
     // six high (x to the right, y down): four digits a stroke, x y x y.
     struct Glyph
     {
@@ -277,6 +280,7 @@ namespace
         {'8', "103030414142423333131302020101103344444545363616160505040413"},
         {'9', "4313130202010110103030414145453636161605"},
         {'-', "0343"},
+        {'+', "03432125"},
     };
 
     // The distance to a letter drawn `size` high with its top left at (left, top).
@@ -553,7 +557,9 @@ namespace
     Art drawn(const Icon &icon, Style style)
     {
         Canvas canvas(static_cast<int>(icon.width), static_cast<int>(icon.height));
-        // (An Xbox pad's directional buttons and their marks stay the game's own.)
+        const bool nintendo = style == Switch;
+        // (An Xbox or a Switch pad's directional buttons and their marks stay
+        // the game's own.)
         if (icon.part == Directions)
             for (const DirectionKey &key : kDirectionKeys)
                 directionKey(canvas, key, 0.0f, 0.0f, false);
@@ -575,12 +581,16 @@ namespace
         }
         else if (icon.button == kL1 || icon.button == kR1 || icon.button == kL2 || icon.button == kR2)
         {
-            // LB, RB, LT, RT, on a bar the size of the game's own.
+            // LB, RB, LT, RT, on a bar the size of the game's own; L, R, ZL,
+            // ZR on a Switch pad.
             const float cx = 22.5f, cy = 10.0f;
             canvas.fill([&](float x, float y) { return box(x, y, cx, cy, 22.5f, 10.0f, 4.5f); }, kShadow, 0.55f);
             canvas.fill([&](float x, float y) { return box(x, y, cx, cy, 21.5f, 9.0f, 4.0f); }, kRim);
             canvas.fill([&](float x, float y) { return box(x, y, cx, cy, 20.0f, 7.5f, 3.0f); }, kFace);
-            const char *name = icon.button == kL1 ? "LB" : icon.button == kR1 ? "RB" : icon.button == kL2 ? "LT" : "RT";
+            const char *name = icon.button == kL1   ? (nintendo ? "L" : "LB")
+                               : icon.button == kR1 ? (nintendo ? "R" : "RB")
+                               : icon.button == kL2 ? (nintendo ? "ZL" : "LT")
+                                                    : (nintendo ? "ZR" : "RT");
             drawText(canvas, name, cx, cy, 10.0f, 1.1f, kLegend);
         }
         else if (icon.button == kL3 || icon.button == kR3)
@@ -591,6 +601,13 @@ namespace
             buttonFace(canvas, cx, cy, 10.0f);
             canvas.fill([&](float x, float y) { return std::fabs(disc(x, y, cx, cy, 5.5f)) - 0.6f; }, kRim);
             drawText(canvas, icon.button == kL3 ? "LS" : "RS", 30.0f, 11.0f, 9.0f, 1.0f, kLegend);
+        }
+        else if (nintendo && (icon.button == kStart || icon.button == kSelect))
+        {
+            // Plus and minus, where START and SELECT are.
+            const float cx = kButtonX + 1.0f, cy = kButtonY;
+            buttonFace(canvas, cx, cy, 8.4f);
+            drawText(canvas, icon.button == kStart ? "+" : "-", cx, cy, 9.0f, 1.0f, kLegend);
         }
         else if (icon.button == kStart)
         {
@@ -614,11 +631,13 @@ namespace
         {
             // By where the button sits: cross is the lower one (A), circle
             // the right (B), square the left (X), triangle the upper (Y).
+            // A Switch pad has B, A, Y and X there, and no colours.
             const int which = icon.button == kCross ? 0 : icon.button == kCircle ? 1 : icon.button == kSquare ? 2 : 3;
-            static constexpr char letters[] = "ABXY";
+            static constexpr char letters[] = "ABXY", switchLetters[] = "BAYX";
             static constexpr Colour colours[4] = {{{108, 196, 60}}, {{226, 62, 54}}, {{56, 138, 232}}, {{240, 196, 44}}};
             buttonFace(canvas, kButtonX, kButtonY, 9.6f);
-            drawText(canvas, std::string(1, letters[which]), kButtonX, kButtonY, 10.0f, 1.1f, colours[which]);
+            drawText(canvas, std::string(1, (nintendo ? switchLetters : letters)[which]), kButtonX, kButtonY, 10.0f, 1.1f,
+                     nintendo ? kLegend : colours[which]);
         }
         return quantised(canvas);
     }
@@ -680,11 +699,10 @@ namespace
                 {
                     if (!icon.art[PlayStation].made)
                         continue;
-                    if (icon.art[Xbox].made && hash == icon.art[Xbox].hash)
-                        shown = Xbox;
-                    else if (icon.art[Keyboard].made && hash == icon.art[Keyboard].hash)
-                        shown = Keyboard;
-                    else
+                    for (const Style drawnAs : {Xbox, Switch, Keyboard})
+                        if (shown == PlayStation && icon.art[drawnAs].made && hash == icon.art[drawnAs].hash)
+                            shown = drawnAs;
+                    if (shown == PlayStation)
                         continue;
                     // Which of two drawn alike a moved copy was cannot be
                     // told from it, and it is left as it is.
@@ -723,7 +741,11 @@ namespace
     int askedBy(const std::string &value)
     {
         const std::string setting = ps2x::settings_detail::lowered(value);
-        return setting == "auto" ? -1 : setting == "xbox" ? Xbox : setting == "keyboard" ? Keyboard : PlayStation;
+        return setting == "auto"       ? -1
+               : setting == "xbox"     ? Xbox
+               : setting == "switch"   ? Switch
+               : setting == "keyboard" ? Keyboard
+                                       : PlayStation;
     }
 
     Style wanted()
@@ -737,7 +759,13 @@ namespace
         if (device < 0)
             return PlayStation;
         const std::string name = ps2x::settings_detail::lowered(ps2xInputDeviceName());
-        return name.find("xbox") != std::string::npos || name.find("xinput") != std::string::npos ? Xbox : PlayStation;
+        const auto named = [&name](const char *word) { return name.find(word) != std::string::npos; };
+        if (named("xbox") || named("xinput"))
+            return Xbox;
+        // ("Pro Controller" and no more is what the Switch's own pad calls itself.)
+        if (named("nintendo") || named("switch") || named("joy-con") || name == "pro controller")
+            return Switch;
+        return PlayStation;
     }
 
     void frame(uint8_t *rdram)
@@ -752,8 +780,9 @@ namespace
         locate(rdram);
         for (Icon &icon : g_icons)
         {
-            // An Xbox pad's directional buttons look like the game's own.
-            const Style target = style == Xbox && icon.part != Button ? PlayStation : style;
+            // An Xbox pad's directional buttons look like the game's own,
+            // and a Switch pad's.
+            const Style target = (style == Xbox || style == Switch) && icon.part != Button ? PlayStation : style;
             for (size_t n = 0; n < icon.places.size();)
             {
                 // A copy is written to only while it still holds what was

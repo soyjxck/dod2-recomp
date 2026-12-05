@@ -134,7 +134,7 @@ void drakengard2::addSettingRows()
         row.label = "Button Prompts";
         row.description = "The buttons the game shows. Automatic follows the controller or the keyboard in use.";
         row.choices = {{"auto", "Automatic"}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
-                       {"keyboard", "Keyboard and Mouse"}};
+                       {"switch", "Nintendo Switch"}, {"keyboard", "Keyboard and Mouse"}};
         row.apply = &drakengard2::setButtonPrompts;
         ps2x::addSettingRow(std::move(row));
     }

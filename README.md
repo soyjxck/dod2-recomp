@@ -169,9 +169,9 @@ Known issues:
 - With the wider view on, movies, menus and screens of text stay 4:3; and a
   scene the game holds still as it ends (a defeat, before GAME OVER) is shown
   squeezed for a second or two.
-- With button prompts for an Xbox pad or the keyboard, the few lines that
-  name a button in words ("Press the START button to skip.") stay as the
-  game has them.
+- With button prompts for an Xbox or a Switch pad or the keyboard, the few
+  lines that name a button in words ("Press the START button to skip.")
+  stay as the game has them.
 - The game runs at its own frame rate; there is no higher one.
 - With the software renderer, 3D scenes run at about real time and no
   faster.

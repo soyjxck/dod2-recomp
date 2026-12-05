@@ -116,10 +116,12 @@ has the focus; Alt+Tab gives it back.
 
 The buttons pictured in the game's menus and lessons follow what you are
 playing with: the PlayStation symbols, A B X Y (and LB, RB, LT, RT) for an
-Xbox controller, or your keys and mouse buttons. Button Prompts in the
-settings fixes them to one kind (a controller that Steam presents as an
-Xbox one shows as one). The few lines that name a button in words ("Press
-the START button to skip.") stay as they are.
+Xbox controller, B A Y X (and L, R, ZL, ZR, + and -) for a Nintendo
+Switch one, or your keys and mouse buttons. The letters go by where a
+button sits, so B is the lower one on a Switch controller. Button Prompts
+in the settings fixes them to one kind (a controller that Steam presents
+as an Xbox one shows as one). The few lines that name a button in words
+("Press the START button to skip.") stay as they are.
 
 In the game, F2, or both sticks pressed in together, opens the same
 settings over the picture. Up and down pick a line, left and right change
