@@ -1,0 +1,187 @@
+# drakengard2: the game's own text in the launcher, the setup and the settings menu, for translators.
+# Written by PS2Recomp's tools/lang.py from the source; docs/TRANSLATING.md says how to use it.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: drakengard2\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.cpp
+msgid "Drakengard 2"
+msgstr ""
+
+#: src/main.cpp
+msgid "This port of the game."
+msgstr ""
+
+#: src/main.cpp
+msgid "© 2026 soyjxck and the dod2-recomp contributors. MIT."
+msgstr ""
+
+#: src/main.cpp
+msgid "The recompiler and the runtime this is built on."
+msgstr ""
+
+#: src/main.cpp
+msgid "ran-j and its contributors; our fork, soyjxck/PS2Recomp. GPL-3.0."
+msgstr ""
+
+#: src/main.cpp
+msgid "Its fork of PS2Recomp gave the compiler for VU1 programs and several recompiler fixes."
+msgstr ""
+
+#: src/main.cpp
+msgid "The reference for how the hardware behaves."
+msgstr ""
+
+#: src/main.cpp
+msgid "The map of the game's functions."
+msgstr ""
+
+#: src/main.cpp
+msgid "The window of the game, and this one."
+msgstr ""
+
+#: src/main.cpp
+msgid "zlib licence."
+msgstr ""
+
+#: src/main.cpp
+msgid "This launcher, the setup and the settings menu in the game."
+msgstr ""
+
+#: src/main.cpp
+msgid "MIT; zlib licence."
+msgstr ""
+
+#: src/main.cpp
+msgid "The typeface of this launcher and of the setup."
+msgstr ""
+
+#: src/main.cpp
+msgid "© 2016 The Inter Project Authors. SIL Open Font License 1.1."
+msgstr ""
+
+#: src/main.cpp
+msgid "The game's movies."
+msgstr ""
+
+#: src/main.cpp
+msgid "Vulkan, where the picture is drawn through it."
+msgstr ""
+
+#: src/main.cpp
+msgid "Apache-2.0 or MIT; MIT."
+msgstr ""
+
+#: src/main.cpp
+msgid "The icons of the two links below."
+msgstr ""
+
+#: src/main.cpp
+msgid "GitHub's mark, © GitHub Inc., MIT; Ko-fi's icon, CC0."
+msgstr ""
+
+#: src/main.cpp
+msgid "The full notices and each licence's text are beside the game, in THIRD_PARTY_NOTICES.txt and the licenses folder. This project is not affiliated with or endorsed by Square Enix or Sony Interactive Entertainment."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "The shape of the picture. Automatic is the shape of the window, or of the screen in full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Automatic"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Widescreen"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "More of the Scene"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Stretched"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "HUD"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "With the wider scene, the gauges, the map and the text over it: in the shape they were made, or as wide as the picture."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Original Shape"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Field of View"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "How much of the scene is seen across and up: 120% is a fifth more than the game's own."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Original"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Renderer"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "What draws the picture: the graphics card, or the processor alone."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Graphics Card"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Software"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Button Prompts"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "The buttons the game shows. Automatic follows the controller or the keyboard in use."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Keyboard and Mouse"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Skip Intro"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Start at the title screen: the logos are left out and the opening movie is cut short as it begins."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Cheats"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Infinite Health"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "A cheat. On foot, your health is put back whenever it falls; enemies are hurt as usual. It does nothing yet in the missions flown on the dragon."
+msgstr ""

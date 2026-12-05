@@ -121,6 +121,24 @@ while starting the game to open the launcher all the same.
 "drakengard2.exe --play" also starts the game at once.
 
 
+Languages
+---------
+
+The launcher, the setup and the settings menu come in English, Russian,
+Spanish and French. The first time the program opens it asks which, with
+the language your system is set to picked if it is one of the four.
+Interface Language, on the System page of the settings, changes it later,
+at once; Auto there follows the system's language. The game itself, its
+text, its menus and its voices, is as it is on the disc: in English.
+
+The translations are the files in the "lang" folder beside
+drakengard2.exe. They are first versions: only the Russian sentences that
+the launcher shares with Drakengard 3 Recompiled's have been read by a
+native speaker. A correction is welcome, and so is another language; a
+translation is two text files that can be tried without building anything.
+How: https://github.com/soyjxck/dod2-recomp/blob/main/docs/TRANSLATING.md
+
+
 Playing
 -------
 
@@ -164,12 +182,12 @@ as an Xbox one shows as one). The few lines that name a button in words
 ("Press the START button to skip.") stay as they are.
 
 In the game, F2, or both sticks pressed in together, opens the same
-settings over the picture. Up and down pick a line, left and right change
-it, L1 and R1 (Q and E) turn the page, and circle, START or F2 closes. The
-game waits while the menu is open. What you change is saved to
-settings.ini; a line marked "next start" takes effect when the game is
-started again. The last line of every page is Quit to Desktop, which asks
-before it closes the game.
+settings over the picture, in the language the launcher is in. Up and down
+pick a line, left and right change it, L1 and R1 (Q and E) turn the page,
+and circle, START or F2 closes. The game waits while the menu is open. What
+you change is saved to settings.ini; a line marked "next start" takes
+effect when the game is started again. The last line of every page is Quit
+to Desktop, which asks before it closes the game.
 
 Four lines of the settings that are about the program more than the game:
 
@@ -221,6 +239,9 @@ Settings, saves and the log
   settings.default.ini is those same settings as the package has them, to
   read or to copy a line from: the program does not read it, and a newer
   release brings a newer one, with any setting that is new in it.
+- The "lang" folder holds the translations of the launcher, the setup and
+  the settings menu. A newer release brings newer ones; a file of your own
+  in it, under another name, is left alone.
 - Saves are the memory cards in game\mc0 and game\mc1. Copy those folders to
   keep or move your saves.
 - When the game is started by a double click, what it would print goes to

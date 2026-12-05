@@ -76,6 +76,9 @@ What the port adds to the game:
 - any controller, or keyboard and mouse with the mouse as the camera's stick;
 - button prompts that follow the device in use;
 - a settings menu in the game (F2);
+- the launcher, the setup and that menu in English, Russian, Spanish and
+  French, with more languages a text file away
+  ([docs/TRANSLATING.md](docs/TRANSLATING.md));
 - a setting that starts the game at its title screen, past the logos and
   the opening movie;
 - cheats for those who want them, off until turned on: infinite health.
@@ -125,7 +128,9 @@ as well: a release carries the `recomplauncher.json` they read, and
 
 [docs/PLAYING.md](docs/PLAYING.md) is the player's guide: the launcher, the
 controls, the settings, where the saves are. A release ships it as its
-README.
+README. [docs/TRANSLATING.md](docs/TRANSLATING.md) is for translators: how
+to correct the Russian, the Spanish or the French of the launcher, the
+setup and the settings menu, which are first versions, or to add a language.
 
 ## Building
 

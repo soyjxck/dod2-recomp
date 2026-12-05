@@ -151,6 +151,13 @@ The paths are whole ones: the program goes into the install's folder before
 it reads them. The first line installs from the disc image and stays on the
 Installed page (end it there), a PNG of each page in `work/setup_<n>.png`;
 the second opens the launcher's Settings and saves `work/launcher_0.png`.
+Both are in the system's language where there is a translation for it:
+`PS2X_UI_LANGUAGE=en` (or `ru`, `es`, `fr`) in the environment says which,
+and `DRAKENGARD2_LAUNCHER_OPEN=language` shows the page that asks a player
+at the first start, which a hidden or driven window is otherwise spared. A
+build in the tree has no `lang` folder beside it:
+`PS2X_LANG_DIR="$PWD/lang;$PWD/PS2Recomp/lang"` (a colon between them on a
+Mac) has it read the catalogues of the two trees.
 `DRAKENGARD2_LAUNCHER_KEYS=Down,Down,Right` presses keys in it, and
 `DRAKENGARD2_LAUNCHER_AUTO=play` presses Play: with `PS2X_EXIT_AT=<s>`,
 `PS2X_TURBO=1` and `PS2X_VOLUME=0` in the environment the game it starts runs

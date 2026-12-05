@@ -1,0 +1,187 @@
+# drakengard2: the game's own text in the launcher, the setup and the settings menu, in Spanish.
+# docs/TRANSLATING.md says how the file works; corrections are welcome as a pull request.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: drakengard2\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.cpp
+msgid "Drakengard 2"
+msgstr "Drakengard 2"
+
+#: src/main.cpp
+msgid "This port of the game."
+msgstr "Este port del juego."
+
+#: src/main.cpp
+msgid "© 2026 soyjxck and the dod2-recomp contributors. MIT."
+msgstr "© 2026 soyjxck y los colaboradores de dod2-recomp. MIT."
+
+#: src/main.cpp
+msgid "The recompiler and the runtime this is built on."
+msgstr "El recompilador y el entorno de ejecución sobre los que se construye este port."
+
+#: src/main.cpp
+msgid "ran-j and its contributors; our fork, soyjxck/PS2Recomp. GPL-3.0."
+msgstr "ran-j y sus colaboradores; nuestro fork, soyjxck/PS2Recomp. GPL-3.0."
+
+#: src/main.cpp
+msgid "Its fork of PS2Recomp gave the compiler for VU1 programs and several recompiler fixes."
+msgstr "Su fork de PS2Recomp aportó el compilador de programas de VU1 y varias correcciones del recompilador."
+
+#: src/main.cpp
+msgid "The reference for how the hardware behaves."
+msgstr "La referencia de cómo se comporta el hardware."
+
+#: src/main.cpp
+msgid "The map of the game's functions."
+msgstr "El mapa de las funciones del juego."
+
+#: src/main.cpp
+msgid "The window of the game, and this one."
+msgstr "La ventana del juego, y esta."
+
+#: src/main.cpp
+msgid "zlib licence."
+msgstr "Licencia zlib."
+
+#: src/main.cpp
+msgid "This launcher, the setup and the settings menu in the game."
+msgstr "Este lanzador, el instalador y el menú de ajustes dentro del juego."
+
+#: src/main.cpp
+msgid "MIT; zlib licence."
+msgstr "MIT; licencia zlib."
+
+#: src/main.cpp
+msgid "The typeface of this launcher and of the setup."
+msgstr "La tipografía de este lanzador y del instalador."
+
+#: src/main.cpp
+msgid "© 2016 The Inter Project Authors. SIL Open Font License 1.1."
+msgstr "© 2016 The Inter Project Authors. SIL Open Font License 1.1."
+
+#: src/main.cpp
+msgid "The game's movies."
+msgstr "Los vídeos del juego."
+
+#: src/main.cpp
+msgid "Vulkan, where the picture is drawn through it."
+msgstr "Vulkan, cuando la imagen se dibuja con él."
+
+#: src/main.cpp
+msgid "Apache-2.0 or MIT; MIT."
+msgstr "Apache-2.0 o MIT; MIT."
+
+#: src/main.cpp
+msgid "The icons of the two links below."
+msgstr "Los iconos de los dos enlaces de abajo."
+
+#: src/main.cpp
+msgid "GitHub's mark, © GitHub Inc., MIT; Ko-fi's icon, CC0."
+msgstr "La marca de GitHub, © GitHub Inc., MIT; el icono de Ko-fi, CC0."
+
+#: src/main.cpp
+msgid "The full notices and each licence's text are beside the game, in THIRD_PARTY_NOTICES.txt and the licenses folder. This project is not affiliated with or endorsed by Square Enix or Sony Interactive Entertainment."
+msgstr "Los avisos completos y el texto de cada licencia están junto al juego, en THIRD_PARTY_NOTICES.txt y en la carpeta licenses. Este proyecto no está afiliado a Square Enix ni a Sony Interactive Entertainment, ni cuenta con su respaldo."
+
+#: src/settings_rows.cpp
+msgid "The shape of the picture. Automatic is the shape of the window, or of the screen in full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3."
+msgstr "La forma de la imagen. Automático es la forma de la ventana, o de la pantalla en pantalla completa. Con Pantalla ancha activada, las escenas la llenan y los menús y los vídeos se quedan en 4:3."
+
+#: src/settings_rows.cpp
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/settings_rows.cpp
+msgid "Widescreen"
+msgstr "Pantalla ancha"
+
+#: src/settings_rows.cpp
+msgid "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched."
+msgstr "En una imagen más ancha que 4:3: más escena a los lados, o la imagen 4:3 estirada."
+
+#: src/settings_rows.cpp
+msgid "More of the Scene"
+msgstr "Más escena"
+
+#: src/settings_rows.cpp
+msgid "Stretched"
+msgstr "Estirar"
+
+#: src/settings_rows.cpp
+msgid "HUD"
+msgstr "HUD"
+
+#: src/settings_rows.cpp
+msgid "With the wider scene, the gauges, the map and the text over it: in the shape they were made, or as wide as the picture."
+msgstr "Con la escena ampliada, los indicadores, el mapa y el texto que van encima: con la forma con la que se hicieron, o tan anchos como la imagen."
+
+#: src/settings_rows.cpp
+msgid "Original Shape"
+msgstr "Forma original"
+
+#: src/settings_rows.cpp
+msgid "Field of View"
+msgstr "Campo de visión"
+
+#: src/settings_rows.cpp
+msgid "How much of the scene is seen across and up: 120% is a fifth more than the game's own."
+msgstr "Cuánta escena se ve a lo ancho y a lo alto: 120% es una quinta parte más que en el juego original."
+
+#: src/settings_rows.cpp
+msgid "Original"
+msgstr "Original"
+
+#: src/settings_rows.cpp
+msgid "Renderer"
+msgstr "Renderizador"
+
+#: src/settings_rows.cpp
+msgid "What draws the picture: the graphics card, or the processor alone."
+msgstr "Qué dibuja la imagen: la tarjeta gráfica, o solo el procesador."
+
+#: src/settings_rows.cpp
+msgid "Graphics Card"
+msgstr "Tarjeta gráfica"
+
+#: src/settings_rows.cpp
+msgid "Software"
+msgstr "Software"
+
+#: src/settings_rows.cpp
+msgid "Button Prompts"
+msgstr "Iconos de botones"
+
+#: src/settings_rows.cpp
+msgid "The buttons the game shows. Automatic follows the controller or the keyboard in use."
+msgstr "Los botones que muestra el juego. Automático sigue al mando o al teclado que se esté usando."
+
+#: src/settings_rows.cpp
+msgid "Keyboard and Mouse"
+msgstr "Teclado y ratón"
+
+#: src/settings_rows.cpp
+msgid "Skip Intro"
+msgstr "Saltar introducción"
+
+#: src/settings_rows.cpp
+msgid "Start at the title screen: the logos are left out and the opening movie is cut short as it begins."
+msgstr "Empieza en la pantalla de título: se omiten los logotipos y el vídeo de apertura se corta nada más empezar."
+
+#: src/settings_rows.cpp
+msgid "Cheats"
+msgstr "Trucos"
+
+#: src/settings_rows.cpp
+msgid "Infinite Health"
+msgstr "Salud infinita"
+
+#: src/settings_rows.cpp
+msgid "A cheat. On foot, your health is put back whenever it falls; enemies are hurt as usual. It does nothing yet in the missions flown on the dragon."
+msgstr "Un truco. A pie, tu salud se repone cada vez que baja; los enemigos reciben daño como siempre. Todavía no hace nada en las misiones a lomos del dragón."

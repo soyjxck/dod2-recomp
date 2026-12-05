@@ -8,6 +8,7 @@
 //
 // as tools/play.sh, tools/run_test.sh and the recording scripts start it.
 #include "ps2x_launcher.h"
+#include "runtime/ps2_lang.h" // TR_NOOP
 
 #include "app_version.h"      // generated: DRAKENGARD2_VERSION_STRING
 #include "default_settings.h" // generated: kDefaultSettings, the settings.ini the port ships
@@ -29,8 +30,13 @@ namespace
 
 int main(int argc, char *argv[])
 {
+    // What is said here in words is said in English, and the launcher shows
+    // it in the player's language (runtime/ps2_lang.h): TR_NOOP marks it for
+    // lang/drakengard2.pot, the list the translations in lang/ are made from
+    // (docs/TRANSLATING.md). After a change to any of it:
+    // python PS2Recomp/tools/lang.py update --game .
     ps2x::launcher::Game game;
-    game.name = "Drakengard 2";
+    game.name = TR_NOOP("Drakengard 2");
     game.titleWord = "DRAKENGARD";
     game.titleMark = "2";
     game.program = "drakengard2";
@@ -61,25 +67,28 @@ int main(int argc, char *argv[])
     // THIRD_PARTY_NOTICES.md lists, in fewer words; keep the three in step.
     // ("\xC2\xA9" is the copyright sign.)
     game.credits = {
-        {"Drakengard 2 Recompiled", "This port of the game.",
-         "\xC2\xA9 2026 soyjxck and the dod2-recomp contributors. MIT."},
-        {"PS2Recomp", "The recompiler and the runtime this is built on.",
-         "ran-j and its contributors; our fork, soyjxck/PS2Recomp. GPL-3.0."},
-        {"DQ8-Recompiled", "Its fork of PS2Recomp gave the compiler for VU1 programs and several recompiler fixes.", ""},
-        {"PCSX2", "The reference for how the hardware behaves.", ""},
-        {"Ghidra, ghidra-emotionengine-reloaded", "The map of the game's functions.", ""},
-        {"raylib, GLFW", "The window of the game, and this one.", "zlib licence."},
-        {"Dear ImGui, rlImGui", "This launcher, the setup and the settings menu in the game.", "MIT; zlib licence."},
-        {"Inter", "The typeface of this launcher and of the setup.",
-         "\xC2\xA9 2016 The Inter Project Authors. SIL Open Font License 1.1."},
-        {"FFmpeg", "The game's movies.", "LGPL-2.1-or-later."},
-        {"Vulkan-Headers, volk", "Vulkan, where the picture is drawn through it.", "Apache-2.0 or MIT; MIT."},
-        {"Octicons, Simple Icons", "The icons of the two links below.",
-         "GitHub's mark, \xC2\xA9 GitHub Inc., MIT; Ko-fi's icon, CC0."},
+        {"Drakengard 2 Recompiled", TR_NOOP("This port of the game."),
+         TR_NOOP("\xC2\xA9 2026 soyjxck and the dod2-recomp contributors. MIT.")},
+        {"PS2Recomp", TR_NOOP("The recompiler and the runtime this is built on."),
+         TR_NOOP("ran-j and its contributors; our fork, soyjxck/PS2Recomp. GPL-3.0.")},
+        {"DQ8-Recompiled",
+         TR_NOOP("Its fork of PS2Recomp gave the compiler for VU1 programs and several recompiler fixes."), ""},
+        {"PCSX2", TR_NOOP("The reference for how the hardware behaves."), ""},
+        {"Ghidra, ghidra-emotionengine-reloaded", TR_NOOP("The map of the game's functions."), ""},
+        {"raylib, GLFW", TR_NOOP("The window of the game, and this one."), TR_NOOP("zlib licence.")},
+        {"Dear ImGui, rlImGui", TR_NOOP("This launcher, the setup and the settings menu in the game."),
+         TR_NOOP("MIT; zlib licence.")},
+        {"Inter", TR_NOOP("The typeface of this launcher and of the setup."),
+         TR_NOOP("\xC2\xA9 2016 The Inter Project Authors. SIL Open Font License 1.1.")},
+        {"FFmpeg", TR_NOOP("The game's movies."), "LGPL-2.1-or-later."},
+        {"Vulkan-Headers, volk", TR_NOOP("Vulkan, where the picture is drawn through it."),
+         TR_NOOP("Apache-2.0 or MIT; MIT.")},
+        {"Octicons, Simple Icons", TR_NOOP("The icons of the two links below."),
+         TR_NOOP("GitHub's mark, \xC2\xA9 GitHub Inc., MIT; Ko-fi's icon, CC0.")},
     };
-    game.creditsNote = "The full notices and each licence's text are beside the game, in THIRD_PARTY_NOTICES.txt and the "
-                       "licenses folder. This project is not affiliated with or endorsed by Square Enix or Sony "
-                       "Interactive Entertainment.";
+    game.creditsNote = TR_NOOP("The full notices and each licence's text are beside the game, in "
+                               "THIRD_PARTY_NOTICES.txt and the licenses folder. This project is not affiliated with or "
+                               "endorsed by Square Enix or Sony Interactive Entertainment.");
     // The footer's links: the port's page, and .github/FUNDING.yml's.
     game.githubUrl = "https://github.com/soyjxck/dod2-recomp";
     game.kofiUrl = "https://ko-fi.com/soyjack";

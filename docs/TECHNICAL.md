@@ -47,6 +47,18 @@ drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the 
   (`RECOMPLAUNCHER=1`) makes no update check. A package carries the file,
   and no `settings.ini`, which an update unpacked over the folder would put
   in the place of the player's.
+- **The language** of the setup, the launcher and the settings menu in the
+  game is the player's where there is a translation: gettext catalogues,
+  read from the `lang` folder beside the program, with the English of the
+  source as the key and as what shows where a catalogue has no line. The
+  mechanism is the fork's (`runtime/ps2_lang.h`); the library's catalogues
+  are `PS2Recomp/lang/<code>.po`, the game's own text (the lines of
+  `src/settings_rows.cpp`, the credits of `src/main.cpp`) is marked there
+  and translated in `lang/<code>.po` here, and a package carries the two as
+  `lang/ps2x` and `lang/drakengard2`. The first window a player sees asks
+  which language, and `[launcher] language` keeps the answer.
+  [TRANSLATING.md](TRANSLATING.md) is the translators' page, and says how
+  the lists are kept in step with the source.
 - **The picture** behind both is a frame of the opening movie, decoded from
   the player's `game/D_MOVIE.BIN` as the window opens (`keyArt` in
   `src/main.cpp`). Nothing of the game ships with the port.
@@ -101,6 +113,7 @@ skip_intro = off     ; on starts at the title screen, past the logos and the ope
 [launcher]
 show = on            ; off starts the game at once
 updates = on         ; off never asks GitHub for a newer release
+language =           ; auto, en, ru, es, fr: the launcher's, the setup's and the settings menu's; empty asks
 
 [cheats]
 infinite_health = off ; on puts the player's health back as it falls
@@ -115,7 +128,8 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and so are `[game]`
 (`DRAKENGARD2_SKIP_INTRO`) and `[cheats]`
 (`DRAKENGARD2_CHEAT_HEALTH`); `[launcher]` is the launcher's
-(`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`).
+(`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`, and `PS2X_UI_LANGUAGE`
+for `language`, which the settings menu in the game goes by as well).
 
 `api` is read when the window is made, so a change waits for the next start.
 OpenGL draws in raylib's window as it always did. Direct3D 12 and Vulkan

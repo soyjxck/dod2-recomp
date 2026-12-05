@@ -42,6 +42,7 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `config/entry_points.toml`, `config/sdk_stubs.toml` | made by `tools/recompile.sh` and `tools/identify_sdk.py`, kept in git so a build does not need Ghidra |
 | `settings.ini` | the settings a release starts with: the build puts it into the program, which writes it where a player has none and goes back to it for Restore Defaults; a package carries it as `settings.default.ini` |
 | `recomplauncher.json` | what RecompLauncher and Quiver Launcher read to set the port up, start it and change its settings; a package carries it |
+| `lang/` | the game's own text in the launcher, the setup and the settings menu, for translators: `drakengard2.pot`, the list of its strings (made by `PS2Recomp/tools/lang.py update --game .` from the `TR_NOOP` marks in `src/`), and a catalogue for each language. The library's own strings and catalogues are in `PS2Recomp/lang/`. A package carries both ([docs/TRANSLATING.md](docs/TRANSLATING.md)) |
 | `tools/` | build, record, package, test and debugging scripts; `tools/scripts/*.pad` are button scripts for test runs |
 | `docs/` | the player's guide, building, technical notes, debugging, history |
 | `licenses/`, `THIRD_PARTY_NOTICES.md` | what a package has to carry for the software it contains |
@@ -73,7 +74,10 @@ Verify. A change to how the game runs or is drawn: the scripted runs of
 ones made before the change, on the software renderer and on the card. A
 change to the fork: its tests as well, and the same runs in the other game.
 A change to the launcher or the setup: a saved frame of each page it touches
-(the hidden test window of [docs/DEBUGGING.md](docs/DEBUGGING.md)). Record
+(the hidden test window of [docs/DEBUGGING.md](docs/DEBUGGING.md)). A change
+to a sentence a player reads, in the fork or in `src/settings_rows.cpp` and
+`src/main.cpp`: `python PS2Recomp/tools/lang.py update` (with `--game .` for
+the game's own), so that the translators' lists follow, and `check`. Record
 what you measured in the commit message: a performance change without
 numbers is a guess, and a change that was measured as no gain is worth a line
 too, so nobody repeats it.

@@ -6,10 +6,16 @@
 // What these change while the game runs goes through src/game_settings.h
 // (the wider view, the HUD, the buttons shown, a cheat) and the runtime's
 // ps2x::setPresentationAspect.
+//
+// The lines' words are written here in English and shown in the player's
+// language (runtime/ps2_lang.h): TR_NOOP marks them for lang/drakengard2.pot,
+// the list the translations in lang/ are made from (docs/TRANSLATING.md).
+// After a change to any of them: python PS2Recomp/tools/lang.py update --game .
 
 #include "game.h"
 #include "game_overrides.h"
 #include "game_settings.h"
+#include "runtime/ps2_lang.h" // TR_NOOP
 #include "runtime/ps2_settings.h"
 #include "runtime/ps2_settings_menu.h"
 
@@ -63,13 +69,13 @@ void drakengard2::addSettingRows()
     {
         // In the place of the runtime's line, which knows nothing of the wider view.
         ps2x::SettingRow row;
-        row.page = "Graphics";
+        row.page = TR_NOOP("Graphics");
         row.key = "display.aspect";
         row.environment = "PS2X_ASPECT";
-        row.label = "Aspect Ratio";
-        row.description = "The shape of the picture. Automatic is the shape of the window, or of the screen in "
-                          "full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3.";
-        row.choices = {{"auto", "Automatic"}, {"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"},
+        row.label = TR_NOOP("Aspect Ratio");
+        row.description = TR_NOOP("The shape of the picture. Automatic is the shape of the window, or of the screen in "
+                                  "full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3.");
+        row.choices = {{"auto", TR_NOOP("Automatic")}, {"4:3", "4:3"}, {"16:9", "16:9"}, {"16:10", "16:10"},
                        {"21:9", "21:9"}, {"32:9", "32:9"}};
         row.otherwise = 1; // 4:3, the runtime's own when nothing says
         row.apply = &shapeChanged;
@@ -77,38 +83,40 @@ void drakengard2::addSettingRows()
     }
     {
         ps2x::SettingRow row;
-        row.page = "Graphics";
+        row.page = TR_NOOP("Graphics");
         row.key = "display.widescreen";
         row.environment = "DRAKENGARD2_WIDESCREEN";
         row.after = "display.aspect";
-        row.label = "Widescreen";
-        row.description = "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched.";
-        row.choices = {{"on", "More of the Scene"}, {"off", "Stretched"}};
+        row.label = TR_NOOP("Widescreen");
+        row.description = TR_NOOP("In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture "
+                                  "stretched.");
+        row.choices = {{"on", TR_NOOP("More of the Scene")}, {"off", TR_NOOP("Stretched")}};
         row.apply = &shapeChanged;
         ps2x::addSettingRow(std::move(row));
     }
     {
         ps2x::SettingRow row;
-        row.page = "Graphics";
+        row.page = TR_NOOP("Graphics");
         row.key = "display.hud";
         row.environment = "DRAKENGARD2_HUD";
         row.after = "display.widescreen";
-        row.label = "HUD";
-        row.description = "With the wider scene, the gauges, the map and the text over it: in the shape they were "
-                          "made, or as wide as the picture.";
-        row.choices = {{"fit", "Original Shape"}, {"stretch", "Stretched"}};
+        row.label = TR_NOOP("HUD");
+        row.description = TR_NOOP("With the wider scene, the gauges, the map and the text over it: in the shape they "
+                                  "were made, or as wide as the picture.");
+        row.choices = {{"fit", TR_NOOP("Original Shape")}, {"stretch", TR_NOOP("Stretched")}};
         row.apply = [](const std::string &value) { drakengard2::setHudFit(value != "stretch"); };
         ps2x::addSettingRow(std::move(row));
     }
     {
         ps2x::SettingRow row;
-        row.page = "Graphics";
+        row.page = TR_NOOP("Graphics");
         row.key = "display.fov";
         row.environment = "DRAKENGARD2_FOV";
         row.after = "display.hud";
-        row.label = "Field of View";
-        row.description = "How much of the scene is seen across and up: 120% is a fifth more than the game's own.";
-        row.choices = {{"100", "Original"}, {"110", "110%"}, {"120", "120%"}, {"130", "130%"}, {"140", "140%"},
+        row.label = TR_NOOP("Field of View");
+        row.description = TR_NOOP("How much of the scene is seen across and up: 120% is a fifth more than the game's "
+                                  "own.");
+        row.choices = {{"100", TR_NOOP("Original")}, {"110", "110%"}, {"120", "120%"}, {"130", "130%"}, {"140", "140%"},
                        {"150", "150%"}};
         row.apply = [](const std::string &value)
         { drakengard2::setFieldOfView(static_cast<float>(std::atof(value.c_str()))); };
@@ -116,50 +124,51 @@ void drakengard2::addSettingRows()
     }
     {
         ps2x::SettingRow row;
-        row.page = "Graphics";
+        row.page = TR_NOOP("Graphics");
         row.key = "display.renderer";
         row.environment = "PS2X_GS_RENDERER";
         row.after = "display.fov";
-        row.label = "Renderer";
-        row.description = "What draws the picture: the graphics card, or the processor alone.";
-        row.choices = {{"gpu", "Graphics Card"}, {"software", "Software"}};
+        row.label = TR_NOOP("Renderer");
+        row.description = TR_NOOP("What draws the picture: the graphics card, or the processor alone.");
+        row.choices = {{"gpu", TR_NOOP("Graphics Card")}, {"software", TR_NOOP("Software")}};
         row.otherwise = 1; // the runtime's own choice when nothing says
         ps2x::addSettingRow(std::move(row));
     }
     {
         ps2x::SettingRow row;
-        row.page = "Controls";
+        row.page = TR_NOOP("Controls");
         row.key = "input.prompts";
         row.environment = "DRAKENGARD2_PROMPTS";
-        row.label = "Button Prompts";
-        row.description = "The buttons the game shows. Automatic follows the controller or the keyboard in use.";
-        row.choices = {{"auto", "Automatic"}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
-                       {"switch", "Nintendo Switch"}, {"keyboard", "Keyboard and Mouse"}};
+        row.label = TR_NOOP("Button Prompts");
+        row.description = TR_NOOP("The buttons the game shows. Automatic follows the controller or the keyboard in "
+                                  "use.");
+        row.choices = {{"auto", TR_NOOP("Automatic")}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
+                       {"switch", "Nintendo Switch"}, {"keyboard", TR_NOOP("Keyboard and Mouse")}};
         row.apply = &drakengard2::setButtonPrompts;
         ps2x::addSettingRow(std::move(row));
     }
     {
         // Read when the game starts (src/intro.cpp): a change waits for that.
         ps2x::SettingRow row;
-        row.page = "System";
+        row.page = TR_NOOP("System");
         row.key = "game.skip_intro";
         row.environment = "DRAKENGARD2_SKIP_INTRO";
-        row.label = "Skip Intro";
-        row.description = "Start at the title screen: the logos are left out and the opening movie is cut "
-                          "short as it begins.";
-        row.choices = {{"off", "Off"}, {"on", "On"}};
+        row.label = TR_NOOP("Skip Intro");
+        row.description = TR_NOOP("Start at the title screen: the logos are left out and the opening movie is cut "
+                                  "short as it begins.");
+        row.choices = {{"off", TR_NOOP("Off")}, {"on", TR_NOOP("On")}};
         ps2x::addSettingRow(std::move(row));
     }
     {
         // A page of their own, so that none is turned on by the way.
         ps2x::SettingRow row;
-        row.page = "Cheats";
+        row.page = TR_NOOP("Cheats");
         row.key = "cheats.infinite_health";
         row.environment = "DRAKENGARD2_CHEAT_HEALTH";
-        row.label = "Infinite Health";
-        row.description = "A cheat. On foot, your health is put back whenever it falls; enemies are hurt as "
-                          "usual. It does nothing yet in the missions flown on the dragon.";
-        row.choices = {{"off", "Off"}, {"on", "On"}};
+        row.label = TR_NOOP("Infinite Health");
+        row.description = TR_NOOP("A cheat. On foot, your health is put back whenever it falls; enemies are hurt as "
+                                  "usual. It does nothing yet in the missions flown on the dragon.");
+        row.choices = {{"off", TR_NOOP("Off")}, {"on", TR_NOOP("On")}};
         row.apply = [](const std::string &value) { drakengard2::setInfiniteHealth(value == "on"); };
         ps2x::addSettingRow(std::move(row));
     }
