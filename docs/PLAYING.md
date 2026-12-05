@@ -74,6 +74,9 @@ opening movie, read from your installed copy.
   out, the launcher asks GitHub for the port's releases each time it opens;
   Check for Updates on the System page turns that off.
 - Game Files, at the bottom, is the setup.
+- Credits, beside it, lists whose work the port is built on. GitHub and
+  Ko-fi, at the bottom right, open the port's page and its author's Ko-fi
+  page in your browser.
 
 The mouse, the keyboard and a controller all work in it. To start the game
 without it, set Launcher at Start to Off on the System page; hold Shift

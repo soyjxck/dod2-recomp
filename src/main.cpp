@@ -57,6 +57,32 @@ int main(int argc, char *argv[])
     game.version = DRAKENGARD2_VERSION_STRING " (NoAVX2)";
     game.repository = "";
 #endif
+    // The launcher's Credits panel: what README.md thanks and what
+    // THIRD_PARTY_NOTICES.md lists, in fewer words; keep the three in step.
+    // ("\xC2\xA9" is the copyright sign.)
+    game.credits = {
+        {"Drakengard 2 Recompiled", "This port of the game.",
+         "\xC2\xA9 2026 soyjxck and the dod2-recomp contributors. MIT."},
+        {"PS2Recomp", "The recompiler and the runtime this is built on.",
+         "ran-j and its contributors; our fork, soyjxck/PS2Recomp. GPL-3.0."},
+        {"DQ8-Recompiled", "Its fork of PS2Recomp gave the compiler for VU1 programs and several recompiler fixes.", ""},
+        {"PCSX2", "The reference for how the hardware behaves.", ""},
+        {"Ghidra, ghidra-emotionengine-reloaded", "The map of the game's functions.", ""},
+        {"raylib, GLFW", "The window of the game, and this one.", "zlib licence."},
+        {"Dear ImGui, rlImGui", "This launcher, the setup and the settings menu in the game.", "MIT; zlib licence."},
+        {"Inter", "The typeface of this launcher and of the setup.",
+         "\xC2\xA9 2016 The Inter Project Authors. SIL Open Font License 1.1."},
+        {"FFmpeg", "The game's movies.", "LGPL-2.1-or-later."},
+        {"Vulkan-Headers, volk", "Vulkan, where the picture is drawn through it.", "Apache-2.0 or MIT; MIT."},
+        {"Octicons, Simple Icons", "The icons of the two links below.",
+         "GitHub's mark, \xC2\xA9 GitHub Inc., MIT; Ko-fi's icon, CC0."},
+    };
+    game.creditsNote = "The full notices and each licence's text are beside the game, in THIRD_PARTY_NOTICES.txt and the "
+                       "licenses folder. This project is not affiliated with or endorsed by Square Enix or Sony "
+                       "Interactive Entertainment.";
+    // The footer's links: the port's page, and .github/FUNDING.yml's.
+    game.githubUrl = "https://github.com/soyjxck/dod2-recomp";
+    game.kofiUrl = "https://ko-fi.com/soyjack";
     // What tools/game_env.sh sets for a game started from a source tree.
     game.environmentDefaults = {{"PS2X_DEBUG_PANEL", "0"}};
     game.runtimeMain = &ps2x_runtime_main;
