@@ -56,8 +56,8 @@ opening movie, read from your installed copy.
 - Settings has everything settings.ini holds: the window and the full
   screen, the picture's shape, the wider view, the field of view and the
   HUD, the renderer, the graphics API (OpenGL, Direct3D 12 or Vulkan) and
-  the resolution, the volume, the mouse, the button pictures and the
-  keyboard's keys. A change is saved at once. Restore Defaults puts a page
+  the resolution, the volume, the mouse, the button pictures, the
+  keyboard's keys and the cheats. A change is saved at once. Restore Defaults puts a page
   back to what the package shipped. On the Controls page, click a button's
   row and press the key or mouse button for it; Add gives it one more key,
   Reset its own again. Graphics API is what the picture is drawn through:
@@ -135,6 +135,12 @@ F11 switches between a window and the whole screen. Display Mode in the
 settings has two kinds of whole screen: Borderless, a window without a
 frame over the desktop, and Full Screen, the screen taken over. F11 goes
 to the one last used, Borderless to begin with.
+
+The settings have a Cheats page, with everything on it off until you
+turn it on. Infinite Health puts your health back whenever it falls while
+you fight on foot; enemies are hurt as usual. Changed in the F2 menu it
+takes effect at once. It does nothing yet in the missions flown on the
+dragon.
 
 
 Settings, saves and the log

@@ -87,6 +87,9 @@ volume = 100
 [launcher]
 show = on            ; off starts the game at once
 updates = on         ; off never asks GitHub for a newer release
+
+[cheats]
+infinite_health = off ; on puts the player's health back as it falls
 ```
 
 Each has an environment variable that wins over the file (`PS2X_ASPECT`,
@@ -95,8 +98,9 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_SETTINGS` names another file). Most are the runtime's, for any game.
 `widescreen`, `hud`, `fov` and `prompts` are this game's
 (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio, `DRAKENGARD2_HUD`,
-`DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and `[launcher]` is the
-launcher's (`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`).
+`DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and so is `[cheats]`
+(`DRAKENGARD2_CHEAT_HEALTH`); `[launcher]` is the launcher's
+(`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`).
 
 `api` is read when the window is made, so a change waits for the next start.
 OpenGL draws in raylib's window as it always did. Direct3D 12 and Vulkan
@@ -149,6 +153,11 @@ the short one.
   are found by a hash of their pixels and overwritten with pictures drawn
   here for an Xbox pad or for the keys bound, by the device in use. None of
   the game's art is in the port.
+- **Cheats** (`src/cheats.cpp`), each off unless `[cheats]` turns it on.
+  Infinite Health puts the health of the player on foot (an integer of a
+  static object) back, once a vertical blank, to the most it has been in
+  the scene. The player of the missions in the air is another object, not
+  looked into yet.
 - **The settings' lines** (`src/settings_rows.cpp`), above.
 - **A bot** (`src/bot.cpp`): a player for test runs, off unless
   `DRAKENGARD2_BOT=1`. [DEBUGGING.md](DEBUGGING.md) has what it can do.

@@ -4,7 +4,7 @@
 // sound and the mouse are the runtime's.
 //
 // What these change while the game runs goes through src/game_settings.h
-// (the wider view, the HUD, the buttons shown) and the runtime's
+// (the wider view, the HUD, the buttons shown, a cheat) and the runtime's
 // ps2x::setPresentationAspect.
 
 #include "game.h"
@@ -136,6 +136,19 @@ void drakengard2::addSettingRows()
         row.choices = {{"auto", "Automatic"}, {"playstation", "PlayStation"}, {"xbox", "Xbox"},
                        {"keyboard", "Keyboard and Mouse"}};
         row.apply = &drakengard2::setButtonPrompts;
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
+        // A page of their own, so that none is turned on by the way.
+        ps2x::SettingRow row;
+        row.page = "Cheats";
+        row.key = "cheats.infinite_health";
+        row.environment = "DRAKENGARD2_CHEAT_HEALTH";
+        row.label = "Infinite Health";
+        row.description = "A cheat. On foot, your health is put back whenever it falls; enemies are hurt as "
+                          "usual. It does nothing yet in the missions flown on the dragon.";
+        row.choices = {{"off", "Off"}, {"on", "On"}};
+        row.apply = [](const std::string &value) { drakengard2::setInfiniteHealth(value == "on"); };
         ps2x::addSettingRow(std::move(row));
     }
 }

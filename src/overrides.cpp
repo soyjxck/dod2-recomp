@@ -4,6 +4,7 @@
 //   src/view.cpp           a wider picture, a wider field of view, the HUD
 //   src/waits.cpp          the two loops the game waits in
 //   src/prompts.cpp        the pictures of buttons, for the device in use
+//   src/cheats.cpp         cheats, off unless the settings turn one on
 //   src/settings_rows.cpp  the game's lines in the settings menu
 //   src/bot.cpp            a player for test runs
 //   src/native.cpp         hand-written bodies in place of generated functions
@@ -35,7 +36,9 @@ namespace
             {
                 last = tick;
                 drakengard2::viewFrame(tick);
-                drakengard2::botTick(rdram, runtime, tick, drakengard2::sceneDrawn(tick));
+                const bool scene = drakengard2::sceneDrawn(tick);
+                drakengard2::botTick(rdram, runtime, tick, scene);
+                drakengard2::cheatsFrame(rdram, scene);
                 ps2x::native::frame(tick);
             }
         }
@@ -52,6 +55,7 @@ namespace
         // Native bodies, where the build has any: off unless DRAKENGARD2_NATIVE
         // or DRAKENGARD2_NATIVE_RECORD is set (docs/DEBUGGING.md).
         ps2x::native::install(runtime, "DRAKENGARD2_NATIVE");
+        installCheats(runtime);
         installStripsLog(runtime);
         installRamDumps(runtime);
         installScriptTrace(runtime);

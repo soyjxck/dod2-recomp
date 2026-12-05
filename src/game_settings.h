@@ -38,6 +38,9 @@ namespace drakengard2
     // use), playstation, xbox or keyboard.
     void setButtonPrompts(const std::string &asked);
 
+    // [cheats] infinite_health: the player's health is put back as it falls.
+    void setInfiniteHealth(bool on);
+
     // The game's own lines for the settings menu (ps2x::addSettingRow), added
     // once: by the launcher before it opens, else as the game starts.
     void addSettingRows();

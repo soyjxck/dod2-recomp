@@ -75,7 +75,8 @@ What the port adds to the game:
   times the game's resolution;
 - any controller, or keyboard and mouse with the mouse as the camera's stick;
 - button prompts that follow the device in use;
-- a settings menu in the game (F2).
+- a settings menu in the game (F2);
+- cheats for those who want them, off until turned on: infinite health.
 
 [docs/TECHNICAL.md](docs/TECHNICAL.md) has how each part works, and
 [docs/HISTORY.md](docs/HISTORY.md) how it was found.

@@ -47,6 +47,12 @@ namespace drakengard2
     // in larger steps. DRAKENGARD2_SPIN=1 leaves them as they are.
     void installWaits(PS2Runtime &runtime);
 
+    // src/cheats.cpp: what [cheats] in the settings turns on (src/game_settings.h
+    // has what a settings menu changes).
+    void installCheats(PS2Runtime &runtime);
+    // Once a vertical blank; `scene` as sceneDrawn says.
+    void cheatsFrame(uint8_t *rdram, bool scene);
+
     // src/debug: aids for following what the game does, each off unless its
     // environment variable is set (docs/DEBUGGING.md).
     void installStripsLog(PS2Runtime &runtime);  // DRAKENGARD2_STRIPS
