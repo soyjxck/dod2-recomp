@@ -238,3 +238,6 @@ lists the other software a release contains.
 - [raylib](https://www.raylib.com), [Dear ImGui](https://github.com/ocornut/imgui),
   [rlImGui](https://github.com/raylib-extras/rlImGui),
   [FFmpeg](https://ffmpeg.org) and the [Inter](https://rsms.me/inter) typeface.
+- [rcheevos](https://github.com/RetroAchievements/rcheevos), RetroAchievements'
+  library, which checks the achievements' rules; seven of the achievements'
+  titles are those of RetroAchievements' unofficial set for the game.

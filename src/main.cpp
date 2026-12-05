@@ -88,6 +88,8 @@ int main(int argc, char *argv[])
         {"FFmpeg", TR_NOOP("The game's movies."), "LGPL-2.1-or-later."},
         {"Vulkan-Headers, volk", TR_NOOP("Vulkan, where the picture is drawn through it."),
          TR_NOOP("Apache-2.0 or MIT; MIT.")},
+        {"rcheevos", TR_NOOP("The achievements' rules are checked with it."),
+         TR_NOOP("\xC2\xA9 2018 RetroAchievements.org. MIT.")},
         {"Octicons, Simple Icons", TR_NOOP("The icons of the two links below."),
          TR_NOOP("GitHub's mark, \xC2\xA9 GitHub Inc., MIT; Ko-fi's icon, CC0.")},
     };

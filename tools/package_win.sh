@@ -166,13 +166,16 @@ crlf "$build/_deps/vulkan_headers-src/LICENSE.md" "$out/licenses/Vulkan-Headers-
 crlf "$build/_deps/vulkan_headers-src/LICENSES/Apache-2.0.txt" "$out/licenses/Vulkan-Headers-Apache-2.0.txt"
 crlf "$build/_deps/vulkan_headers-src/LICENSES/MIT.txt" "$out/licenses/Vulkan-Headers-MIT.txt"
 crlf "$build/_deps/volk-src/LICENSE.md" "$out/licenses/volk-LICENSE.txt"
+# rcheevos, which checks the achievements' rules: in the runtime fork's tree.
+crlf PS2Recomp/ps2xRuntime/third_party/rcheevos/LICENSE "$out/licenses/rcheevos-LICENSE.txt"
 for file in licenses/*; do
     base=$(basename "$file")
     crlf "$file" "$out/licenses/${base%.md}$([ "${base%.md}" = "$base" ] || echo .txt)"
 done
 
 # Nothing the player supplies or has made their own, and no leftovers of a run.
-for bad in 'SLUS_213.73' 'SYSTEM.CNF' '*.BIN' '*.IRX' 'mc0' 'mc1' '*.iso' '*.log' 'imgui.ini' 'settings.ini'; do
+for bad in 'SLUS_213.73' 'SYSTEM.CNF' '*.BIN' '*.IRX' 'mc0' 'mc1' '*.iso' '*.log' 'imgui.ini' 'settings.ini' \
+    'achievements.json'; do
     if find "$out" -iname "$bad" | grep -q .; then echo "package_win: $bad in the package"; exit 1; fi
 done
 

@@ -21,6 +21,7 @@ Linked into the executable
 | Font Awesome 6 Free (the Solid font), as rlImGui embeds it | SIL OFL 1.1 | https://fontawesome.com |
 | Vulkan-Headers 1.4.341 | Apache-2.0 or MIT | https://github.com/KhronosGroup/Vulkan-Headers |
 | volk 1.4.341, which loads Vulkan's functions | MIT | https://github.com/zeux/volk |
+| rcheevos (revision eea6461f, its runtime part: `src/runtime` and `src/util`), which checks the achievements' rules; in the runtime fork as `ps2xRuntime/third_party/rcheevos` | MIT, © 2018 RetroAchievements.org (`rcheevos-LICENSE.txt`) | https://github.com/RetroAchievements/rcheevos |
 | Inter 4.1 (four faces), the launcher's and the setup's typeface, built in by the runtime fork's ps2xLauncher | SIL OFL 1.1 | https://rsms.me/inter |
 | The GitHub mark from Octicons, © GitHub Inc., and the Ko-fi icon from Simple Icons: the icons of the launcher's links to the port's page on GitHub and to Ko-fi, built in by the runtime fork's ps2xLauncher as outlines. Both are their owners' trademarks, used only to link to them | MIT and CC0 (`link-icons-LICENSE.txt`) | https://github.com/primer/octicons and https://github.com/simple-icons/simple-icons |
 

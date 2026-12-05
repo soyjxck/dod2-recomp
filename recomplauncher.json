@@ -141,7 +141,8 @@
   ],
   "saves": [
     "{install}/game/mc0",
-    "{install}/game/mc1"
+    "{install}/game/mc1",
+    "{install}/achievements.json"
   ],
   "folders": {
     "game": [{ "path": "{install}/game" }],
