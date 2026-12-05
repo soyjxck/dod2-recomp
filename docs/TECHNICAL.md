@@ -84,6 +84,9 @@ prompts = auto       ; whose buttons the game shows: playstation, xbox, keyboard
 [audio]
 volume = 100
 
+[game]
+skip_intro = off     ; on starts at the title screen, past the logos and the opening movie
+
 [launcher]
 show = on            ; off starts the game at once
 updates = on         ; off never asks GitHub for a newer release
@@ -98,7 +101,8 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_SETTINGS` names another file). Most are the runtime's, for any game.
 `widescreen`, `hud`, `fov` and `prompts` are this game's
 (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio, `DRAKENGARD2_HUD`,
-`DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and so is `[cheats]`
+`DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and so are `[game]`
+(`DRAKENGARD2_SKIP_INTRO`) and `[cheats]`
 (`DRAKENGARD2_CHEAT_HEALTH`); `[launcher]` is the launcher's
 (`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`).
 
@@ -153,6 +157,12 @@ the short one.
   are found by a hash of their pixels and overwritten with pictures drawn
   here for an Xbox pad or for the keys bound, by the device in use. None of
   the game's art is in the port.
+- **Skip Intro** (`src/intro.cpp`), if `[game] skip_intro` asks. The start
+  of the game is three of its tasks in turn: the logos, the opening movie,
+  the title. The logo task is sent to its own last step as soon as its
+  file is loaded, so that none of the four screens is drawn; the movie is
+  skipped by the flag START sets, as soon as the game would look at the
+  pad; and both stop for good the first time the title task runs.
 - **Cheats** (`src/cheats.cpp`), each off unless `[cheats]` turns it on.
   Infinite Health puts the health of the player on foot (an integer of a
   static object) back, once a vertical blank, to the most it has been in

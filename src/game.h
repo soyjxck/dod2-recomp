@@ -47,6 +47,10 @@ namespace drakengard2
     // in larger steps. DRAKENGARD2_SPIN=1 leaves them as they are.
     void installWaits(PS2Runtime &runtime);
 
+    // src/intro.cpp: [game] skip_intro, from the start straight to the
+    // title screen. Nothing is put in unless the setting asks.
+    void installIntro(PS2Runtime &runtime);
+
     // src/cheats.cpp: what [cheats] in the settings turns on (src/game_settings.h
     // has what a settings menu changes).
     void installCheats(PS2Runtime &runtime);

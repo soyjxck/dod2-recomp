@@ -57,8 +57,9 @@ opening movie, read from your installed copy.
   screen, the picture's shape, the wider view, the field of view and the
   HUD, the renderer, the graphics API (OpenGL, Direct3D 12 or Vulkan) and
   the resolution, the volume, the mouse, the button pictures, the
-  keyboard's keys and the cheats. A change is saved at once. Restore Defaults puts a page
-  back to what the package shipped. On the Controls page, click a button's
+  keyboard's keys, Skip Intro and the cheats. A change is saved at once.
+  Restore Defaults puts a page back to what the package shipped. On the
+  Controls page, click a button's
   row and press the key or mouse button for it; Add gives it one more key,
   Reset its own again. Graphics API is what the picture is drawn through:
   each draws the same picture, so it is one to change only if the game has
@@ -135,6 +136,11 @@ F11 switches between a window and the whole screen. Display Mode in the
 settings has two kinds of whole screen: Borderless, a window without a
 frame over the desktop, and Full Screen, the screen taken over. F11 goes
 to the one last used, Borderless to begin with.
+
+Skip Intro, on the System page of the settings, starts the game at its
+title screen: the four logos are left out, and the opening movie is cut
+short as it begins, the way START cuts it. It is off to begin with, and
+is read when the game starts.
 
 The settings have a Cheats page, with everything on it off until you
 turn it on. Infinite Health puts your health back whenever it falls while

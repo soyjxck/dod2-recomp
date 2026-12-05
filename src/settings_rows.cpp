@@ -139,6 +139,18 @@ void drakengard2::addSettingRows()
         ps2x::addSettingRow(std::move(row));
     }
     {
+        // Read when the game starts (src/intro.cpp): a change waits for that.
+        ps2x::SettingRow row;
+        row.page = "System";
+        row.key = "game.skip_intro";
+        row.environment = "DRAKENGARD2_SKIP_INTRO";
+        row.label = "Skip Intro";
+        row.description = "Start at the title screen: the logos are left out and the opening movie is cut "
+                          "short as it begins.";
+        row.choices = {{"off", "Off"}, {"on", "On"}};
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
         // A page of their own, so that none is turned on by the way.
         ps2x::SettingRow row;
         row.page = "Cheats";

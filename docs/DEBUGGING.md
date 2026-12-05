@@ -277,6 +277,13 @@ grep -a '\[native\]' work/sweep/kn.log
 - `DRAKENGARD2_SPIN=1` turns off the two hooks that change how the game
   runs, the job thread's wait and the movie player's (`src/waits.cpp`; Speed in
   [HISTORY.md](HISTORY.md)).
+- `DRAKENGARD2_SKIP_INTRO=1` is the Skip Intro setting for one run
+  (`src/intro.cpp`), and says each step in the log as `[intro] ...`: the
+  logos passed over, the opening movie skipped, the title screen.
+  `DRAKENGARD2_SKIP_INTRO=taps` gets to the title by pressing START for
+  the player and writes nothing of the game's, to tell which of the two
+  ways is at fault should one be. The pad scripts are timed for a start
+  with the logos and the movie, and do not fit a run with either.
 - In `src/debug/` and `src/view.cpp`, all off unless set:
   - `DRAKENGARD2_TRACE=1` logs calls to a table of SDK routines (CD, SIF
     RPC, MPEG, memory card, DMA) with their arguments and results;

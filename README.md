@@ -76,6 +76,8 @@ What the port adds to the game:
 - any controller, or keyboard and mouse with the mouse as the camera's stick;
 - button prompts that follow the device in use;
 - a settings menu in the game (F2);
+- a setting that starts the game at its title screen, past the logos and
+  the opening movie;
 - cheats for those who want them, off until turned on: infinite health.
 
 [docs/TECHNICAL.md](docs/TECHNICAL.md) has how each part works, and

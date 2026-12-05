@@ -4,6 +4,7 @@
 //   src/view.cpp           a wider picture, a wider field of view, the HUD
 //   src/waits.cpp          the two loops the game waits in
 //   src/prompts.cpp        the pictures of buttons, for the device in use
+//   src/intro.cpp          past the logos and the opening movie, if asked
 //   src/cheats.cpp         cheats, off unless the settings turn one on
 //   src/settings_rows.cpp  the game's lines in the settings menu
 //   src/bot.cpp            a player for test runs
@@ -55,6 +56,7 @@ namespace
         // Native bodies, where the build has any: off unless DRAKENGARD2_NATIVE
         // or DRAKENGARD2_NATIVE_RECORD is set (docs/DEBUGGING.md).
         ps2x::native::install(runtime, "DRAKENGARD2_NATIVE");
+        installIntro(runtime);
         installCheats(runtime);
         installStripsLog(runtime);
         installRamDumps(runtime);
