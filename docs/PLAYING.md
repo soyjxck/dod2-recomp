@@ -225,7 +225,9 @@ Settings, saves and the log
   keep or move your saves.
 - When the game is started by a double click, what it would print goes to
   drakengard2.log beside drakengard2.exe, and the run before it is kept as
-  drakengard2.prev.log. Those files help with a bug report.
+  drakengard2.prev.log. Those files help with a bug report. If the game
+  closes by itself, the end of that file says why, in lines that begin
+  with [crash].
 - To update by hand instead of from the launcher, unzip a newer release
   over this folder. Your settings.ini, your saves and the installed game
   are not in the zip, so they stay as they are.

@@ -162,5 +162,12 @@ with zipfile.ZipFile(f"dist/{name}.zip", "w", zipfile.ZIP_DEFLATED, compressleve
             z.write(full, os.path.relpath(full, "dist").replace(os.sep, "/"))
 EOF
 ls -la "dist/$name.zip"
+# The linker's map of this build, beside the zip and not in it: the offsets
+# of a crash report in a player's log are named from it (docs/DEBUGGING.md).
+if [ -f "$build/drakengard2.map" ]; then
+    cp "$build/drakengard2.map" "dist/$name.map"
+else
+    echo "package_win: $build has no drakengard2.map: a crash report of this build cannot be named"
+fi
 ls "$out" "$out/licenses"
 (cd dist && sha256sum "$name.zip")

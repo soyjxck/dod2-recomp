@@ -21,3 +21,5 @@ about: Something does not work
 **Log**
 Attach `drakengard2.log` from next to drakengard2.exe (and
 `drakengard2.prev.log` if the problem was in the run before the last one).
+If the game closed by itself, the log ends with lines that begin with
+`[crash]`: leave them in, they say where it happened.

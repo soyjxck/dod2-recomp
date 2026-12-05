@@ -318,3 +318,24 @@ grep -a '\[native\]' work/sweep/kn.log
     strip in pixels and texels and as the words sent. The copy of a frame
     to the display buffer and the copy of a movie frame go through them.
 - Rebuild with `-DPS2X_ENABLE_AGRESSIVE_LOGS=ON` for per-function tracing.
+
+## A crash
+
+A program that dies ends its log with a report, lines that begin with
+`[crash]` (the runtime fork's: `PS2Recomp/ps2xRuntime/Readme.md`, "Crash
+report"): what happened (an access violation and the address read or written,
+an illegal instruction, a stack overflow, a corrupted heap, an exception
+nothing caught, `abort()`), the thread by name (`GameThread` runs the game's
+code, `GS` and `VU1` the graphics), the stack as `drakengard2.exe+0x<offset>`,
+and `guest pc`, `ra` and `sp`, where the emulated CPU was:
+`tools/guest_disasm.py` and `recompiled/` say what the game was doing there.
+The offsets are named from the map of the same build,
+`python PS2Recomp/tools/resolve_crash.py build/drakengard2.map drakengard2.log`
+(the report's time stamp is the map's "Timestamp is"). `tools/package_win.sh`
+puts each package's map beside its zip in `dist/`: keep it with the release.
+
+`PS2X_CRASH_TEST=<emulated seconds>[:null|terminate|overflow|abort]` crashes
+the game thread on purpose at that time, to see a report:
+`tools/run_test.sh 30 PS2X_CRASH_TEST=5`. `PS2X_CRASH_REPORT=0` turns the
+report off, for a debugger that is to be asked in when the game crashes: with
+the report on, the game ends at once and Windows asks nobody.

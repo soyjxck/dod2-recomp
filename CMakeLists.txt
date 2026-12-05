@@ -183,6 +183,11 @@ if(MSVC)
     if(NOT DRAKENGARD2_CONSOLE)
         target_link_options(drakengard2 PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
     endif()
+    # The linker's map of the program, <program>.map beside it: the lines
+    # "drakengard2.exe+0x<offset>" of a crash report are named from it
+    # (PS2Recomp/tools/resolve_crash.py, docs/DEBUGGING.md). A package keeps
+    # it beside the zip, not in it.
+    target_link_options(drakengard2 PRIVATE /MAP)
 endif()
 
 target_include_directories(drakengard2 PRIVATE
