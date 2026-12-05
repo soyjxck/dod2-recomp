@@ -9,12 +9,13 @@
 # those it loads (found by following imports); the Visual C++ runtime,
 # app-local, as Microsoft's redistribution terms allow; the settings as the
 # repository has them, as settings.default.ini; the controller mappings
-# (gamecontrollerdb.txt); the player guide as README.txt; the licences.
+# (gamecontrollerdb.txt); recomplauncher.json, which RecompLauncher and
+# Quiver Launcher read; the player guide as README.txt; the licences.
 # Nothing of the game's data: players install it from their own disc with
 # drakengard2.exe's setup.
 #
 # There is no settings.ini in it, so that a release unzipped over an older
-# one, by hand or by the launcher's update, leaves the player's own alone.
+# one, by hand or by a launcher's update, leaves the player's own alone.
 # drakengard2.exe writes the file where there is none, from the copy the
 # build put into it (CMakeLists.txt), which is the committed one: not the
 # working copy, which the settings menu rewrites. settings.default.ini is
@@ -71,7 +72,8 @@ if [ "${ANY_BUILD:-0}" != 1 ]; then
         exit 1
     }
     # The package says which sources it was built from, so they must be those:
-    # nothing changed but settings.ini, which is shipped from the commit.
+    # nothing changed but settings.ini, of which the program holds the
+    # committed one.
     changed=$(git status --porcelain --untracked-files=no | grep -v ' settings\.ini$' || true)
     [ -z "$changed" ] && [ -z "$(git -C PS2Recomp status --porcelain --untracked-files=no)" ] || {
         echo "package_win: the tree or PS2Recomp has changes that are not committed:"
@@ -120,6 +122,9 @@ git show HEAD:settings.ini | sed 's/\r$//; s/$/\r/' > "$out/settings.default.ini
 # pads the window library has no layout of its own for.
 cp third_party/gamecontrollerdb/gamecontrollerdb.txt "$out/"
 crlf third_party/gamecontrollerdb/LICENSE.txt "$out/licenses/SDL_GameControllerDB-LICENSE.txt"
+# RecompLauncher's (and Quiver Launcher's) description of the game: how it is
+# set up, started and configured. At the top of the zip, beside the program.
+git show HEAD:recomplauncher.json > "$out/recomplauncher.json"
 crlf docs/PLAYING.md "$out/README.txt"
 crlf LICENSE "$out/LICENSE.txt"
 # The sources of this build, as the GPL of the runtime asks for them to be named.

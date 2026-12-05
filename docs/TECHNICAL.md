@@ -36,6 +36,16 @@ drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the 
   own), Game Files (the setup) and, when the repository has a newer release,
   Update, which replaces the program's files in place and never the installed
   game or `settings.ini`. `[launcher] show = off` starts the game at once.
+- **Another launcher** can do the setup's and the updater's work.
+  `recomplauncher.json` tells RecompLauncher and Quiver Launcher what the
+  port needs: the disc they ask the player for, the step that installs it
+  (`drakengard2 --prepare --game=<disc>`: the setup with no window, its
+  progress as lines on stdout), the lines of `settings.ini` their Settings
+  tab changes, and the memory cards as the saves. A player set up that way
+  starts with `[launcher] show = off`, and a launcher started by one of them
+  (`RECOMPLAUNCHER=1`) makes no update check. A package carries the file,
+  and no `settings.ini`, which an update unpacked over the folder would put
+  in the place of the player's.
 - **The picture** behind both is a frame of the opening movie, decoded from
   the player's `game/D_MOVIE.BIN` as the window opens (`keyArt` in
   `src/main.cpp`). Nothing of the game ships with the port.

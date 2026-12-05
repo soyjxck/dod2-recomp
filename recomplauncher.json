@@ -1,0 +1,158 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Drakengard 2 Recompiled",
+  "repo": "soyjxck/dod2-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Drakengard 2 disc, US release (SLUS-21373): the disc image (.iso), or the folder holding the disc's files (the one with SYSTEM.CNF)",
+      "formats": [{ "type": "file", "extensions": ["iso"] }, { "type": "folder" }],
+      "check": { "ids": ["SLUS-21373"] }
+    }
+  ],
+  "prepare": {
+    "program": ["drakengard2.exe"],
+    "args": ["--prepare", "--game={input:game}"],
+    "label": "Installing the game from your disc",
+    "done": [
+      "{install}/game/SYSTEM.CNF",
+      "{install}/game/SLUS_213.73"
+    ],
+    "keeps_copy": true
+  },
+  "start": {
+    "program": ["drakengard2.exe"]
+  },
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{install}/settings.ini" }] }
+  ],
+  "settings": [
+    {
+      "id": "display", "label": "Display Mode", "group": "Display",
+      "help": "Borderless is a window without a frame over the whole screen; Full Screen takes the screen over. F11 switches while the game runs.",
+      "choices": [
+        { "label": "Window", "set": { "display/fullscreen": "off" } },
+        { "label": "Borderless", "set": { "display/fullscreen": "borderless" } },
+        { "label": "Full Screen", "set": { "display/fullscreen": "exclusive" } }
+      ],
+      "defaults": { "display/fullscreen": "off" }
+    },
+    {
+      "id": "window", "label": "Window Size", "group": "Display",
+      "choices": [
+        { "label": "960 x 540", "set": { "display/window": "960x540" } },
+        { "label": "1280 x 720", "set": { "display/window": "1280x720" } },
+        { "label": "1600 x 900", "set": { "display/window": "1600x900" } },
+        { "label": "1920 x 1080", "set": { "display/window": "1920x1080" } },
+        { "label": "2560 x 1440", "set": { "display/window": "2560x1440" } },
+        { "label": "3840 x 2160", "set": { "display/window": "3840x2160" } }
+      ],
+      "defaults": { "display/window": "1280x720" },
+      "when": { "display/fullscreen": "off" }
+    },
+    {
+      "id": "resolution", "label": "Resolution", "group": "Display",
+      "help": "What the game is drawn at. 1x is the game's own, 640 by 448; 3x suits a 1080p screen, 4x 1440p and 6x 4K. The higher ones need a strong graphics card.",
+      "choices": [
+        { "label": "1x (PlayStation 2)", "set": { "display/resolution": "1" } },
+        { "label": "2x", "set": { "display/resolution": "2" } },
+        { "label": "3x", "set": { "display/resolution": "3" } },
+        { "label": "4x", "set": { "display/resolution": "4" } },
+        { "label": "5x", "set": { "display/resolution": "5" } },
+        { "label": "6x", "set": { "display/resolution": "6" } },
+        { "label": "7x", "set": { "display/resolution": "7" } },
+        { "label": "8x", "set": { "display/resolution": "8" } }
+      ],
+      "defaults": { "display/resolution": "3" }
+    },
+    {
+      "id": "aspect", "label": "Aspect Ratio", "group": "Display",
+      "help": "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies stay 4:3.",
+      "choices": [
+        { "label": "4:3", "set": { "display/aspect": "4:3" } },
+        { "label": "16:9", "set": { "display/aspect": "16:9" } },
+        { "label": "16:10", "set": { "display/aspect": "16:10" } },
+        { "label": "21:9", "set": { "display/aspect": "21:9" } }
+      ],
+      "defaults": { "display/aspect": "16:9" }
+    },
+    {
+      "id": "widescreen", "label": "Widescreen", "group": "Graphics",
+      "help": "In a picture wider than 4:3: more of the scene to the sides, or the 4:3 picture stretched.",
+      "choices": [
+        { "label": "More of the Scene", "set": { "display/widescreen": "on" } },
+        { "label": "Stretched", "set": { "display/widescreen": "off" } }
+      ],
+      "defaults": { "display/widescreen": "on" }
+    },
+    {
+      "id": "hud", "label": "HUD", "group": "Graphics",
+      "help": "With the wider scene, the gauges, the map and the text over it: in the shape they were made, or as wide as the picture.",
+      "choices": [
+        { "label": "Original Shape", "set": { "display/hud": "fit" } },
+        { "label": "Stretched", "set": { "display/hud": "stretch" } }
+      ],
+      "defaults": { "display/hud": "fit" }
+    },
+    {
+      "id": "fov", "label": "Field of View", "group": "Graphics",
+      "help": "How much of the scene is seen across and up: 120% is a fifth more than the game's own.",
+      "choices": [
+        { "label": "Original", "set": { "display/fov": "100" } },
+        { "label": "110%", "set": { "display/fov": "110" } },
+        { "label": "120%", "set": { "display/fov": "120" } },
+        { "label": "130%", "set": { "display/fov": "130" } },
+        { "label": "140%", "set": { "display/fov": "140" } },
+        { "label": "150%", "set": { "display/fov": "150" } }
+      ],
+      "defaults": { "display/fov": "100" }
+    },
+    {
+      "id": "api", "label": "Graphics API", "group": "Graphics",
+      "help": "What the picture is drawn through. Each draws the same picture: try another if one has trouble with your graphics card. From the next start.",
+      "choices": [
+        { "label": "OpenGL", "set": { "display/api": "opengl" } },
+        { "label": "Direct3D 12", "set": { "display/api": "d3d12" } },
+        { "label": "Vulkan", "set": { "display/api": "vulkan" } }
+      ],
+      "defaults": { "display/api": "opengl" }
+    },
+    {
+      "id": "prompts", "label": "Button Prompts", "group": "Controls",
+      "help": "The buttons the game shows. Automatic follows the controller or the keyboard in use.",
+      "choices": [
+        { "label": "Automatic", "set": { "input/prompts": "auto" } },
+        { "label": "PlayStation", "set": { "input/prompts": "playstation" } },
+        { "label": "Xbox", "set": { "input/prompts": "xbox" } },
+        { "label": "Keyboard and Mouse", "set": { "input/prompts": "keyboard" } }
+      ],
+      "defaults": { "input/prompts": "auto" }
+    },
+    {
+      "id": "own_launcher", "label": "Game's Own Launcher", "group": "System",
+      "help": "On, Play opens the game's own launcher first: its Settings pages with every setting and the keyboard's keys. Holding Shift as the game starts opens it too.",
+      "choices": [
+        { "label": "Off", "set": { "launcher/show": "off" } },
+        { "label": "On", "set": { "launcher/show": "on" } }
+      ],
+      "defaults": { "launcher/show": "on" }
+    }
+  ],
+  "saves": [
+    "{install}/game/mc0",
+    "{install}/game/mc1"
+  ],
+  "folders": {
+    "game": [{ "path": "{install}/game" }],
+    "saves": [{ "path": "{install}/game/mc0" }],
+    "logs": [{ "path": "{install}" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "help": "The memory card in slot 1, where the game saves. Slot 2's is the mc1 folder beside it.", "open": "saves" },
+    { "id": "logs", "label": "Open Log Folder", "help": "drakengard2.log is the last run's log; drakengard2.prev.log the one before.", "open": "logs" }
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "opengl": "3.3" } }
+  }
+}

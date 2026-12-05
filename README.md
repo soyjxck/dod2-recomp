@@ -119,6 +119,10 @@ Windows:
 
 macOS and Linux have no package yet: [build from source](#building).
 
+RecompLauncher and Quiver Launcher can install, set up and update the port
+as well: a release carries the `recomplauncher.json` they read, and
+[docs/PLAYING.md](docs/PLAYING.md) says what they do with it.
+
 [docs/PLAYING.md](docs/PLAYING.md) is the player's guide: the launcher, the
 controls, the settings, where the saves are. A release ships it as its
 README.

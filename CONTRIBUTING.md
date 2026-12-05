@@ -41,6 +41,7 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `config/functions.csv` | function boundaries as Ghidra exports them |
 | `config/entry_points.toml`, `config/sdk_stubs.toml` | made by `tools/recompile.sh` and `tools/identify_sdk.py`, kept in git so a build does not need Ghidra |
 | `settings.ini` | the settings a release starts with: the build puts it into the program, which writes it where a player has none and goes back to it for Restore Defaults; a package carries it as `settings.default.ini` |
+| `recomplauncher.json` | what RecompLauncher and Quiver Launcher read to set the port up, start it and change its settings; a package carries it |
 | `tools/` | build, record, package, test and debugging scripts; `tools/scripts/*.pad` are button scripts for test runs |
 | `docs/` | the player's guide, building, technical notes, debugging, history |
 | `licenses/`, `THIRD_PARTY_NOTICES.md` | what a package has to carry for the software it contains |

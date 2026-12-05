@@ -140,11 +140,12 @@ tools/package_win.sh v0.1.0-alpha                        # -> dist/dod2-recomp-v
 The package is `drakengard2.exe`, the FFmpeg DLLs it loads, the Visual C++
 runtime, the settings as the repository has them (`settings.default.ini`),
 the controller mappings (`gamecontrollerdb.txt`, kept in
-`third_party/gamecontrollerdb`), the player's guide and the licences. It
-holds none of the game's data; the executable is the recompiled game with
-the VU recordings the build was configured with, so make them first (above):
-the script refuses a build without them, or one configured for another
-version. Unzipped anywhere, `drakengard2.exe` opens the setup.
+`third_party/gamecontrollerdb`), `recomplauncher.json` (what RecompLauncher
+and Quiver Launcher read to set the port up), the player's guide and the
+licences. It holds none of the game's data; the executable is the recompiled
+game with the VU recordings the build was configured with, so make them
+first (above): the script refuses a build without them, or one configured
+for another version. Unzipped anywhere, `drakengard2.exe` opens the setup.
 
 There is no `settings.ini` in it, so that a release unzipped over an older
 one leaves the player's own alone. The program writes the file where there

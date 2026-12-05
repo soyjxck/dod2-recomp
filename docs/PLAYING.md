@@ -49,6 +49,34 @@ Game Files in the launcher (or "drakengard2.exe --setup") opens the setup
 again, to install over a damaged copy. Your saves and settings are kept.
 
 
+RecompLauncher and Quiver Launcher
+----------------------------------
+
+RecompLauncher (recomplauncher.com) and Quiver Launcher (quiverlauncher.com)
+can install, set up, update and start the game for you. Both read
+recomplauncher.json, which comes with each release:
+
+- Their setup asks for the same disc as ours: the .iso, or the folder
+  holding the disc's files. It runs "drakengard2.exe --prepare", which
+  installs the game with no window, and on later runs leaves an installed
+  game alone.
+- Their Settings tab changes the main settings in settings.ini: the display
+  mode, the window's size, the resolution, the picture's shape, the wider
+  view, the HUD, the field of view, the graphics API and the button
+  pictures.
+- Play starts the game straight away. Our launcher, with every setting and
+  the keyboard's keys, opens first when "Game's Own Launcher" is On in
+  their Settings tab, or when you hold Shift as the game starts.
+- They bring each new release themselves, so our launcher does not check
+  for updates while one of them started it (they set RECOMPLAUNCHER=1).
+  Your game, your saves and your settings.ini stay as they are.
+- Their Saves page backs up the memory cards, game\mc0 and game\mc1.
+
+"drakengard2.exe --prepare --game=<the .iso or the folder>" is that install
+from a command prompt: it prints its progress as "progress <0 to 1> <step>"
+lines, and does nothing where the game is installed already.
+
+
 The launcher
 ------------
 
