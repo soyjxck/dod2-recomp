@@ -196,7 +196,8 @@ the short one.
 - **The settings' lines** (`src/settings_rows.cpp`), above.
 - **A bot** (`src/bot.cpp`): a player for test runs, off unless
   `DRAKENGARD2_BOT=1`. [DEBUGGING.md](DEBUGGING.md) has what it can do.
-- **Native bodies** (`src/native.cpp`, `src/native.h`). The generated code
+- **Native bodies** (the runtime's `ps2_native.cpp` and
+  `runtime/ps2_native.h`). The generated code
   is the game's instructions one by one, and where the game drives hardware
   (VU0 microcode, DMA transfers) every step goes through the runtime's
   model of it. A native body is that function written by hand as what it
@@ -207,8 +208,9 @@ the short one.
   runs, times both and records calls for tests. The bodies are the game's
   own code written again and are not in this repository: the build takes
   them from a folder beside it when there is one
-  ([BUILDING.md](BUILDING.md)), and `DRAKENGARD2_NATIVE` says whether they
-  run ([DEBUGGING.md](DEBUGGING.md)). Off, nothing is put in.
+  ([BUILDING.md](BUILDING.md)). They run unless `DRAKENGARD2_NATIVE=off`
+  ([DEBUGGING.md](DEBUGGING.md)); off, nothing is put in. A body that meets
+  a case it was not written for leaves the call to the original.
 
 ## The vector units' microcode
 

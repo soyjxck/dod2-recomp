@@ -62,7 +62,8 @@ file(GLOB DRAKENGARD2_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/debug/*.cpp")
 
-# Hand-written bodies for the game's hottest functions (src/native.h) are the
+# Hand-written bodies for the game's hottest functions (the runtime's
+# runtime/ps2_native.h is what they are written against) are the
 # game's own code written again, and are not in this repository: a folder
 # beside it (src/*.cpp there), taken into the program when it is there. The
 # program builds as before when it is not.

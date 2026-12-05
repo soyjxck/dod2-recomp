@@ -102,11 +102,12 @@ program under another name, beside the `drakengard2.exe` that is played from
 the same build folder.
 
 `-DDRAKENGARD2_DECOMP_DIR=<folder>` (by default `../dod2-decomp`, beside this
-repository) names a folder of native bodies for the game's functions
-(`src/native.h`): its `src/*.cpp` are compiled into the program when the
-folder is there, and the program builds as ever when it is not. A body does
-nothing until `DRAKENGARD2_NATIVE` asks for it
-([DEBUGGING.md](DEBUGGING.md)).
+repository) names a folder of native bodies for the game's functions (the
+runtime's `runtime/ps2_native.h` is what they are written against): its
+`src/*.cpp` are compiled into the program when the folder is there, and the
+program builds as ever when it is not, only slower in fights. The bodies run
+unless `DRAKENGARD2_NATIVE=off` ([DEBUGGING.md](DEBUGGING.md)). A package's
+`BUILD.txt` says whether its program has them.
 
 ## The function map
 

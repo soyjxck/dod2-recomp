@@ -181,12 +181,15 @@ has it.
 
 ## Native bodies
 
-`src/native.cpp` puts hand-written code in the place of generated functions,
-and is how such code is proved: [TECHNICAL.md](TECHNICAL.md) says what it is
-for and where the bodies are. Its switches, all read when the game starts:
+The runtime's harness (`PS2Recomp/ps2xRuntime/src/lib/ps2_native.cpp`) puts
+hand-written code in the place of generated functions, and is how such code
+is proved: [TECHNICAL.md](TECHNICAL.md) says what it is for and where the
+bodies are. Its switches, all read when the game starts:
 
-- `DRAKENGARD2_NATIVE=off|on|check|time`. `off` (as shipped) puts nothing
-  in. `on` runs the bodies. `time` runs the originals and times them as `on`
+- `DRAKENGARD2_NATIVE=off|on|check|time`. `on` runs the bodies, and is what
+  a program that has any does when nothing is said. `off` puts nothing in:
+  the game as it was generated, for telling whether a fault is a body's.
+  `time` runs the originals and times them as `on`
   times the bodies, for comparing two runs. `check` runs each call twice:
   the body first with emulated time standing still, then, from the same
   start, the original for real; what the two leave is compared (the whole

@@ -146,6 +146,17 @@ crlf LICENSE "$out/LICENSE.txt"
 printf '%s\r\n' "Drakengard 2 Recompiled $ver" \
     "https://github.com/soyjxck/dod2-recomp at $(git rev-parse HEAD)" \
     "https://github.com/soyjxck/PS2Recomp at $(git -C PS2Recomp rev-parse HEAD)" > "$out/BUILD.txt"
+# Whether the program holds native bodies for the game's hottest functions
+# (docs/BUILDING.md). They are in neither repository, so the lines above do
+# not say, and a program without them is the same game at half the speed in
+# a fight: a package made without them has to be known for what it is.
+decomp=$(sed -n 's/^DRAKENGARD2_DECOMP_DIR:[A-Z]*=//p' "$build/CMakeCache.txt" | tr -d '\r')
+if [ -n "$decomp" ] && ls "$decomp"/src/*.cpp > /dev/null 2>&1; then
+    printf '%s\r\n' "Native bodies: $(ls "$decomp"/src/*.cpp | wc -l | tr -d ' ') sources, revision $(git -C "$decomp" rev-parse --short HEAD 2> /dev/null || echo unknown)" >> "$out/BUILD.txt"
+else
+    printf '%s\r\n' "Native bodies: none (the game's functions run as generated)" >> "$out/BUILD.txt"
+    echo "package_win: NOTE: $build was built without native bodies (DRAKENGARD2_DECOMP_DIR): this package is the slower program"
+fi
 crlf THIRD_PARTY_NOTICES.md "$out/THIRD_PARTY_NOTICES.txt"
 crlf PS2Recomp/LICENSE "$out/licenses/PS2Recomp-LICENSE.txt"
 crlf "$build/_deps/raylib-src/LICENSE" "$out/licenses/raylib-LICENSE.txt"
