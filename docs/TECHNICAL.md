@@ -32,6 +32,24 @@ drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the 
   that check makes of a disc, and installs nothing). The files are copied
   into `game/setup.partial` and moved into place once whole, the executable
   last. The memory cards (`game/mc0`, `game/mc1`) are never touched.
+- **The undub** is a variant of the disc the setup knows
+  (`Game::discVariants` in `src/main.cpp`): the US disc with the four
+  archives taken from the Japanese release, the executable and the modules
+  byte for byte the US ones, so the recompiled code is the same for both.
+  Its four archives, by their sizes, tell an image or a folder of it apart;
+  their SHA-1s are checked as they are installed. The setup takes it as a
+  disc, or as the US image and the undub's patch (`.xdelta`), which it
+  applies itself: the fork's `ps2xLauncher/src/install/vcdiff.cpp` decodes
+  VCDIFF as xdelta3 writes it, LZMA sections and all (XZ Embedded, in the
+  fork's `ps2xRuntime/third_party`), and of the image the patch makes only
+  the four archives are written, found by that image's folders as its first
+  bytes come. They go into `game/undub` beside the English ones, or in their
+  place. The patch is known by its size and the SHA-1 of its first megabyte,
+  the image by its size (Redump's); each window of the patch carries the
+  Adler-32 of what it makes, which is checked. The launcher library's
+  `Readme.md` has the whole of it, and `drakengard2 --patch <patch> <iso>
+  <result>` applies any such patch to a file. Nothing of the undub is in the
+  repository or a release.
 - **The launcher** opens at each start after that: Play, Settings (the lines
   of the game's own settings menu, the keyboard's keys, and a page of its
   own), Game Files (the setup) and, when the repository has a newer release,
@@ -115,6 +133,7 @@ volume = 100
 
 [game]
 skip_intro = off     ; on starts at the title screen, past the logos and the opening movie
+voices = english     ; or japanese: the undub's, kept beside the English ones in game/undub
 
 [achievements]
 popups = on          ; off shows no note when an achievement is unlocked
@@ -135,7 +154,7 @@ Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `widescreen`, `hud`, `fov` and `prompts` are this game's
 (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio, `DRAKENGARD2_HUD`,
 `DRAKENGARD2_FOV`, `DRAKENGARD2_PROMPTS`), and so are `[game]`
-(`DRAKENGARD2_SKIP_INTRO`) and `[cheats]`
+(`DRAKENGARD2_SKIP_INTRO`, `DRAKENGARD2_VOICES`) and `[cheats]`
 (`DRAKENGARD2_CHEAT_HEALTH`); `[launcher]` is the launcher's
 (`DRAKENGARD2_LAUNCHER`, `DRAKENGARD2_UPDATE_CHECK`, and `PS2X_UI_LANGUAGE`
 for `language`, which the settings menu in the game goes by as well), and
@@ -192,6 +211,19 @@ the short one.
   are found by a hash of their pixels and overwritten with pictures drawn
   here for an Xbox pad, a Switch pad or the keys bound, by the device in
   use. None of the game's art is in the port.
+- **Japanese voices** (`src/voices.cpp`), if `[game] voices` asks for
+  them and the undub is installed beside the English archives. Then
+  `game/undub` is the runtime's disc overlay (the fork's
+  `runtime/ps2_disc_overlay.h`), set at the game's entry point before it
+  reads anything: each of its files is given to the game in the place of the
+  disc's own of the same name, whatever the way it is asked for. The game
+  finds its archives by name (`sceCdSearchFile`), and the search gives the
+  overlay's file sector numbers of its own, which the reads that follow
+  (`sceCdRead`, `sceCdStRead` for the movies) read; a `cdrom0:` path through
+  the file system and the IOP's own disc go through it too. The log says
+  once for each file what it was given (`[disc] d_voice.bin: the overlay's
+  ...`). Nothing else changes: the undub's movies are laid out anew in their
+  archive, and the game finds them there by its own table.
 - **Skip Intro** (`src/intro.cpp`), if `[game] skip_intro` asks. The start
   of the game is three of its tasks in turn: the logos, the opening movie,
   the title. The logo task is sent to its own last step as soon as its

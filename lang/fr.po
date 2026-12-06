@@ -15,6 +15,18 @@ msgid "Drakengard 2"
 msgstr "Drakengard 2"
 
 #: src/main.cpp
+msgid "undub v1.0a (Japanese voices)"
+msgstr ""
+
+#: src/main.cpp
+msgid "Keep the English voices as well"
+msgstr ""
+
+#: src/main.cpp
+msgid "Voices, on the Sound page of the settings, switches between the two."
+msgstr ""
+
+#: src/main.cpp
 msgid "This port of the game."
 msgstr "Ce portage du jeu."
 
@@ -85,6 +97,18 @@ msgstr "Les règles des succès sont vérifiées avec lui."
 #: src/main.cpp
 msgid "© 2018 RetroAchievements.org. MIT."
 msgstr "© 2018 RetroAchievements.org. MIT."
+
+#: src/main.cpp
+msgid "Reads the undub's patch as the setup applies it."
+msgstr ""
+
+#: src/main.cpp
+msgid "Lasse Collin and the XZ Embedded contributors. 0BSD."
+msgstr ""
+
+#: src/main.cpp
+msgid "swosho's undub, whose patch the setup applies for the Japanese voices."
+msgstr ""
 
 #: src/main.cpp
 msgid "The icons of the two links below."
@@ -173,6 +197,22 @@ msgstr "Les touches affichées par le jeu. Automatique suit la manette ou le cla
 #: src/settings_rows.cpp
 msgid "Keyboard and Mouse"
 msgstr "Clavier et souris"
+
+#: src/settings_rows.cpp
+msgid "Voices"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "The voices and songs: the English release's, or the Japanese of the undub, which the setup installs beside them from its patch (Game Files)."
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "English"
+msgstr ""
+
+#: src/settings_rows.cpp
+msgid "Japanese"
+msgstr ""
 
 #: src/settings_rows.cpp
 msgid "Skip Intro"

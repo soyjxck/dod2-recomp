@@ -149,6 +149,18 @@ void drakengard2::addSettingRows()
         ps2x::addSettingRow(std::move(row));
     }
     {
+        // Read when the game starts (src/voices.cpp): a change waits for that.
+        ps2x::SettingRow row;
+        row.page = TR_NOOP("Sound");
+        row.key = "game.voices";
+        row.environment = "DRAKENGARD2_VOICES";
+        row.label = TR_NOOP("Voices");
+        row.description = TR_NOOP("The voices and songs: the English release's, or the Japanese of the undub, which "
+                                  "the setup installs beside them from its patch (Game Files).");
+        row.choices = {{"english", TR_NOOP("English")}, {"japanese", TR_NOOP("Japanese")}};
+        ps2x::addSettingRow(std::move(row));
+    }
+    {
         // Read when the game starts (src/intro.cpp): a change waits for that.
         ps2x::SettingRow row;
         row.page = TR_NOOP("System");

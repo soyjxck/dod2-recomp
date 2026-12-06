@@ -1,6 +1,7 @@
 // Drakengard 2 (SLUS-21373): the game's own parts of the port, put in when
 // the game starts (src/game.h says what each is):
 //
+//   src/voices.cpp         the undub's Japanese voices, if asked
 //   src/view.cpp           a wider picture, a wider field of view, the HUD
 //   src/waits.cpp          the two loops the game waits in
 //   src/prompts.cpp        the pictures of buttons, for the device in use
@@ -49,6 +50,8 @@ namespace
     void apply(PS2Runtime &runtime)
     {
         using namespace drakengard2;
+        // First: the disc is the undub's where the settings ask for its voices.
+        installVoices(runtime);
         installView(runtime);
         if (const auto original = hook(runtime, kVblankHandler, &vblankHandler))
             g_vblankHandler = original;

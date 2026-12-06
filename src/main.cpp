@@ -79,6 +79,32 @@ int main(int argc, char *argv[])
     game.bootFile = "SLUS_213.73";
     game.bootSha1 = "17b982ee72c7ff7d922d05576555c5c0dd0aebb6";
     game.discGigabytes = 3.3;
+    // The undub (swosho's v1.0a): the US disc with the four archives taken
+    // from the Japanese release, the voices and songs Japanese, everything
+    // else as it was. The setup installs it from a disc of it or from the US
+    // image and its patch, which the player brings (nothing of it is in the
+    // port), into game/undub beside the English archives; [game] voices
+    // (src/voices.cpp) says which the game hears.
+    {
+        ps2x::launcher::DiscVariant undub;
+        undub.name = TR_NOOP("undub v1.0a (Japanese voices)");
+        undub.files = {
+            {"D_BGM.BIN", 326699008, "2425ffbe67d1158c52025505313c7b7333a710b1"},
+            {"D_IMAGE.BIN", 806289408, "8f2e68819c09fcdb87fc0d22619050f6d2dbcc9c"},
+            {"D_MOVIE.BIN", 1511854080, "9f96484035b65946c4e277dc4c75cc05971463db"},
+            {"D_VOICE.BIN", 686690304, "62ee830b3f785bd130e0a5a6854712c6df0b9d23"},
+        };
+        undub.folder = "undub";
+        undub.keepLabel = TR_NOOP("Keep the English voices as well");
+        undub.setting = "game.voices=japanese";
+        undub.settingNote = TR_NOOP("Voices, on the Sound page of the settings, switches between the two.");
+        undub.patch.name = "Drakengard 2 (U) UNDUB v1.0a.xdelta";
+        undub.patch.size = 2357861370ull;
+        undub.patch.headSha1 = "277d33c12ded5aaef70917e109efdcfcba3afe4b";
+        undub.patch.imageSize = 4372922368ull; // Redump's image of the US disc
+        undub.patch.imageMd5 = "15ff097c3c0e2c5860475bec0d48fd4f";
+        game.discVariants.push_back(undub);
+    }
 
     game.accent = {178, 34, 48};
     game.accentBright = {214, 58, 70};
@@ -120,6 +146,9 @@ int main(int argc, char *argv[])
          TR_NOOP("Apache-2.0 or MIT; MIT.")},
         {"rcheevos", TR_NOOP("The achievements' rules are checked with it."),
          TR_NOOP("\xC2\xA9 2018 RetroAchievements.org. MIT.")},
+        {"XZ Embedded", TR_NOOP("Reads the undub's patch as the setup applies it."),
+         TR_NOOP("Lasse Collin and the XZ Embedded contributors. 0BSD.")},
+        {"Drakengard 2 UNDUB", TR_NOOP("swosho's undub, whose patch the setup applies for the Japanese voices."), ""},
         {"Octicons, Simple Icons", TR_NOOP("The icons of the two links below."),
          TR_NOOP("GitHub's mark, \xC2\xA9 GitHub Inc., MIT; Ko-fi's icon, CC0.")},
     };

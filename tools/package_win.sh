@@ -168,6 +168,8 @@ crlf "$build/_deps/vulkan_headers-src/LICENSES/MIT.txt" "$out/licenses/Vulkan-He
 crlf "$build/_deps/volk-src/LICENSE.md" "$out/licenses/volk-LICENSE.txt"
 # rcheevos, which checks the achievements' rules: in the runtime fork's tree.
 crlf PS2Recomp/ps2xRuntime/third_party/rcheevos/LICENSE "$out/licenses/rcheevos-LICENSE.txt"
+# XZ Embedded, which reads a patch the setup applies: in the runtime fork's tree too.
+crlf PS2Recomp/ps2xRuntime/third_party/xz-embedded/COPYING "$out/licenses/xz-embedded-COPYING.txt"
 for file in licenses/*; do
     base=$(basename "$file")
     crlf "$file" "$out/licenses/${base%.md}$([ "${base%.md}" = "$base" ] || echo .txt)"

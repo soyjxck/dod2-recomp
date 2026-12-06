@@ -21,7 +21,8 @@ What you need
   ends in "(NoAVX2)", and it does not update itself: unzip the next NoAVX2
   download over its folder.
 - A graphics card with OpenGL 3.3.
-- About 3.5 GB of free disk space.
+- About 3.5 GB of free disk space, and 3.1 GB more for the Japanese voices
+  (below) beside the English ones.
 - Your Drakengard 2 disc, US release (SLUS-21373), as an .iso image made from
   it with a disc-imaging program, or as a folder holding the disc's files.
   Other regions are refused.
@@ -56,6 +57,64 @@ without installing anything:
 It answers in one line, with the game's name and what an install would
 take, or with what is wrong with the disc, and returns 0 or 1 to a script
 that asks.
+
+
+Japanese voices
+---------------
+
+The game can be played with the voices and songs of the Japanese release,
+from the community's undub: swosho's "Drakengard 2 UNDUB patch", v1.0a
+(https://archive.org/details/drakengard_2_undub_patch). It is not part of
+this package, and the port does not change: download its file,
+"Drakengard 2 (U) UNDUB v1.0a.xdelta" (2.36 GB), and the setup applies it to
+your own disc's image. Only the voices, the songs and the timing of the
+lines change; the subtitles, the menus and the rest stay as they are.
+
+The patch is made for the Redump image of the US disc (4,372,922,368 bytes,
+MD5 15ff097c3c0e2c5860475bec0d48fd4f): an .iso read from the disc whole, by
+a disc-imaging program, is that image when the disc reads cleanly.
+
+1. In the setup (Game Files in the launcher, once the game is installed),
+   add your .iso and the .xdelta, with Add File or by dropping both on the
+   window. A patch in the same folder as the .iso is found by itself. Each
+   is checked as it is added: the patch by its size and its first megabyte,
+   the image by its size.
+2. On the Install page, "Keep the English voices as well" is on: the
+   undub's four archives (3.1 GB) go into game\undub, beside the English
+   ones. Turned off, they take the English ones' place, which saves 3.3 GB,
+   and there are no English voices any more.
+3. Install. The setup copies the game from the .iso (not again when it is
+   installed already), then applies the patch to the .iso, which takes
+   about two minutes. The .iso is only read, and no patched image is
+   written: only the four archives, each checked against the SHA-1 it is to
+   have. A wrong image, or a damaged patch, stops the install with a
+   sentence saying which, and nothing is left behind.
+
+An image the patch has been applied to already (by xdelta3 or another tool)
+is taken as it is: add it in the place of the disc. With the US release
+installed, its four archives go into game\undub as above; without it, it is
+installed as the game.
+
+Voices, on the Sound page of the settings (in the launcher, or F2 in the
+game), chooses between English and Japanese. It is set to Japanese when the
+undub has been installed beside the English voices, and a change takes
+effect the next time the game starts. In settings.ini:
+
+    [game]
+    voices = japanese
+
+(DRAKENGARD2_VOICES=japanese does the same for one start.) With the undub
+installed in the place of the English voices, the game is in Japanese
+whatever the line says.
+
+Adding the undub later, from Game Files, needs the .iso again: the patch is
+applied to the whole image. The same from a command prompt:
+
+    drakengard2.exe --install "D:\path\Drakengard 2 (USA).iso" "D:\path\Drakengard 2 (U) UNDUB v1.0a.xdelta"
+
+And the patched image itself, for some other use, without xdelta3:
+
+    drakengard2.exe --patch "D:\path\Drakengard 2 (U) UNDUB v1.0a.xdelta" "D:\path\Drakengard 2 (USA).iso" "D:\path\Drakengard 2 (Undub).iso"
 
 
 RecompLauncher and Quiver Launcher
@@ -98,8 +157,8 @@ opening movie, read from your installed copy.
 - Settings has everything settings.ini holds: the window and the full
   screen, the picture's shape, the wider view, the field of view and the
   HUD, the renderer, the graphics API (OpenGL, Direct3D 12 or Vulkan) and
-  the resolution, the volume, the mouse, the button pictures, the
-  keyboard's keys, Skip Intro and the cheats. A change is saved at once.
+  the resolution, the volume, the voices, the mouse, the button pictures,
+  the keyboard's keys, Skip Intro and the cheats. A change is saved at once.
   Restore Defaults puts a page back to what the package shipped. On the
   Controls page, click a button's
   row and press the key or mouse button for it; Add gives it one more key,
@@ -133,7 +192,8 @@ Spanish and French. The first time the program opens it asks which, with
 the language your system is set to picked if it is one of the four.
 Interface Language, on the System page of the settings, changes it later,
 at once; Auto there follows the system's language. The game itself, its
-text, its menus and its voices, is as it is on the disc: in English. So are
+text, its menus and its voices, is as it is on the disc: in English, but for
+the voices with the undub (Japanese voices, above). So are
 the achievements' titles and what each is for; the panel around them and
 the note that slides in are in your language.
 

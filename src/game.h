@@ -51,6 +51,11 @@ namespace drakengard2
     // title screen. Nothing is put in unless the setting asks.
     void installIntro(PS2Runtime &runtime);
 
+    // src/voices.cpp: [game] voices, the undub's Japanese voices in the
+    // place of the English ones where both are installed. Before the game
+    // first reads its disc.
+    void installVoices(PS2Runtime &runtime);
+
     // src/cheats.cpp: what [cheats] in the settings turns on (src/game_settings.h
     // has what a settings menu changes).
     void installCheats(PS2Runtime &runtime);

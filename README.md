@@ -81,6 +81,9 @@ What the port adds to the game:
   ([docs/TRANSLATING.md](docs/TRANSLATING.md));
 - a setting that starts the game at its title screen, past the logos and
   the opening movie;
+- the Japanese voices of the community's undub: the setup applies its patch
+  to your disc's image itself and keeps both voice sets, and a setting
+  chooses ([docs/PLAYING.md](docs/PLAYING.md#japanese-voices));
 - cheats for those who want them, off until turned on: infinite health.
 
 [docs/TECHNICAL.md](docs/TECHNICAL.md) has how each part works, and
@@ -241,3 +244,7 @@ lists the other software a release contains.
 - [rcheevos](https://github.com/RetroAchievements/rcheevos), RetroAchievements'
   library, which checks the achievements' rules; seven of the achievements'
   titles are those of RetroAchievements' unofficial set for the game.
+- [XZ Embedded](https://tukaani.org/xz/embedded.html), which reads the
+  undub's patch as the setup applies it.
+- swosho, whose [undub](https://archive.org/details/drakengard_2_undub_patch)
+  gives the game its Japanese voices.
