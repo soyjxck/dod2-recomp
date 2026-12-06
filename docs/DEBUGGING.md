@@ -284,10 +284,16 @@ bodies are. Its switches, all read when the game starts:
 - `DRAKENGARD2_NATIVE_REPORT=<secs>` prints the counts below every so many
   emulated seconds; they are printed in any case half a second before
   `PS2X_EXIT_AT`, and when the program exits by itself.
+- `DRAKENGARD2_NATIVE_TIME_EVERY=<n>`: with `on`, one call in n (a power
+  of two, 16 when not said) is timed, so that the bodies' own path reads
+  no clock on the others; 1 times every call. `check` and `time` time
+  every call they run, as before.
 
 The lines, all starting `[native]`: one a function with its calls, the
 host time spent in the body and in the original (calls, milliseconds,
-nanoseconds a call; in `check` both are timed on the same calls), and in
+nanoseconds a call; in `check` both are timed on the same calls; with `on`
+the time a call is the mean of the calls timed, and the milliseconds are
+that times all the calls), and in
 `check` the calls compared whole, the calls the original left at a
 checkpoint (compared there: the body is run again and made to leave at the
 same one), the leave tests (and those dropped because a side did not
