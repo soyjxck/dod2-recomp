@@ -228,8 +228,14 @@ bodies are. Its switches, all read when the game starts:
   start, the original for real; what the two leave is compared (the whole
   context, the parts of main memory the function says it writes, the
   scratchpad, VU0's code and data memory, the VIF0 and I/O registers, the
-  cycles let go by). The game goes on from what the original did, so a
-  `check` run is the run without it, frame for frame.
+  cycles let go by, and whether the call ended through the scheduler). The
+  game goes on from what the original did, so a `check` run is the run
+  without it, frame for frame. Functions that call functions are checked
+  too: a body may call guest code, which then runs on the body's side with
+  the scheduler's clock standing still as well; the original is followed to
+  the end of its call, through the scheduler where it returns that way (a
+  function that calls itself); a function called inside a call that is
+  checked is checked in its own right.
 - `DRAKENGARD2_NATIVE_SKIP=<addr>[,<addr>...]` (hex) leaves those functions
   to their originals.
 - `DRAKENGARD2_NATIVE_CHECK_EVERY=<n>` checks every nth call of a function
@@ -238,10 +244,14 @@ bodies are. Its switches, all read when the game starts:
   writes, by the body or by the original (32 MB copied and compared: keep n
   in the hundreds).
 - `DRAKENGARD2_NATIVE_YIELD=<n>`: every nth checked call, the body is also
-  made to leave at one of its checkpoints, chosen by chance, and the original
-  goes on from there; the end has to be what the original alone came to.
-  The original's second run lets its cycles go by a second time, so a run
-  with this is not the run without it.
+  made to leave at one of its checkpoints, at a cycle of the call chosen by
+  chance (a call's 8 cycles too, so places at a call are tested), and the
+  original goes on from there as the scheduler would take it on, through
+  every function it returns through; the end has to be what the original
+  alone came to, and the original made to leave at the same cycle has to
+  leave at the same place and come to the end in as many cycles. These runs
+  let no time go by for real either, so a run with this is the run without
+  it.
 - `DRAKENGARD2_NATIVE_RECORD=<folder>` writes calls out for tests that run
   a body without the game: the machine before the call and after the
   original ran. Main memory goes as one image (`base_<n>.bin`, 32 MB) and,
@@ -254,7 +264,22 @@ bodies are. Its switches, all read when the game starts:
   no body yet. A call that is recorded runs the original. With a folder
   given, a mismatch found by `check` is written there too
   (`<address>_mismatch<n>.rec`). Recordings are game data and stay in
-  `work/`.
+  `work/`. The original is followed to the end of its call; a call recorded
+  inside another that is recorded is written too, each with its own state
+  before. A record's flags word has bit 0 for a call the original left in
+  the middle and bit 1 for one that ended through the scheduler.
+- `DRAKENGARD2_NATIVE_IDENTITY=<addr>[,...]` gives each of those functions
+  a stand-in (in the place of its body, if it has one), which runs the
+  generated function itself the way a body runs guest code. With `check`, each call checked is compared
+  over all of main memory (32 MB copied three times and compared:
+  `DRAKENGARD2_NATIVE_IDENTITY_EVERY=<n>` checks only every nth call of a
+  stand-in); nothing may differ. With `on` the run has to be the run
+  without it, frame for frame. It tests the harness, not a body: on
+  functions that call functions, call themselves or leave inside a callee.
+  `DRAKENGARD2_NATIVE_IDENTITY_PLANT=register|memory|cycles|end` has the
+  stand-in then change one thing (v1's lowest bit, a byte under the stack,
+  one cycle more, the way the call ends), which `check` has to find in
+  every call it checks.
 - `DRAKENGARD2_NATIVE_REPORT=<secs>` prints the counts below every so many
   emulated seconds; they are printed in any case half a second before
   `PS2X_EXIT_AT`, and when the program exits by itself.
@@ -267,8 +292,11 @@ checkpoint (compared there: the body is run again and made to leave at the
 same one), the leave tests, the deep checks and the mismatches. `declined`
 counts calls a body gave back to the original untouched, with its reasons
 on the lines after; `left at a checkpoint` counts calls a body handed over
-to the original in the middle because the scheduler wanted the thread. The
-first four mismatches of a function are printed in full: what differs, the
+to the original in the middle because the scheduler wanted the thread;
+`ended through the scheduler` counts calls whose callers went back to the
+scheduler at their end (a body's that said so, or an original's followed
+there). The first four mismatches of a function are printed in full
+(`DRAKENGARD2_NATIVE_SHOWN=<n>` for another number): what differs, the
 body's value and the original's.
 
 ```sh
