@@ -284,6 +284,13 @@ bodies are. Its switches, all read when the game starts:
 - `DRAKENGARD2_NATIVE_REPORT=<secs>` prints the counts below every so many
   emulated seconds; they are printed in any case half a second before
   `PS2X_EXIT_AT`, and when the program exits by itself.
+- `DRAKENGARD2_NATIVE_ON=<addr>[,...]`: with `check`, those functions'
+  bodies run as with `on`, for real and not checked (their line says
+  "run as with on, not checked"). For a proven body that is the only way to
+  another one: 0x1AC974 is reached past the function table by the generated
+  dispatcher 0x1AF5E4, and only the dispatcher's body sends that jump
+  through the table, so `DRAKENGARD2_NATIVE_ON=1af5e4` with `check` checks
+  0x1AC974 in its own right. Prove such a body first by a check without it.
 - `DRAKENGARD2_NATIVE_TIME_EVERY=<n>`: with `on`, one call in n (a power
   of two, 16 when not said) is timed, so that the bodies' own path reads
   no clock on the others; 1 times every call. `check` and `time` time
