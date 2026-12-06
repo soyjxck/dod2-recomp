@@ -15,17 +15,47 @@
 #include "default_settings.h" // generated: kDefaultSettings, the settings.ini the port ships
 #include "game_settings.h"
 
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+
 int ps2x_runtime_main(int argc, char *argv[]);
 
 namespace
 {
     // The picture behind the launcher: the dragon on the seal, from the
-    // opening movie of the player's own copy. D_MOVIE.BIN is an archive of the
-    // game's movies; the opening one starts at 0x5D840000, and the picture is
-    // 28 seconds into it, in the group of pictures after 0xEDB800 bytes.
+    // opening movie of the player's own copy, 28 seconds into it, in the group
+    // of pictures after 0xEDB800 bytes. D_MOVIE.BIN is a "dpk" archive of the
+    // game's movies: "dpk\0", the count of its entries at +0x10, and from
+    // +0x20 32 bytes for each: a hash of the movie's name (16 bytes), its size
+    // twice, where it starts. The opening movie is found there by its hash, so
+    // that the picture is found in any version of the archive: the US disc
+    // has the movie at 0x5D840000, the undub's at 0x4F7C0000.
     bool keyArt(const std::filesystem::path &gameFolder, ps2x::launcher::Picture *picture)
     {
-        return ps2x::launcher::movieFrame(gameFolder / "D_MOVIE.BIN", 0x5D840000ull, 0xEDB800ull, 10, picture);
+        static const uint8_t kOpeningMovie[16] = {0x60, 0x77, 0x4B, 0xE1, 0xA4, 0x02, 0x90, 0x13,
+                                                  0xC6, 0x25, 0x84, 0xB6, 0x86, 0x34, 0x04, 0x6B};
+        constexpr uint64_t kSkip = 0xEDB800;
+        const auto le32 = [](const uint8_t *p)
+        { return static_cast<uint32_t>(p[0]) | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; };
+        const std::filesystem::path archive = gameFolder / "D_MOVIE.BIN";
+        std::ifstream in(archive, std::ios::binary);
+        uint8_t head[0x20] = {};
+        if (!in.read(reinterpret_cast<char *>(head), sizeof(head)) || std::memcmp(head, "dpk", 4) != 0)
+            return false;
+        const uint32_t count = le32(head + 0x10);
+        for (uint32_t i = 0; i < count && i < 4096; ++i)
+        {
+            uint8_t entry[32] = {};
+            if (!in.read(reinterpret_cast<char *>(entry), sizeof(entry)))
+                return false;
+            if (std::memcmp(entry, kOpeningMovie, sizeof(kOpeningMovie)) != 0)
+                continue;
+            if (le32(entry + 16) <= kSkip)
+                return false;
+            return ps2x::launcher::movieFrame(archive, le32(entry + 24), kSkip, 10, picture);
+        }
+        return false;
     }
 }
 

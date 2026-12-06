@@ -61,7 +61,13 @@ drakengard2 game/SLUS_213.73     # the runtime on that file, as it is: what the 
   the lists are kept in step with the source.
 - **The picture** behind both is a frame of the opening movie, decoded from
   the player's `game/D_MOVIE.BIN` as the window opens (`keyArt` in
-  `src/main.cpp`). Nothing of the game ships with the port.
+  `src/main.cpp`). Nothing of the game ships with the port. The archive is a
+  "dpk": `dpk\0`, its count of entries at +0x10, and from +0x20 32 bytes for
+  each, a 16-byte hash of the movie's name, its size twice and where it
+  starts. The opening movie is the entry with the hash
+  `60774be1a4029013c62584b68634046b` (the 30th in both, at 0x5D840000 in the
+  US archive and 0x4F7C0000 in the undub's, whose movies are laid out
+  anew), and the picture is 0xEDB800 bytes into it.
 - **The game** then runs in a process of its own (`drakengard2 --play`),
   which the launcher's process waits for, so that the runtime opens the first
   window of its process.
