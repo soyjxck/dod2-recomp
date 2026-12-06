@@ -267,11 +267,12 @@ bodies are. Its switches, all read when the game starts:
   `work/`. The original is followed to the end of its call; a call recorded
   inside another that is recorded is written too, each with its own state
   before. A record's flags word has bit 0 for a call the original left in
-  the middle and bit 1 for one that ended through the scheduler.
+  the middle, bit 1 for one that ended through the scheduler, and bit 2
+  (with bit 0) for one the scheduler took over between two of its entries.
 - `DRAKENGARD2_NATIVE_IDENTITY=<addr>[,...]` gives each of those functions
   a stand-in (in the place of its body, if it has one), which runs the
-  generated function itself the way a body runs guest code. With `check`, each call checked is compared
-  over all of main memory (32 MB copied three times and compared:
+  generated function itself the way a body runs guest code. With `check`,
+  each call checked is compared over all of main memory (32 MB copied three times and compared:
   `DRAKENGARD2_NATIVE_IDENTITY_EVERY=<n>` checks only every nth call of a
   stand-in); nothing may differ. With `on` the run has to be the run
   without it, frame for frame. It tests the harness, not a body: on
@@ -289,13 +290,18 @@ host time spent in the body and in the original (calls, milliseconds,
 nanoseconds a call; in `check` both are timed on the same calls), and in
 `check` the calls compared whole, the calls the original left at a
 checkpoint (compared there: the body is run again and made to leave at the
-same one), the leave tests, the deep checks and the mismatches. `declined`
+same one), the leave tests (and those dropped because a side did not
+leave or did not come to the end, with why on a line after), the deep
+checks and the mismatches. `declined`
 counts calls a body gave back to the original untouched, with its reasons
 on the lines after; `left at a checkpoint` counts calls a body handed over
 to the original in the middle because the scheduler wanted the thread;
 `ended through the scheduler` counts calls whose callers went back to the
 scheduler at their end (a body's that said so, or an original's followed
-there). The first four mismatches of a function are printed in full
+there); `handed to the scheduler between entries` counts originals followed
+there that the scheduler took over where it would have entered them again,
+because it had something else to do first (they are compared there like
+those left at a checkpoint). The first four mismatches of a function are printed in full
 (`DRAKENGARD2_NATIVE_SHOWN=<n>` for another number): what differs, the
 body's value and the original's.
 
