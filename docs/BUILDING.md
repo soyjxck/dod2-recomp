@@ -105,7 +105,9 @@ the same build folder.
 repository) names a folder of native bodies for the game's functions (the
 runtime's `runtime/ps2_native.h` is what they are written against): its
 `src/*.cpp` are compiled into the program when the folder is there, and the
-program builds as ever when it is not, only slower in fights. The bodies run
+program builds as ever when it is not, only slower in fights. That folder is
+not public (the bodies are the game's own code written again); a build from
+this repository alone is complete, and the releases are built with it. The bodies run
 unless `DRAKENGARD2_NATIVE=off` ([DEBUGGING.md](DEBUGGING.md)). A package's
 `BUILD.txt` says whether its program has them.
 
