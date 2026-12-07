@@ -169,7 +169,7 @@ is untested.
 | Platform | State |
 |---|---|
 | Windows x64 | What a release is built for: MSVC, the vector units' code with clang-cl. |
-| macOS arm64 | The game builds from source and plays. The launcher and the new setup have not been run there yet. |
+| macOS arm64 | The game builds from source and plays; the setup installs it from the disc image and the launcher starts it. No package yet. |
 | Linux x64 | The runtime builds under GCC and Clang; the game itself is untested there. |
 
 The port has achievements: a list of its own, rules on the game's memory, a
