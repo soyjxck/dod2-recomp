@@ -109,6 +109,11 @@ program builds as ever when it is not, only slower in fights. The bodies run
 unless `DRAKENGARD2_NATIVE=off` ([DEBUGGING.md](DEBUGGING.md)). A package's
 `BUILD.txt` says whether its program has them.
 
+Bodies that are written but not yet proven in the game are in that folder too,
+with their registration behind switches of their own (its `queue.md` lists
+them). `-DDRAKENGARD2_BODIES_UNPROVEN=ON` builds them all in, for the program
+that proves them; `tools/package_win.sh` refuses a build that has it.
+
 ## The function map
 
 `tools/recompile.sh` runs `tools/prepare_function_map.py` before the recompiler:

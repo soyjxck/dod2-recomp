@@ -61,6 +61,10 @@ if [ "${ANY_BUILD:-0}" != 1 ]; then
         echo "package_win: $build was configured as version '$(cached DRAKENGARD2_VERSION)', not '$ver' (cmake -S . -B $build -DDRAKENGARD2_VERSION=$ver, and build)"
         exit 1
     }
+    [ "$(cached DRAKENGARD2_BODIES_UNPROVEN)" != ON ] || {
+        echo "package_win: $build has the native bodies that are not yet proven in it (cmake -S . -B $build -DDRAKENGARD2_BODIES_UNPROVEN=OFF, and build)"
+        exit 1
+    }
     [ "$(cached CMAKE_BUILD_TYPE)" = Release ] || {
         echo "package_win: $build is a '$(cached CMAKE_BUILD_TYPE)' build, not a Release one"
         exit 1

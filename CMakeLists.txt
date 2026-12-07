@@ -101,6 +101,16 @@ if(DRAKENGARD2_DECOMP_SOURCES)
         set_source_files_properties(${DRAKENGARD2_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma")
     endif()
 endif()
+# Bodies that are written but not yet proven in the game keep their
+# registration behind switches of their own (BODIES_UNPROVEN, and the emitters'
+# BODIES_EMIT_*). DRAKENGARD2_BODIES_UNPROVEN=ON turns them all on, for the
+# program that proves them (DRAKENGARD2_NATIVE=check and the rest, docs/DEBUGGING.md);
+# a release never has it (tools/package_win.sh refuses one).
+option(DRAKENGARD2_BODIES_UNPROVEN "Build the native bodies not yet proven in the game, for the runs that prove them" OFF)
+if(DRAKENGARD2_DECOMP_SOURCES AND DRAKENGARD2_BODIES_UNPROVEN)
+    set_property(SOURCE ${DRAKENGARD2_DECOMP_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS
+        BODIES_UNPROVEN=1 BODIES_EMIT_COLOUR=1 BODIES_EMIT_COLOUR_ENV=1 BODIES_EMIT_DISPATCH=1)
+endif()
 # src/main.cpp describes the game to the launcher library, which starts the
 # runtime by its entry point, compiled under another name for that. Neither
 # takes the precompiled header; and the library's header and the generated
