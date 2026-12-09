@@ -6,6 +6,7 @@
 
 **A native port of the PlayStation 2 game Drakengard 2.**
 
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#status)
 [![Latest release](https://img.shields.io/github/v/release/soyjxck/dod2-recomp?include_prereleases&label=release)](https://github.com/soyjxck/dod2-recomp/releases)
 [![Downloads](https://img.shields.io/github/downloads/soyjxck/dod2-recomp/total?label=downloads)](https://github.com/soyjxck/dod2-recomp/releases)
 [![Stars](https://img.shields.io/github/stars/soyjxck/dod2-recomp?style=flat)](https://github.com/soyjxck/dod2-recomp/stargazers)
@@ -26,6 +27,14 @@
 [Report an issue](https://github.com/soyjxck/dod2-recomp/issues) · [Build from source](#building) · [Technical notes](docs/TECHNICAL.md) · [Ko-fi](https://ko-fi.com/soyjack)
 
 </div>
+
+> [!WARNING]
+> **Experimental and early.** This port is an alpha, at its first release.
+> Only the first verses of Chapter 1 have been played through; the rest of
+> the game is untested and may run slowly, draw wrongly, crash or hang.
+> Expect faults and changes from one release to the next, and copy your
+> saves (the `game\mc0` and `game\mc1` folders) before you update. What
+> you find is welcome in the [issues](https://github.com/soyjxck/dod2-recomp/issues).
 
 ## Contents
 
@@ -161,7 +170,8 @@ the repository and the runtime fork fit together.
 
 ## Status
 
-An alpha. The game boots, plays its movies with sound, saves and loads, and
+Experimental and early: an alpha, not yet a port to play the whole game
+on. The game boots, plays its movies with sound, saves and loads, and
 the first verses of Chapter 1 have been played: on foot, the royal duel, the
 fight with the knights, and the first flight on the dragon. What comes after
 is untested.
