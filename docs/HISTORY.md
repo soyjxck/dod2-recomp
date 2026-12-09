@@ -318,3 +318,115 @@ things stand now.
   and their marks stay the game's) and in its frames ("Continue" with a
   green A, with the space bar); with nothing asked for a test run's
   frames are the same to the pixel as before.
+- **2026-10-17: the field of view, and a higher resolution.** `[display]
+  fov` (50 to 200 percent of the game's own, and a line in the F2 menu) is
+  the wider picture's change made in both directions: the camera's screen
+  that many times as wide and as high before `FUN_002a10a4` builds the
+  scene from it, and the view's picture as much larger before
+  `FUN_002d2b3c`, which works the distance to the screen out again from the
+  wider angle, so the game culls by the wider view by itself. At 100 every
+  frame is as before. The fork's resolution went up to eight times the
+  game's (5120 by 3584); the card drew the tutorial at six and eight times
+  at 1.9x and 1.7x unpaced. The same day the sound that broke up in the
+  knights' fight was traced to VU1 programs no recording held (*Scenes
+  nobody recorded*, above).
+- **2026-11-28: a setup and a launcher.** They are the fork's library
+  `ps2xLauncher`, shared with Drakengard Recompiled and made in the look of
+  Drakengard 3 Recompiled's launcher; `src/main.cpp` is this game described
+  to it (its names, the disc's serial and SHA-1, the settings' lines, where
+  the releases are). The setup installs the game from the player's own disc,
+  an `.iso` or a folder; the launcher it then opens on has Play (the game in
+  a process of its own), the settings (the F2 menu's lines, the keys, a
+  System page), Game Files, and updates from the repository's releases,
+  installed in place. The picture behind it is a frame of the opening movie,
+  decoded from the player's own `D_MOVIE.BIN` as the window opens. Restore
+  Defaults goes back to the `settings.ini` the build was made with, which is
+  built into the program. The same day the README became a page for a
+  reader, the rest of it moved into `docs/`, and the repository got its
+  licence (MIT) and a script that packages a release.
+- **2026-11-29: Direct3D 12 and Vulkan.** The fork draws the window and the
+  GS through Direct3D 12 or Vulkan as well as OpenGL, on Windows (`[display]
+  api`, read when the game starts). It was Drakengard Recompiled's work,
+  tested on this game: on an RTX 4090 Vulkan's frames are OpenGL's pixel for
+  pixel (45 frames, the shipped settings among them), and Direct3D 12's are
+  too but for 9 of the 45, with 1 to 14 pixels that differ by 2 of 255. The
+  royal duel, paced at three times the resolution, holds full speed under all
+  three. Three faults of the window were fixed with it, among them a magenta
+  first frame at every start, an old one.
+- **2026-11-30: further into the story, and microcode nobody had
+  recorded.** No save past the first verses was at hand, and a save of
+  this game is enciphered with a key of its own and hashed, so an edited
+  one reads as corrupted. The story's place is a word of memory, though
+  (`0x005792b4`; its top byte is a step and a phase), and
+  `DRAKENGARD2_POKE` writes a word, or holds it, at a moment of the emulated
+  clock ([DEBUGGING.md](DEBUGGING.md)). Held while the first save is read, it
+  sends the game on to Chapter 1, Verse 4 (a flight low over the district)
+  or to the Junction Screen of a free expedition and its mission in the
+  Grand Shrine; every other value tried falls back to Verse 3 or a black
+  screen. Verse 4 ran eight VU1 programs and 73 VU0 blocks that nothing had
+  compiled: a compiled program is matched by the packets it was built from,
+  so each mission's mix of the executable's packets is a program of its own,
+  which the finder cannot foresee. Recorded and rebuilt, the flight then
+  entered the same eight programs at a second address, which shows only once
+  the first entry runs compiled. It took two passes, and
+  [BUILDING.md](BUILDING.md) says to record until a run records nothing;
+  after them the flight records nothing and draws the same frames.
+- **2026-12-05 to 12-07: the costliest code, written by hand.** In the
+  knights' fight 56% of the game thread was the skinning path: a dispatcher
+  and five functions, the only ones that use `VCALLMS`, each uploading a VU0
+  program of about ninety pairs and running it over batches of vertices. The
+  game's own code beside it was a flat spread of 478 functions. A *native
+  body* is such a function written by hand as what it comes to
+  ([TECHNICAL.md](TECHNICAL.md)). The harness that runs them went into the
+  runtime, as Drakengard Recompiled has the same routines: it puts bodies in
+  over the generated functions, runs a call twice from the same start in its
+  check mode and compares everything the call leaves behind, and records
+  calls for tests that need no game.
+  - *The first two*, two of the skinning functions, passed some 620,000
+    calls without a mismatch and took the knights' fight from 1.5x to 2.3x
+    unpaced, the Grand Shrine from 1.4x to 2.4x and Verse 4 from 1.8x to
+    2.4x.
+  - *More in the next two days*: alpha tests, a bone matrix, the samplers,
+    the text, a texture's upload, one of the SDK's matrix routines, the
+    collision walkers' root calls. The harness learned to let a body call
+    guest functions, follow calls that come back through the scheduler and
+    check calls inside calls. The runtime stopped copying display lists on
+    the game thread (about 6% less of it in the knights' fight).
+  - *A final pass* checked every body in the knights' fight, the Grand
+    Shrine, Verse 4 and the royal duel. Only the dispatcher's check did not
+    come out clean (the harness counted its callees twice): it stays off,
+    with two bodies not yet proven. The release's program does the knights'
+    fight at 4.8x unpaced.
+
+  The bodies are the game's code written again and are kept out of the
+  repository; a build without them is the same game, slower in fights.
+- **2026-12-05: the rest of what the first release brought.** The settings
+  got Quit to Desktop, When Unfocused, V-Sync, Stick Dead Zone and a
+  Performance Overlay; the picture 32:9 and Automatic (the window's shape);
+  a Cheats page with Infinite Health; Skip Intro; a Switch pad's prompts. A
+  crash prints where the program stopped, which the fork's
+  `tools/resolve_crash.py` names with the linker's map a package keeps. The
+  launcher, the setup and the menu came in Russian, Spanish and French. And
+  achievements: RetroAchievements has no published set for the game, so the
+  port has a list of its own, 163 entries (seven titles are those of
+  RetroAchievements' unofficial set), with rules on the game's memory that
+  the runtime checks with rcheevos once a vertical blank. A loaded save
+  unlocks nothing. 141 entries are on, those whose kind of rule has been
+  seen to fire ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)).
+- **2026-12-06: the Japanese voices.** The community's undub (swosho's
+  v1.0a) is the US disc with its four archives taken from the Japanese
+  release; the executable and the modules are the US ones byte for byte, so
+  the recompiled code plays it as it is: the opening movie, the tutorial and
+  the duel gave the same frames and the bot the same game, with Japanese
+  sound. The one fault was the launcher's picture, read at a fixed place in
+  `D_MOVIE.BIN`, which the undub lays out anew; it is found by the archive's
+  own table now. The setup applies the patch to the player's image itself
+  (a VCDIFF decoder of the fork's, and XZ Embedded for the patch's LZMA) and
+  can keep both voice sets; `[game] voices` chooses, through the runtime's
+  disc overlay. Nothing of the undub is in the repository or in a release.
+- **2026-12-09: the first release.** v0.1.0-alpha, for Windows x64, built
+  with the native bodies, and rehearsed before it went out: the package
+  unzipped into an empty folder, the setup run from the disc image, Play.
+  On the release's program the regression sets gave their 55 frames as
+  before. The repository went public the same day. macOS builds from
+  source; nothing past Chapter 1, Verse 4 has been played.

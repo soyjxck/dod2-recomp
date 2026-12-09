@@ -2,9 +2,11 @@ Drakengard 2 Recompiled
 =====================
 
 A native PC build of Drakengard 2 (PlayStation 2, US release, SLUS-21373), made
-by static recompilation. It is an alpha: the game boots, plays its movies,
-saves and loads, and the first verses of its first chapter have been played.
-What comes after is untested, and it has rough edges.
+by static recompilation. It is experimental and early, an alpha: the game
+boots, plays its movies, saves and loads, and the first verses of its first
+chapter have been played. What comes after is untested and may run slowly,
+draw wrongly, crash or hang. Copy your saves (game\mc0 and game\mc1) before
+you update.
 
 None of the game's data is in this package. You need your own copy of the
 disc; the setup copies the game from it.
@@ -15,9 +17,10 @@ What you need
 
 - Windows 10 or 11 (64-bit).
 - A CPU with AVX2: any Intel processor from Haswell (2013), any AMD from Zen
-  (2017). On an older one the program says so and exits. Where a release
-  has a second download, ...-win64-NoAVX2.zip, that one is the same program
-  for older processors, and a good deal slower. Its version in the launcher
+  (2017). On an older one the game does not start (drakengard2.log, beside
+  it, says why when it can). Where a release has a second download,
+  ...-win64-NoAVX2.zip, that one is the same program for older processors,
+  and a good deal slower. Its version in the launcher
   ends in "(NoAVX2)", and it does not update itself: unzip the next NoAVX2
   download over its folder.
 - A graphics card with OpenGL 3.3.
@@ -66,7 +69,7 @@ The game can be played with the voices and songs of the Japanese release,
 from the community's undub: swosho's "Drakengard 2 UNDUB patch", v1.0a
 (https://archive.org/details/drakengard_2_undub_patch). It is not part of
 this package, and the port does not change: download its file,
-"Drakengard 2 (U) UNDUB v1.0a.xdelta" (2.36 GB), and the setup applies it to
+"Drakengard 2 (U) UNDUB v1.0a.xdelta" (2.2 GB), and the setup applies it to
 your own disc's image. Only the voices, the songs and the timing of the
 lines change; the subtitles, the menus and the rest stay as they are.
 
@@ -132,9 +135,11 @@ recomplauncher.json, which comes with each release:
   mode, the window's size, the resolution, the picture's shape, the wider
   view, the HUD, the field of view, the graphics API and the button
   pictures.
-- Play starts the game straight away. Our launcher, with every setting and
-  the keyboard's keys, opens first when "Game's Own Launcher" is On in
-  their Settings tab, or when you hold Shift as the game starts.
+- Play starts the game straight away when their setup made your
+  settings.ini (a settings.ini you had before keeps Launcher at Start as it
+  was). Our launcher, with every setting and the keyboard's keys, opens
+  first when "Game's Own Launcher" is On in their Settings tab, or when you
+  hold Shift as the game starts.
 - They bring each new release themselves, so our launcher does not check
   for updates while one of them started it (they set RECOMPLAUNCHER=1).
   Your game, your saves and your settings.ini stay as they are.
@@ -157,7 +162,9 @@ opening movie, read from your installed copy.
 - Settings has everything settings.ini holds: the window and the full
   screen, the picture's shape, the wider view, the field of view and the
   HUD, the renderer, the graphics API (OpenGL, Direct3D 12 or Vulkan) and
-  the resolution, the volume, the voices, the mouse, the button pictures,
+  the resolution, how interlaced pictures are shown (Interlacing) and how
+  the picture is scaled to the window (Scaling), the volume, the voices,
+  the mouse, the button pictures,
   the keyboard's keys, Skip Intro and the cheats. A change is saved at once.
   Restore Defaults puts a page back to what the package shipped. On the
   Controls page, click a button's
@@ -224,8 +231,8 @@ these and give way again when a controller is touched:
     D-pad           arrow keys (the menus)
     Cross           Space or X
     Circle          C or Esc
-    Square          left mouse button or Z
-    Triangle        right mouse button or V
+    Square          left mouse button, Z or Numpad 0
+    Triangle        right mouse button, V or Numpad 1
     L1 / R1         Q / E
     L2 / R2         left Shift / right Shift or F
     R3              middle mouse button
@@ -239,17 +246,19 @@ settings.ini under [input]. The mouse belongs to the game while its window
 has the focus; Alt+Tab gives it back.
 
 The buttons pictured in the game's menus and lessons follow what you are
-playing with: the PlayStation symbols, A B X Y (and LB, RB, LT, RT) for an
-Xbox controller, B A Y X (and L, R, ZL, ZR, + and -) for a Nintendo
-Switch one, or your keys and mouse buttons. The letters go by where a
+playing with: the PlayStation symbols, A B X Y (and LB, RB, LT, RT, LS
+and RS) for an Xbox controller, B A Y X (and L, R, ZL, ZR, + and -) for a
+Nintendo Switch one, or your keys and mouse buttons. The letters go by
+where a
 button sits, so B is the lower one on a Switch controller. Button Prompts
 in the settings fixes them to one kind (a controller that Steam presents
 as an Xbox one shows as one). The few lines that name a button in words
 ("Press the START button to skip.") stay as they are.
 
 In the game, F2, or both sticks pressed in together, opens the same
-settings over the picture, in the language the launcher is in. Up and down
-pick a line, left and right change it, L1 and R1 (Q and E) turn the page,
+settings over the picture (all but the keys and the launcher's own lines),
+in the language the launcher is in. Up and down pick a line, left and
+right change it, L1 and R1 (Q and E) turn the page,
 and circle, START or F2 closes. The game waits while the menu is open. What
 you change is saved to settings.ini; a line marked "next start" takes
 effect when the game is started again. The last line of every page is Quit

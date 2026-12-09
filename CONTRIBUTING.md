@@ -26,8 +26,9 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | Path | What is in it |
 |---|---|
 | `src/main.cpp` | the program's entry point: the game described to the fork's launcher library (`PS2Recomp/ps2xLauncher`), which is the setup, the launcher and the start of the runtime |
-| `src/overrides.cpp` | the one place the port's parts are put into the game, in order, and what runs once a vertical blank |
+| `src/overrides.cpp` | where the port's parts are put into the game, in order (the button prompts and the settings' lines put themselves in), and what runs once a vertical blank |
 | `src/game.h` | what the parts share: `hook`, the emulated clock, each part's installer |
+| `src/voices.cpp` | the Japanese voices: the undub's archives given to the game through the runtime's disc overlay, if the settings ask |
 | `src/view.cpp` | the wider picture, the field of view, the HUD over a wider scene |
 | `src/waits.cpp` | the two loops the game waits in, so that waiting costs little |
 | `src/prompts.cpp` | button pictures for the device in use |
@@ -35,8 +36,8 @@ Start with [docs/BUILDING.md](docs/BUILDING.md) to get a build, then
 | `src/cheats.cpp` | the cheats of the settings' Cheats page |
 | `src/achievements.cpp` | achievements: the list handed to the runtime, which checks its rules; a save's load and the cheats told to it |
 | `src/settings_rows.cpp`, `src/game_settings.h` | the game's own lines of the settings menu, and what they set |
-| `src/bot.cpp` | a player for test runs (`DRAKENGARD2_BOT`) |
-| `src/debug/` | one file for each `DRAKENGARD2_*` debugging tool |
+| `src/bot.cpp`, `src/bot.h` | a player for test runs (`DRAKENGARD2_BOT`) |
+| `src/debug/` | most of the `DRAKENGARD2_*` debugging tools ([docs/DEBUGGING.md](docs/DEBUGGING.md) says where each is) |
 | `src/res/` | the Windows resources: the icon (drawn by `tools/make_icon.py`) and the version block |
 | `config/drakengard2.toml` | the recompiler's configuration: stubs, patches, the map of functions |
 | `config/functions.csv` | function boundaries as Ghidra exports them |

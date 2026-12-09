@@ -188,7 +188,8 @@ Both are in the system's language where there is a translation for it:
 `PS2X_UI_LANGUAGE=en` (or `ru`, `es`, `fr`) in the environment says which,
 and `DRAKENGARD2_LAUNCHER_OPEN=language` shows the page that asks a player
 at the first start, which a hidden or driven window is otherwise spared. A
-build in the tree has no `lang` folder beside it:
+build copies the catalogues beside the program (`lang/ps2x`,
+`lang/drakengard2`) when it links; to try an edit to them without building,
 `PS2X_LANG_DIR="$PWD/lang;$PWD/PS2Recomp/lang"` (a colon between them on a
 Mac) has it read the catalogues of the two trees.
 `DRAKENGARD2_LAUNCHER_KEYS=Down,Down,Right` presses keys in it, and
@@ -319,10 +320,13 @@ those left at a checkpoint). The first four mismatches of a function are printed
 body's value and the original's.
 
 ```sh
-# The knights' fight with every body checked, and all of memory every 1,000th call.
-SECS=421 TIMES=270,300,330,360,400 EXTRA="DRAKENGARD2_NATIVE=check DRAKENGARD2_NATIVE_DEEP=1000" \
-    bash work/vutests/story_sweep.sh kn:005792b4=11020000
-grep -a '\[native\]' work/sweep/kn.log
+# The knights' fight with every body checked, and all of memory every 1,000th call:
+# the save made after Verse 1, with the story's word held while it loads.
+MC=work/saves/c1v1_done PAD=tools/scripts/load_game.pad LOG=work/kn.log \
+    tools/run_test.sh 421 PS2X_VOLUME=0 DRAKENGARD2_BOT=1 DRAKENGARD2_BOT_HEALTH=1 \
+    DRAKENGARD2_POKE=005792b4=11020000@45.4-47.4 \
+    DRAKENGARD2_NATIVE=check DRAKENGARD2_NATIVE_DEEP=1000 PS2X_FRAME_DUMP_AT=270,300,330,360,400
+grep -a '\[native\]' work/kn.log
 ```
 
 ## Debugging
@@ -351,7 +355,9 @@ grep -a '\[native\]' work/sweep/kn.log
   with `lui`/`addiu` (who uses this string, table or global);
   `tools/find_calls.py <address>...` lists the `jal`/`j` to a function.
 - Graphics, all on the emulated clock and all in the runtime:
-  `PS2X_GIF_TRACE=<secs>` (the GS packets from then), `PS2X_VU1_TRACE=<secs>`
+  `PS2X_GIF_TRACE=<secs>[:<count>]` (from then, primitives whose vertices
+  fly off across the GS's space, with the packet's address; 16 of them
+  unless told), `PS2X_VU1_TRACE=<secs>`
   (the VU1 programs started, with `PS2X_VU1_DUMP_CODE=<prefix>` their code
   for `tools/vu_disasm.py`), `PS2X_GS_PROBE=<x>,<y>[:<s>[:<count>]]` (what is
   drawn at one pixel), `PS2_VU_EXECUTION=interpreter` (no compiled microcode).
@@ -380,6 +386,8 @@ grep -a '\[native\]' work/sweep/kn.log
     `DRAKENGARD2_TRACE_FROM=<secs>` keeps it silent until then and
     `DRAKENGARD2_TRACE_AFTER=<secs>` resets the per-function caps once.
     `DRAKENGARD2_DMADUMP_AFTER=<secs>` prints the next 24 DMA chains sent.
+    These three count real seconds from the first call they see, not the
+    emulated clock, so in an unpaced run they come early.
   - `DRAKENGARD2_THREADDUMP=<s>`: every five emulated seconds from then,
     the EE threads and what each waits on, the GS registers, draws by
     primitive type and the draws that cover most of the screen, and the IOP's
@@ -391,14 +399,15 @@ grep -a '\[native\]' work/sweep/kn.log
     one that is shown.
   - `DRAKENGARD2_SCRIPT=<first>-<last>[,...]` logs calls to the functions
     that start in those address ranges (`DRAKENGARD2_SCRIPT_ALL=<n>` every
-    call up to n lines, `DRAKENGARD2_SCRIPT_FROM=<s>` only from then).
+    call up to n lines, and with it `DRAKENGARD2_SCRIPT_FROM=<s>` only from
+    then; the sample of calls is logged from the start).
   - `DRAKENGARD2_RAMDUMP=<s>[,<s>...]` writes the EE's memory to
     `work/ram_<s>.bin` at those times; `tools/ram_diff.py <first>-<last>
     <dump> <dump>... [--float]` lists the words that differ.
   - `DRAKENGARD2_POKE=<addr>=<value>@<s>[-<s>][,...]` writes a 32-bit word
     (both hex) into the EE's memory at that time; with a second time it is
     written again whenever the game changes it, until then. See "Starting
-    elsewhere in the story" below for what it is for.
+    elsewhere in the story" above for what it is for.
   - `DRAKENGARD2_VIEW_LOG=1` prints each different set of numbers the
     game hands to `sceVu0ViewScreenMatrix`, with who asked, and each change
     of the picture's shape between the wider one and 4:3.

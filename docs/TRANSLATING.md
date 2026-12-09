@@ -11,15 +11,16 @@ Russian, Spanish and French are in the repositories (`lang/ru.po`,
 `lang/es.po`, `lang/fr.po`, here and in the runtime's). They are first
 versions, and most of their text has not been read by a native speaker:
 
-- Of their 390 sentences, 168 are word for word sentences of
+- Of their some 450 sentences, about 170 are word for word sentences of
   [Drakengard 3 Recompiled](https://github.com/soyjxck/dod3-recomp)'s
   launcher, and their translations were taken from that port's catalogues.
   Of those, the Russian has been proofread by a native speaker,
   [ASODEX-Project](https://github.com/ASODEX-Project); the Spanish and the
   French have not.
-- The other 222 are new here, in all three languages: what is said about the
-  PlayStation 2 disc, this game's settings and the runtime's, the keys'
-  names, the menu in the game, the achievements' panel and note. They follow
+- The other 280 or so are new here, in all three languages: what is said
+  about the PlayStation 2 disc, this game's settings and the runtime's, the
+  keys' names, the menu in the game, the achievements' panel and note, and
+  the undub's install and its patch. They follow
   the first group's words, and nobody whose language it is has checked them.
 
 A correction is as welcome as a new language, and is made the same way, by
@@ -27,7 +28,8 @@ editing the file.
 
 What this covers: every sentence of those windows and of that menu, the
 messages of the install (why a disc was refused, what went wrong) included,
-and what `drakengard2 --check`, `--install` and `--prepare` answer. What it
+and what `drakengard2 --check`, `--install`, `--prepare` and `--patch`
+answer. What it
 does not: the game itself (its text and its menus are the disc's, in
 English), the few button names the game writes into its own lines, the
 achievements' own titles and descriptions (below), the release notes the
@@ -41,7 +43,7 @@ ports share, so the text is in two places:
 | | The list of every string | The translations |
 |---|---|---|
 | The library's: the launcher, the setup, the settings every port has | [`lang/ps2x.pot`](https://github.com/soyjxck/PS2Recomp/blob/main/lang/ps2x.pot) in soyjxck/PS2Recomp (here: `PS2Recomp/lang/`) | `lang/<code>.po` there |
-| This game's own: its settings (Widescreen, HUD, Button Prompts, the cheats ...) and its credits | [`lang/drakengard2.pot`](../lang/drakengard2.pot) | [`lang/<code>.po`](../lang) |
+| This game's own: its settings (Widescreen, HUD, Button Prompts, Voices, the cheats ...), its credits and the undub's lines in the setup | [`lang/drakengard2.pot`](../lang/drakengard2.pot) | [`lang/<code>.po`](../lang) |
 
 A language is the two files of one name. A string both would have (On, Off,
 Graphics) is in the library's list only, and a translation of the library's
@@ -134,8 +136,8 @@ have less room: the menu on the left, the tabs, the small labels at the
 right of a card, the names of the pad's buttons and of keys on the Controls
 page, and in the game's menu the line of keys at its foot and the "(next
 start)" mark. What does not fit there is cut with "..." or drawn smaller, so
-keep those short, and look at each page once in the window at its smallest
-size, 1280x720.
+keep those short, and look at each page once in the window at the size it
+opens at, 1280x720, and once made narrower.
 
 ## The achievements' own text
 
@@ -153,7 +155,7 @@ them. The panel and the note would look a title up where they draw it, as
 every other sentence is looked up, and show the English where a catalogue
 has no line for it; `PS2Recomp/tools/lang.py --game` would read the titles,
 descriptions and headings out of `list.json` into `lang/drakengard2.pot`,
-some 330 entries beside the 46 that are there. Neither is built: the list is
+some 330 entries beside the 56 that are there. Neither is built: the list is
 still growing (22 of its entries are not switched on yet), and it is nearly
 as much text as everything else here together. Open an issue first if you
 would do it.
@@ -188,8 +190,9 @@ A sentence the launcher, the setup or the settings menu shows goes through
 for one with parts filled in, `trnf(n, "{1} file", "{1} files", n)` for one
 that depends on a count, `trc("context", "...")` where the same English is
 two things. The game's own text is only handed over, in `src/settings_rows.cpp`
-(the lines it adds to the settings) and `src/main.cpp` (its name and its
-credits): it is marked there with `TR_NOOP("...")`, and the library looks it
+(the lines it adds to the settings) and `src/main.cpp` (its name, its
+credits and the undub's lines in the setup): it is marked there with
+`TR_NOOP("...")`, and the library looks it
 up where it shows it. A sentence is one string: it is not joined from
 translated pieces.
 

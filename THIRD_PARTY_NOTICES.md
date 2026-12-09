@@ -3,7 +3,8 @@ Third-party software
 
 A packaged Windows build of Drakengard 2 Recompiled (tools/package_win.sh)
 contains the software below. The licence texts ship in the package's
-`licenses` folder. The port's own code is under the MIT licence
+`licenses` folder; the libraries raylib bundles and the two fonts Dear
+ImGui embeds carry their notices in their own sources, and are named here. The port's own code is under the MIT licence
 (`LICENSE.txt` in the package); the program as a whole, which links the
 GPL-3.0 runtime, is distributed under the GNU General Public License
 version 3.
@@ -16,7 +17,7 @@ Linked into the executable
 | PS2Recomp runtime and launcher (ps2xRuntime, ps2xIOP, ps2xLauncher): our fork of ran-j/PS2Recomp | GPL-3.0 | https://github.com/soyjxck/PS2Recomp |
 | raylib 5.5, with the libraries it bundles (stb, miniaudio and others, each under its own permissive licence) | zlib | https://github.com/raysan5/raylib |
 | GLFW 3.4, as raylib bundles it | zlib | https://www.glfw.org |
-| Dear ImGui 1.92.7, with the ProggyClean font it embeds (Tristan Grimmer, MIT) | MIT | https://github.com/ocornut/imgui |
+| Dear ImGui 1.92.7, with the ProggyClean font it embeds (Tristan Grimmer, MIT) and ProggyForever (Disco Hello and Tristan Grimmer, MIT) | MIT | https://github.com/ocornut/imgui |
 | rlImGui | zlib | https://github.com/raylib-extras/rlImGui |
 | Font Awesome 6 Free (the Solid font), as rlImGui embeds it | SIL OFL 1.1 | https://fontawesome.com |
 | Vulkan-Headers 1.4.341 | Apache-2.0 or MIT | https://github.com/KhronosGroup/Vulkan-Headers |

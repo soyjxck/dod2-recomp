@@ -68,17 +68,21 @@ Ninja, Python ≥ 3.11 and Git for Windows; the scripts run from Git Bash, where
 app-execution alias or add a shim). Source `tools/msvc_env.sh` once per shell
 to import the MSVC x64 environment; the steps are then the same as on macOS.
 The runtime is compiled for AVX2 and FMA (any Intel CPU from Haswell, any
-AMD from Zen); on an older processor `drakengard2.exe` says so and exits.
-`-DPS2X_X86_AVX2=OFF` at configure time builds for those, at a large cost
-in speed (Packaging, below, has that build made beside the usual one).
+AMD from Zen); on an older processor `drakengard2.exe` does not run (its
+log says why when it gets that far). `-DPS2X_X86_AVX2=OFF` at configure
+time builds for those, at a large cost in speed (Packaging, below, has that
+build made beside the usual one).
 
 Install clang-cl as well: Visual Studio's "C++ Clang tools for Windows"
-component, or LLVM's own installer. Where the build finds it, the recorded
-VU blocks (and nothing else) are compiled by it and linked with what MSVC
-makes of the rest, and a fight takes a third less of the game thread than
-with MSVC's blocks (Speed in [HISTORY.md](HISTORY.md)). The configure step says which it
-is: "VU AOT sources: compiled with ...clang-cl.exe", or that clang-cl was
-not found. `-DPS2X_VU_AOT_CLANG_CL=OFF` leaves them to MSVC.
+component, or LLVM's own installer. Where the build finds it, in a Release
+build made with Ninja, the vector units' compiled code (the recorded VU0
+blocks and the VU1 routines, recorded and found) is compiled by it and
+linked with what MSVC makes of the rest, and a fight takes a third less of
+the game thread than with MSVC's blocks (Speed in [HISTORY.md](HISTORY.md)).
+The configure step says which it is: "VU AOT sources: compiled with
+...clang-cl.exe" and "VU1 routines: compiled with ...clang-cl.exe", or
+that MSVC compiles them. `-DPS2X_VU_AOT_CLANG_CL=OFF` leaves the VU0 blocks
+to MSVC, `-DPS2X_VU_PROGRAM_CLANG_CL=OFF` the VU1 routines.
 
 ```sh
 source tools/msvc_env.sh
@@ -107,8 +111,10 @@ runtime's `runtime/ps2_native.h` is what they are written against): its
 `src/*.cpp` are compiled into the program when the folder is there, and the
 program builds as ever when it is not, only slower in fights. That folder is
 not public (the bodies are the game's own code written again); a build from
-this repository alone is complete, and the releases are built with it. The bodies run
-unless `DRAKENGARD2_NATIVE=off` ([DEBUGGING.md](DEBUGGING.md)). A package's
+this repository alone is complete, and the releases are built with that
+folder. Its bodies are compiled for AVX2 and FMA whatever `PS2X_X86_AVX2`
+says (For processors without AVX2, below). They run unless
+`DRAKENGARD2_NATIVE=off` ([DEBUGGING.md](DEBUGGING.md)). A package's
 `BUILD.txt` says whether its program has them.
 
 Bodies that are written but not yet proven in the game are in that folder too,
@@ -140,7 +146,8 @@ that proves them; `tools/package_win.sh` refuses a build that has it.
 
 ```sh
 source tools/msvc_env.sh
-cmake -S . -B build -DDRAKENGARD2_VERSION=v0.1.0-alpha   # the version the launcher shows
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DDRAKENGARD2_VERSION=v0.1.0-alpha                    # the version the launcher shows
 cmake --build build --target drakengard2 -- -j8
 tools/package_win.sh v0.1.0-alpha                        # -> dist/dod2-recomp-v0.1.0-alpha-win64.zip
 ```
@@ -156,8 +163,13 @@ that they are in step with the sources, [TRANSLATING.md](TRANSLATING.md)),
 the player's guide and the licences. It holds none of the game's data; the
 executable is the recompiled
 game with the VU recordings the build was configured with, so make them
-first (above): the script refuses a build without them, or one configured
-for another version. Unzipped anywhere, `drakengard2.exe` opens the setup.
+first (above). The script refuses a build without them, one configured for
+another version, one that is not a Release build or links the program
+under another name, one with the bodies not yet proven in it, a program
+older than its configuration, a tree or `PS2Recomp` with changes not
+committed (but for `settings.ini`), and translations out of step;
+`ANY_BUILD=1` packages it all the same, for a try. Unzipped anywhere,
+`drakengard2.exe` opens the setup.
 
 There is no `settings.ini` in it, so that a release unzipped over an older
 one leaves the player's own alone. The program writes the file where there
@@ -174,13 +186,15 @@ release can carry a second zip for the processors that have neither:
 ```sh
 source tools/msvc_env.sh
 cmake -S . -B build-noavx2 -G Ninja -DCMAKE_BUILD_TYPE=Release -DPS2X_X86_AVX2=OFF \
-    -DDRAKENGARD2_VERSION=v0.1.0-alpha
+    -DDRAKENGARD2_VERSION=v0.1.0-alpha -DDRAKENGARD2_DECOMP_DIR=none
 cmake --build build-noavx2 --target drakengard2 -- -j8
 tools/package_win.sh v0.1.0-alpha build-noavx2   # -> dist/dod2-recomp-v0.1.0-alpha-win64-NoAVX2.zip
 ```
 
 It is a build folder of its own beside `build`, and a whole build in it;
-the VU recordings in `work/` serve both. The script reads `PS2X_X86_AVX2`
+the VU recordings in `work/` serve both. The native bodies are left out
+(`DRAKENGARD2_DECOMP_DIR` names no folder): they are compiled for AVX2 and
+FMA, which such a processor cannot run. The script reads `PS2X_X86_AVX2`
 from the folder's `CMakeCache.txt` and names the package by it. The program
 of such a build shows "(NoAVX2)" after its version and does not look for
 updates (`src/main.cpp`): the launcher's update takes the `-win64.zip`,

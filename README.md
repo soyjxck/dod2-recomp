@@ -248,9 +248,12 @@ lists the other software a release contains.
 - [Ghidra](https://github.com/NationalSecurityAgency/ghidra) with
   [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded),
   which the map of the game's functions comes from.
-- [raylib](https://www.raylib.com), [Dear ImGui](https://github.com/ocornut/imgui),
+- [raylib](https://www.raylib.com) with [GLFW](https://www.glfw.org),
+  [Dear ImGui](https://github.com/ocornut/imgui),
   [rlImGui](https://github.com/raylib-extras/rlImGui),
   [FFmpeg](https://ffmpeg.org) and the [Inter](https://rsms.me/inter) typeface.
+- [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers) and
+  [volk](https://github.com/zeux/volk), for drawing through Vulkan.
 - [rcheevos](https://github.com/RetroAchievements/rcheevos), RetroAchievements'
   library, which checks the achievements' rules; seven of the achievements'
   titles are those of RetroAchievements' unofficial set for the game.
@@ -258,3 +261,6 @@ lists the other software a release contains.
   undub's patch as the setup applies it.
 - swosho, whose [undub](https://archive.org/details/drakengard_2_undub_patch)
   gives the game its Japanese voices.
+- [Octicons](https://github.com/primer/octicons) and
+  [Simple Icons](https://github.com/simple-icons/simple-icons): the icons of
+  the launcher's links to GitHub and Ko-fi.

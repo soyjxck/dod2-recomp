@@ -95,7 +95,7 @@ The install goes to the folder of the executable (in a Mac `.app`, to
 `DRAKENGARD2_INSTALL_BASE`: `DRAKENGARD2_INSTALL_BASE=. build/drakengard2`
 runs a build on the `game/` and the `settings.ini` of this tree. Started this
 way the game runs with the install as its working directory, and with the
-defaults of `tools/game_env.sh`.
+runtime's debugger hidden until F1, as `tools/game_env.sh` has it.
 
 On Windows `drakengard2.exe` is a windowed program, so a double click opens
 no console. What it prints goes where a parent redirects it (the logs of the
@@ -117,15 +117,20 @@ aspect = 16:9        ; 4:3, 16:10, 21:9, 32:9; auto (the window's shape); or nat
 widescreen = on      ; wider than 4:3 shows more of the scene; off stretches the 4:3 picture
 hud = fit            ; with the wider scene: gauges and text the shape they were made; or stretch
 fov = 100            ; field of view, percent of the game's own (50 to 200)
-fields = whole       ; or double
-renderer = gpu       ; or software
+fields = whole       ; or double: the interlaced half pictures, their lines doubled
+renderer = gpu       ; or software; hybrid has both draw, to check one against the other
 api = opengl         ; or on Windows d3d12, vulkan: what the picture is drawn through
 resolution = 3       ; 1 is the game's own; 2 to 8 that many times as large (6 for 4K on a strong card)
 window = 1280x720
 fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
 filter = linear      ; or nearest
+vsync = off          ; on waits for the screen's refresh
+perf_overlay = off   ; on shows the frames a second and the game's speed
 
-[input]              ; the keys bound to each button, the mouse, and
+[input]              ; the keys bound to each button, and
+mouse_look = on      ; the mouse as the right stick
+mouse_sensitivity = 1.0
+deadzone = 0         ; a stick's dead zone, percent of its travel
 prompts = auto       ; whose buttons the game shows: playstation, xbox, switch, keyboard
 
 [audio]
@@ -134,6 +139,9 @@ volume = 100
 [game]
 skip_intro = off     ; on starts at the title screen, past the logos and the opening movie
 voices = english     ; or japanese: the undub's, kept beside the English ones in game/undub
+
+[system]
+unfocused = run      ; with another window in front: or mute, or pause
 
 [achievements]
 popups = on          ; off shows no note when an achievement is unlocked
@@ -149,7 +157,8 @@ infinite_health = off ; on puts the player's health back as it falls
 
 Each has an environment variable that wins over the file (`PS2X_ASPECT`,
 `PS2X_GS_FIELDS`, `PS2X_GS_SCALE`, `PS2X_WINDOW`, `PS2X_FULLSCREEN`,
-`PS2X_FILTER`, `PS2X_GS_RENDERER`, `PS2X_GRAPHICS_API`, `PS2X_VOLUME`;
+`PS2X_FILTER`, `PS2X_GS_RENDERER`, `PS2X_GRAPHICS_API`, `PS2X_VSYNC`,
+`PS2X_PERF_OVERLAY`, `PS2X_DEADZONE`, `PS2X_VOLUME`, `PS2X_UNFOCUSED`;
 `PS2X_SETTINGS` names another file). Most are the runtime's, for any game.
 `widescreen`, `hud`, `fov` and `prompts` are this game's
 (`DRAKENGARD2_WIDESCREEN`, which also takes a ratio, `DRAKENGARD2_HUD`,
@@ -184,8 +193,9 @@ told: `SETTINGS=settings.ini` to try it in one, or
 
 ## What the port adds to the game
 
-Each is a file of `src/`, put into the game by `src/overrides.cpp` when it
-starts. The comment at the head of each file is the full account; this is
+Each is a file of `src/`, put into the game when it starts: by
+`src/overrides.cpp`, but for the button prompts and the settings' lines,
+which put themselves in. The comment at the head of each file is the full account; this is
 the short one.
 
 - **A wider picture, the field of view, the HUD** (`src/view.cpp`). The
