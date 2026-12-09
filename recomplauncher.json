@@ -68,12 +68,14 @@
     },
     {
       "id": "aspect", "label": "Aspect Ratio", "group": "Display",
-      "help": "The shape of the picture. With Widescreen on, scenes fill it and the menus and movies stay 4:3.",
+      "help": "The shape of the picture. Automatic is the shape of the window, or of the screen in full screen. With Widescreen on, scenes fill it and the menus and movies stay 4:3.",
       "choices": [
+        { "label": "Automatic", "set": { "display/aspect": "auto" } },
         { "label": "4:3", "set": { "display/aspect": "4:3" } },
         { "label": "16:9", "set": { "display/aspect": "16:9" } },
         { "label": "16:10", "set": { "display/aspect": "16:10" } },
-        { "label": "21:9", "set": { "display/aspect": "21:9" } }
+        { "label": "21:9", "set": { "display/aspect": "21:9" } },
+        { "label": "32:9", "set": { "display/aspect": "32:9" } }
       ],
       "defaults": { "display/aspect": "16:9" }
     },
@@ -125,6 +127,7 @@
         { "label": "Automatic", "set": { "input/prompts": "auto" } },
         { "label": "PlayStation", "set": { "input/prompts": "playstation" } },
         { "label": "Xbox", "set": { "input/prompts": "xbox" } },
+        { "label": "Nintendo Switch", "set": { "input/prompts": "switch" } },
         { "label": "Keyboard and Mouse", "set": { "input/prompts": "keyboard" } }
       ],
       "defaults": { "input/prompts": "auto" }
