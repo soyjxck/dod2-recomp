@@ -356,8 +356,9 @@ grep -a '\[native\]' work/kn.log
   `tools/find_calls.py <address>...` lists the `jal`/`j` to a function.
 - Graphics, all on the emulated clock and all in the runtime:
   `PS2X_GIF_TRACE=<secs>[:<count>]` (from then, primitives whose vertices
-  fly off across the GS's space, with the packet's address; 16 of them
-  unless told), `PS2X_VU1_TRACE=<secs>`
+  fly off across the GS's space, with the packet's address, 16 of them
+  unless told; and up to 48 packets whose last tag needs more data than
+  they hold, "[gif] short packet"), `PS2X_VU1_TRACE=<secs>`
   (the VU1 programs started, with `PS2X_VU1_DUMP_CODE=<prefix>` their code
   for `tools/vu_disasm.py`), `PS2X_GS_PROBE=<x>,<y>[:<s>[:<count>]]` (what is
   drawn at one pixel), `PS2_VU_EXECUTION=interpreter` (no compiled microcode).
