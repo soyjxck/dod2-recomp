@@ -87,6 +87,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <utility>
 
 // The window's size as the window library has it (raylib.h, which is not
 // included here): two integers it keeps, and the runtime fits the picture
@@ -268,6 +269,191 @@ namespace
     // leaves it as the game sends it.
     std::atomic<bool> g_hudNarrow{true};
 
+    // The game's screens of its own (CFn...Task and CTaskMenu, in
+    // tools/class_tables.py): tasks whose drawing function, the third in
+    // their virtual table, draws only while a word of theirs is set and
+    // otherwise returns. Most are whole screens laid out for 4:3: the
+    // results of a mission, the status, the equipment, saving, the title.
+    // Their picture is 4:3 from the vertical blank they come up in, and not
+    // only once the scene before them has stopped: the results come in
+    // over a second in which the mission's scene is still set up, unseen,
+    // and went shrunk and stretched for that second. The pause menu is drawn
+    // over the scene, which goes on being shown, and is laid out by a
+    // layer of its own (pauseLayer below). Over: drawn over a scene too,
+    // with the layer of play.
+    // (CFnClearTask, CFnLoadTask, CFnTextDisp and CDispTask draw nothing
+    // in that function; CTaskFileSelect is CFnSaveTask's and the load's.)
+    enum class ScreenKind
+    {
+        Whole,
+        Over,
+        Pause
+    };
+    struct Screen
+    {
+        const char *name;
+        uint32_t draw;   // the function
+        uint32_t active; // the word of the task that says it is drawn
+        ScreenKind kind;
+    };
+    // Whole only where it has been seen to be a screen of its own (in a
+    // run with DRAKENGARD2_VIEW_LOG): one taken for whole that is drawn
+    // over a scene would squeeze that scene. CFn2DEventTask is the bar and
+    // the words of a story scene, over the scene; CFnStatusTask is the
+    // pause menu (GAME, MISSION, STATUS, EXIT GAME). The others were not
+    // reached yet: drawn over whatever is there, as before.
+    constexpr Screen kScreens[] = {
+        {"2DEvent", 0x002FBCFCu, 0x1ACu, ScreenKind::Over},   {"Chapter", 0x002FDE1Cu, 0x148u, ScreenKind::Whole},
+        {"GetFriend", 0x002FF314u, 0x134u, ScreenKind::Over}, {"GetWeapon", 0x00300F30u, 0xE88u, ScreenKind::Over},
+        {"Junk", 0x003058B0u, 0x144u, ScreenKind::Over},      {"Logo", 0x00306FF0u, 0x134u, ScreenKind::Whole},
+        {"Option", 0x0030AEF4u, 0x14Cu, ScreenKind::Over},    {"Over", 0x0030BF30u, 0x128u, ScreenKind::Over},
+        {"Result", 0x0030E01Cu, 0x134u, ScreenKind::Whole},   {"Roll", 0x0030E974u, 0x13Cu, ScreenKind::Over},
+        {"Save", 0x0030FDC0u, 0x13Cu, ScreenKind::Whole},     {"SetWeapon", 0x00317628u, 0x15Cu, ScreenKind::Whole},
+        {"Shop", 0x0031A170u, 0x15Cu, ScreenKind::Over},      {"Status", 0x0031FAF8u, 0x174u, ScreenKind::Pause},
+        {"Story", 0x00320A2Cu, 0x138u, ScreenKind::Over},     {"Title", 0x0033C4F8u, 0x140u, ScreenKind::Whole},
+        {"Town", 0x0033D2D8u, 0x140u, ScreenKind::Over},      {"UpDragon", 0x0033DA20u, 0x134u, ScreenKind::Over},
+        {"Wmap", 0x003425D8u, 0x13Cu, ScreenKind::Over},      {"Menu", 0x001CD338u, 0x134u, ScreenKind::Over},
+    };
+    constexpr size_t kScreenCount = std::size(kScreens);
+    std::array<PS2Runtime::RecompiledFunction, kScreenCount> g_screenDraw{};
+    // The vertical blank each was last drawn in, and the word before the
+    // one that says so (most keep their step there: for the log).
+    std::array<std::atomic<int64_t>, kScreenCount> g_screenTick{};
+    std::array<std::atomic<uint32_t>, kScreenCount> g_screenStep{};
+    constexpr int64_t kScreenLingers = 3; // vertical blanks it still counts as up (one drawn at 20 frames a second)
+
+    template <size_t I>
+    void screenDraw(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        if (ctx->pc == kScreens[I].draw)
+        {
+            uint32_t up = 0, step = 0;
+            std::memcpy(&up, rdram + ((GPR_U32(ctx, 4) + kScreens[I].active) & PS2_RAM_MASK), sizeof(up));
+            std::memcpy(&step, rdram + ((GPR_U32(ctx, 4) + kScreens[I].active - 4u) & PS2_RAM_MASK), sizeof(step));
+            if (up != 0u)
+            {
+                g_screenTick[I].store(static_cast<int64_t>(runtime->eeScheduler().currentVSyncTick()),
+                                      std::memory_order_relaxed);
+                g_screenStep[I].store(step, std::memory_order_relaxed);
+            }
+        }
+        g_screenDraw[I](rdram, ctx, runtime);
+    }
+
+    template <size_t... I>
+    constexpr std::array<PS2Runtime::RecompiledFunction, kScreenCount> screenHooks(std::index_sequence<I...>)
+    {
+        return {&screenDraw<I>...};
+    }
+
+    bool screenUp(size_t index, int64_t tick)
+    {
+        return tick - g_screenTick[index].load(std::memory_order_relaxed) <= kScreenLingers;
+    }
+
+    // Is a screen of that kind up at this vertical blank?
+    bool screenUp(ScreenKind kind, int64_t tick)
+    {
+        for (size_t i = 0; i < kScreenCount; ++i)
+            if (kScreens[i].kind == kind && screenUp(i, tick))
+                return true;
+        return false;
+    }
+
+    // DRAKENGARD2_VIEW_LOG: each screen as it comes up and goes.
+    void logScreens(int64_t tick)
+    {
+        static const bool log = std::getenv("DRAKENGARD2_VIEW_LOG") != nullptr;
+        if (!log)
+            return;
+        static std::array<bool, kScreenCount> was{};
+        static std::array<uint32_t, kScreenCount> wasStep{};
+        for (size_t i = 0; i < kScreenCount; ++i)
+        {
+            const bool up = screenUp(i, tick);
+            const uint32_t step = g_screenStep[i].load(std::memory_order_relaxed);
+            if (up != was[i] || (up && step != wasStep[i]))
+            {
+                was[i] = up;
+                wasStep[i] = step;
+                std::fprintf(stderr, "[view] t=%.2fs screen %s %s, step %u (a scene %s)\n",
+                             static_cast<double>(tick) / 59.94, kScreens[i].name, up ? "up" : "gone", step,
+                             tick - g_sceneTick.load(std::memory_order_relaxed) <= kSceneLingers ? "is set up" : "is not");
+            }
+        }
+    }
+
+    // What the game draws flat over a scene, in a picture `narrow` times as
+    // wide as the game's 4:3 (ps2x::setFlatLayer), in play and under speech.
+    // The boxes are in the 640 by 480 the game lays it out in, from what
+    // PS2X_GS_DRAW_LOG showed of each thing (a cluster by the middle of its
+    // first piece, text by its first letter's); a box that reaches past the
+    // frame takes what slides in from beyond it. The first box that has a
+    // cluster or a run of text decides for it.
+    ps2x::FlatLayer playLayer(float narrow)
+    {
+        ps2x::FlatLayer flat;
+        flat.narrow = narrow;
+        // Text is drawn from the texture at block 16377, as in Drakengard.
+        flat.text = 16377u;
+        // A button in a line of text is drawn before the text, by itself.
+        flat.pictures = 1u;
+        using Side = ps2x::FlatLayer::Side;
+        constexpr int kLeft = -1, kRight = 1, kMiddle = 2;
+        constexpr int kClustersInside = 0, kClusters = 1, kText = 2;
+        // The portrait of a story scene's speaker, one 256-pixel piece from
+        // 380 across and 224 down: about the middle, with its words, which
+        // start at 40 and are in no box (the player's choice, 2026-12-09).
+        // (Only just around its middle, 508 across and 352 down: the button
+        // of a lesson's "Continue" has its middle at 530 and 345.)
+        flat.sides[0] = Side{500.0f, 344.0f, 516.0f, 360.0f, kMiddle, kClusters};
+        // Top left: a speaker's portrait in a mission (0 to 104 across, 0
+        // to 109 down, in one piece) and the buttons of a story scene's bar.
+        flat.sides[1] = Side{-640.0f, -640.0f, 330.0f, 60.0f, kLeft, kClusters};
+        // Along the left edge: the flight's height (0 to 64 across, 103 to
+        // 415 down).
+        flat.sides[2] = Side{-640.0f, 60.0f, 100.0f, 330.0f, kLeft, kClusters};
+        // Bottom right, right of the middle: the weapon's emblem (546 to
+        // 642 across, 400 down), the kills and their ring as it slides in
+        // from the middle, the experience, and the button of a lesson's
+        // "Continue" (514 across, 334 down).
+        flat.sides[3] = Side{330.0f, 300.0f, 1280.0f, 1000.0f, kRight, kClusters};
+        // Words: top left, the speech beside a mission's portrait (from 106
+        // across) and the bar's words; low down right of the middle, the
+        // name of a weapon's move (from 364), "Continue", "Kills". Words
+        // low down that start left of the middle are speech, or a lesson
+        // centred: about the middle.
+        flat.sides[4] = Side{-640.0f, -640.0f, 330.0f, 80.0f, kLeft, kText};
+        flat.sides[5] = Side{330.0f, 300.0f, 1280.0f, 1000.0f, kRight, kText};
+        // The gauges and their ornament bottom left (0 to 293 across, 383
+        // down), and the map top right (480 to 640, 8 above the frame).
+        flat.sides[6] = Side{-32.0f, 330.0f, 300.0f, 512.0f, kLeft, kClustersInside};
+        flat.sides[7] = Side{470.0f, -32.0f, 672.0f, 170.0f, kRight, kClustersInside};
+        return flat;
+    }
+
+    // The pause menu: its buttons along the left edge, where they come in
+    // from (0 to 248 across, 44 to 229 down), and the bar at the top with
+    // its three buttons (16, 260 and 530 across) spread to the left edge,
+    // the middle and the right edge (the player chose, 2026-12-09). The
+    // words of a line keep with its picture. Its pages (MISSION, STATUS)
+    // hide the scene, and are shown 4:3 as the game laid them out.
+    ps2x::FlatLayer pauseLayer(float narrow)
+    {
+        ps2x::FlatLayer flat;
+        flat.narrow = narrow;
+        flat.text = 16377u;
+        flat.pictures = 1u;
+        using Side = ps2x::FlatLayer::Side;
+        constexpr int kLeft = -1, kRight = 1, kMiddle = 2;
+        constexpr int kBoth = 1 | 2; // clusters by their first piece's middle, and text
+        flat.sides[0] = Side{-640.0f, -640.0f, 213.0f, 40.0f, kLeft, kBoth};
+        flat.sides[1] = Side{213.0f, -640.0f, 427.0f, 40.0f, kMiddle, kBoth};
+        flat.sides[2] = Side{427.0f, -640.0f, 1280.0f, 40.0f, kRight, kBoth};
+        flat.sides[3] = Side{-640.0f, 40.0f, 300.0f, 330.0f, kLeft, kBoth};
+        return flat;
+    }
+
     // Once a vertical blank, where the window's shape is followed: what is
     // asked for is brought up to the window as it is now.
     void followWindow()
@@ -314,39 +500,27 @@ namespace
             }
             return;
         }
-        const bool wide = wideAspect > 0.0f && tick - g_sceneTick.load(std::memory_order_relaxed) <= kSceneLingers;
+        // A whole screen of the game's own is 4:3 at once, whatever is set
+        // up under it.
+        const bool wide = wideAspect > 0.0f && tick - g_sceneTick.load(std::memory_order_relaxed) <= kSceneLingers &&
+                          !screenUp(ScreenKind::Whole, tick);
         const bool narrow = wide && g_hudNarrow.load(std::memory_order_relaxed);
+        const bool paused = wide && screenUp(ScreenKind::Pause, tick);
+        static bool shownPaused = false;
         const int now = wide ? 1 : 2;
-        if (now == shown && wideAspect == shownAspect && narrow == shownNarrow)
+        if (now == shown && wideAspect == shownAspect && narrow == shownNarrow && paused == shownPaused)
             return;
         shown = now;
         shownAspect = wideAspect;
         shownNarrow = narrow;
+        shownPaused = paused;
         static const bool log = std::getenv("DRAKENGARD2_VIEW_LOG") != nullptr;
         if (log)
-            std::fprintf(stderr, "[view] t=%.2fs the picture is %s\n", static_cast<double>(tick) / 59.94,
-                         wide ? "the wider one" : "4:3");
+            std::fprintf(stderr, "[view] t=%.2fs the picture is %s%s\n", static_cast<double>(tick) / 59.94,
+                         wide ? "the wider one" : "4:3", paused ? ", under the pause menu" : "");
         ps2x::setPresentationAspect(wide ? wideAspect : 4.0f / 3.0f);
-        ps2x::FlatLayer flat;
-        flat.narrow = narrow ? (4.0f / 3.0f) / wideAspect : 1.0f;
-        // Text is drawn from the texture at block 16377, as in Drakengard.
-        flat.text = 16377u;
-        // A button in a line of text is drawn before the text, by itself.
-        flat.pictures = 1u;
-        // The clusters in the corners keep to their sides of the picture:
-        // the gauges and their ornament bottom left, the map top right, the
-        // weapon's emblem (in a scene with speech, the speaker's portrait,
-        // and under a prompt its button) bottom right, the buttons a scene
-        // with speech shows top left.
-        // (The map and the emblem hang a few pixels over the frame, the
-        // map 8 above it and the emblem 2 to its right: the boxes reach
-        // past the edges for them. A portrait starts at 380 across and 224
-        // down.)
-        flat.sides[0] = {-32.0f, 330.0f, 300.0f, 512.0f, -1};
-        flat.sides[1] = {470.0f, -32.0f, 672.0f, 170.0f, 1};
-        flat.sides[2] = {370.0f, 200.0f, 672.0f, 512.0f, 1};
-        flat.sides[3] = {-32.0f, -32.0f, 330.0f, 60.0f, -1};
-        ps2x::setFlatLayer(flat);
+        const float by = narrow ? (4.0f / 3.0f) / wideAspect : 1.0f;
+        ps2x::setFlatLayer(paused ? pauseLayer(by) : playLayer(by));
     }
 }
 
@@ -392,11 +566,21 @@ void drakengard2::installView(PS2Runtime &runtime)
     g_viewAngles = hook(runtime, kViewAngles, &viewAngles);
     g_viewScreenMatrix = hook(runtime, kViewScreenMatrix, &viewScreenMatrix);
     g_sceneCamera = hook(runtime, kSceneCamera, &sceneCamera);
+
+    // The game's screens: none is up before it is drawn.
+    constexpr auto hooks = screenHooks(std::make_index_sequence<kScreenCount>{});
+    for (size_t i = 0; i < kScreenCount; ++i)
+    {
+        g_screenTick[i].store(-100000, std::memory_order_relaxed);
+        if (const auto original = runtime.hasFunction(kScreens[i].draw) ? hook(runtime, kScreens[i].draw, hooks[i]) : nullptr)
+            g_screenDraw[i] = original;
+    }
 }
 
 void drakengard2::viewFrame(int64_t tick)
 {
     followWindow();
+    logScreens(tick);
     showShape(tick);
 }
 

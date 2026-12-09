@@ -120,7 +120,7 @@ fov = 100            ; field of view, percent of the game's own (50 to 200)
 fields = whole       ; or double: the interlaced half pictures, their lines doubled
 renderer = gpu       ; or software; hybrid has both draw, to check one against the other
 api = opengl         ; or on Windows d3d12, vulkan: what the picture is drawn through
-resolution = 3       ; 1 is the game's own; 2 to 8 that many times as large (6 for 4K on a strong card)
+resolution = 3       ; times the game's own 640x448, 1 to 8 (3 is 1920x1080, 6 3840x2160); or a size, 3840x2160
 window = 1280x720
 fullscreen = off     ; borderless, exclusive; F11 switches while the game runs
 filter = linear      ; or nearest
@@ -204,9 +204,14 @@ the short one.
   and the game culls by the wider view by itself. The picture comes out
   squeezed into the game's 640 pixels and is shown stretched back out. What
   the game draws flat over a scene (gauges, map, text) is laid out for 4:3,
-  so the GS draws that layer narrower by as much, each cluster about its own
-  place (the runtime's flat layer). Movies, menus and screens of text are
-  left 4:3: a scene is on while the game sets up its view for the frame.
+  so the GS draws that layer narrower by as much (the runtime's flat layer):
+  what starts in the corners' areas about that edge (the gauges, the map,
+  the emblem and the words beside them), the pause menu by a layout of its
+  own (its buttons on the left edge, its bar spread across), the rest about
+  its own place or the middle. Movies, menus and screens of text are left
+  4:3: a scene is on while the game sets up its view for the frame, and the
+  game's own screens (CFnResultTask and the others, each drawn while a word
+  of the task is set) make the picture 4:3 in the frame they come up in.
   The field of view is the same done in both directions. `aspect = auto`
   is the window's shape, looked at once a vertical blank: the scenes are
   made for it as it changes, up to 32:9.

@@ -430,3 +430,21 @@ things stand now.
   On the release's program the regression sets gave their 55 frames as
   before. The repository went public the same day. macOS builds from
   source; nothing past Chapter 1, Verse 4 has been played.
+- **2026-12-09: 16:9 put right.** The player saw the pause menu open wrong
+  and the results of a mission come in askew. The results came in over a
+  second in which the mission's scene was still set up under them, so the
+  picture stayed wide and the results were shrunk and stretched until it
+  turned 4:3. The game's own screens are tasks (CFnResultTask and others)
+  that draw only while a word of theirs is set; those seen to be whole
+  screens (the results, the equipment, saving, the title, the chapter's
+  card) make the picture 4:3 in the frame they come up in, which is black
+  between the scene and them. The pause menu slid in against the left edge
+  and then jumped in by 30 pixels, and its bar's icons and words parted:
+  what the game draws flat is now laid out by areas, from the draw log of
+  each thing (the fork's flat layer took sides that keep to the middle and
+  that take what starts in them). The gauges, the map, the emblem with the
+  move's name and the kills, a mission speaker's portrait with its words,
+  the flight's height and a lesson's Continue keep to their edges; the
+  pause menu to the left edge, its bar spread across; a story scene's
+  speech stays in the middle with its portrait, as the player chose. At 4:3
+  the regression sets gave their 55 frames as before.

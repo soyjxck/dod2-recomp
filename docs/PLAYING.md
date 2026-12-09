@@ -277,14 +277,22 @@ Four lines of the settings that are about the program more than the game:
                          silent, until its window is in front again.
 
 With a picture wider than 4:3 the game shows more of a scene to the
-sides; its movies, menus and title stay 4:3, with bars at the sides.
+sides; its movies, menus and title stay 4:3, with bars at the sides. The
+gauges, the map and the weapon's emblem keep to the corners of the wider
+picture, and a speaker's portrait in a mission to its top left; the pause
+menu keeps to the left edge, with Select, Confirm and Return spread along
+its bar; the speech of a story scene stays in the middle with its
+portrait. The game's own screens (the results of a mission, the status,
+the equipment, saving) are 4:3 from the moment they come up.
 Widescreen and HUD in the settings turn that off or leave the gauges
 stretched. Aspect Ratio is the picture's shape: 4:3, 16:9, 16:10, 21:9
 or 32:9, or Automatic, which is the shape of the window, or of the
 screen in full screen, and follows it when it changes. A shape other than
 the window's is shown with bars. A scene is drawn in the same number of
 columns whatever its shape and stretched out, so on a 21:9 or 32:9
-screen raise Resolution to keep it sharp.
+screen raise Resolution to keep it sharp. Resolution is the size the game
+is drawn at: pick your screen's, 1920x1080 for a 1080p screen, 2560x1440
+for 1440p, 3840x2160 for 4K.
 
 F11 switches between a window and the whole screen. Display Mode in the
 settings has two kinds of whole screen: Borderless, a window without a
