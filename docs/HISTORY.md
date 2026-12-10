@@ -448,3 +448,8 @@ things stand now.
   pause menu to the left edge, its bar spread across; a story scene's
   speech stays in the middle with its portrait, as the player chose. At 4:3
   the regression sets gave their 55 frames as before.
+- **2026-12-10: 0.1.1.** v0.1.1-alpha, for Windows x64, with the 16:9 work
+  above, the resolutions by size, L3 + R3 at once and the window that goes
+  at once when closed. Rehearsed as the first: the package unzipped into an
+  empty folder, the setup run from the disc image, Play. The release's
+  program gave the regression sets' 55 frames as before.
