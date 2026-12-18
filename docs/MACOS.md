@@ -83,8 +83,9 @@ To compare the two renderers, install Pillow in your Python environment and run
 MTL_DEBUG_LAYER=1 python3 tools/macos/compare_metal.py
 ```
 
-This replays 112 seconds on separate cards at 2× scale. It checks eight GS
-captures and eight composited window captures and fails on a channel
+This replays all 154 seconds of the Mission 1 script on separate cards at
+2× scale. It checks 13 GS captures and 13 composited window captures,
+including the last attack sequence. It fails on a channel
 difference greater than 8 out of 255. It prints the folder containing both
 sets of images and logs. Pass a path to a different executable as the first
 argument to test another build. The replay covers the opening and tutorial.
