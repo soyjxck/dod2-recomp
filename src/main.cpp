@@ -14,6 +14,9 @@
 #include "app_version.h"      // generated: DRAKENGARD2_VERSION_STRING
 #include "default_settings.h" // generated: kDefaultSettings, the settings.ini the port ships
 #include "game_settings.h"
+#if defined(__APPLE__)
+#include "mac_bundle.h"
+#endif
 
 #include <cstdint>
 #include <cstring>
@@ -61,6 +64,9 @@ namespace
 
 int main(int argc, char *argv[])
 {
+#if defined(__APPLE__)
+    configureMacBundle();
+#endif
     // What is said here in words is said in English, and the launcher shows
     // it in the player's language (runtime/ps2_lang.h): TR_NOOP marks it for
     // lang/drakengard2.pot, the list the translations in lang/ are made from

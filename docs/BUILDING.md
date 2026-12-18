@@ -5,6 +5,8 @@ translates its executable, and nothing of the game is in the repository.
 
 ## macOS (Apple Silicon)
 
+For a local app bundle, disk image and Mac tests, see [Mac packaging](MACOS.md).
+
 Requirements: CMake ≥ 3.21, Ninja, Xcode clang, Python ≥ 3.11 (with Pillow
 for the tools that make pictures), and FFmpeg with pkg-config (Homebrew's
 `ffmpeg` and `pkgconf`): the runtime plays the game's movies with it. For regenerating the function
