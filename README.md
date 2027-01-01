@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/project-header.svg" width="100%" alt="Drakengard 2 — Recompiled">
+<img src=".github/project-header.svg" width="100%" alt="Drakengard 2 — Static Recompilation">
 
 **A native port of the PlayStation 2 game Drakengard 2.**
 
