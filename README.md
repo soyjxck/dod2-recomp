@@ -13,7 +13,6 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/soyjxck/dod2-recomp?label=last%20commit)](https://github.com/soyjxck/dod2-recomp/commits/main)
 [![Open issues](https://img.shields.io/github/issues/soyjxck/dod2-recomp?label=issues)](https://github.com/soyjxck/dod2-recomp/issues)
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/soyjack)
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D6)
 ![macOS arm64](https://img.shields.io/badge/macOS-arm64-000000?logo=apple&logoColor=white)
@@ -24,7 +23,13 @@
 
 ### [Download](https://github.com/soyjxck/dod2-recomp/releases) · [Installing](#installing) · [Playing guide](docs/PLAYING.md)
 
-[Report an issue](https://github.com/soyjxck/dod2-recomp/issues) · [Build from source](#building) · [Technical notes](docs/TECHNICAL.md) · [Ko-fi](https://ko-fi.com/soyjack)
+[Report an issue](https://github.com/soyjxck/dod2-recomp/issues) · [Build from source](#building) · [Technical notes](docs/TECHNICAL.md)
+
+<p align="center">
+  <a href="https://ko-fi.com/soyjack"><img src=".github/buttons/kofi.svg" height="42" alt="Support on Ko-fi"></a>
+  &nbsp;
+  <a href="https://buymeacoffee.com/soyjack"><img src=".github/buttons/coffee.svg" height="42" alt="Buy Me a Coffee"></a>
+</p>
 
 </div>
 
@@ -105,8 +110,6 @@ behind the launcher is a frame of the opening movie, read from your installed
 copy as it opens.) What a release does carry of the game is its program code,
 as the translation described above; the repository carries not even that
 (`recompiled/` is made from your disc when you build).
-
-If this helped you, consider [buying me a coffee](https://ko-fi.com/soyjack)
 
 ## Installing
 
