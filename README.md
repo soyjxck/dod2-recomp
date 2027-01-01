@@ -1,18 +1,16 @@
 <div align="center">
 
-<img src="docs/images/icon.png" alt="Drakengard 2 Recompiled icon" width="112">
-
-# Drakengard 2 Recompiled
+<img src=".github/project-header.svg" width="100%" alt="Drakengard 2 — Recompiled">
 
 **A native port of the PlayStation 2 game Drakengard 2.**
 
 [![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#status)
-[![Latest release](https://img.shields.io/github/v/release/soyjxck/dod2-recomp?include_prereleases&label=release)](https://github.com/soyjxck/dod2-recomp/releases)
-[![Downloads](https://img.shields.io/github/downloads/soyjxck/dod2-recomp/total?label=downloads)](https://github.com/soyjxck/dod2-recomp/releases)
-[![Stars](https://img.shields.io/github/stars/soyjxck/dod2-recomp?style=flat)](https://github.com/soyjxck/dod2-recomp/stargazers)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/soyjxck/dod2-recomp?label=last%20commit)](https://github.com/soyjxck/dod2-recomp/commits/main)
-[![Open issues](https://img.shields.io/github/issues/soyjxck/dod2-recomp?label=issues)](https://github.com/soyjxck/dod2-recomp/issues)
+[![Latest version](https://img.shields.io/github/v/release/soyjxck/dod2-recomp?include_prereleases&sort=date&label=version&color=3875bf&labelColor=282C34)](https://github.com/soyjxck/dod2-recomp/releases)
+[![Total release asset downloads](https://img.shields.io/github/downloads/soyjxck/dod2-recomp/total?label=downloads&color=2278c4&labelColor=282C34)](https://github.com/soyjxck/dod2-recomp/releases)
+[![GitHub stars](https://img.shields.io/github/stars/soyjxck/dod2-recomp?style=flat&label=stars&color=e7ac3b&labelColor=282C34)](https://github.com/soyjxck/dod2-recomp/stargazers)
+[![Open issues](https://img.shields.io/github/issues/soyjxck/dod2-recomp?label=issues&color=8658bb&labelColor=282C34)](https://github.com/soyjxck/dod2-recomp/issues)
+[![source license MIT](https://img.shields.io/badge/source%20license-MIT-298168?labelColor=282C34)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/soyjxck/dod2-recomp?label=last%20commit&labelColor=282C34)](https://github.com/soyjxck/dod2-recomp/commits/main)
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D6)
 ![macOS arm64](https://img.shields.io/badge/macOS-arm64-000000?logo=apple&logoColor=white)
